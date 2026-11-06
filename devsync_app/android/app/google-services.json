@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "130870403047",
+    "project_id": "devsync-t5",
+    "storage_bucket": "devsync-t5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130870403047:android:cc469143d0ce9b12c7a742",
+        "android_client_info": {
+          "package_name": "com.devSync.devsync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhO2LY4HHANgGZvVjqz5atys00Lxi0zhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130870403047:android:14c80c5ddbe5d79fc7a742",
+        "android_client_info": {
+          "package_name": "com.devsync.devsync_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhO2LY4HHANgGZvVjqz5atys00Lxi0zhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
