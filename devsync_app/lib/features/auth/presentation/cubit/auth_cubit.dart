@@ -1,14 +1,51 @@
 import 'package:devsync/features/auth/data/models/user_model.dart';
 import 'package:devsync/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  final AuthRepository _repository = AuthRepository();
+  final AuthRepository _repository;
 
-  AuthCubit() : super(AuthInitial());
+  AuthCubit({AuthRepository? repository})
+    : _repository = repository ?? AuthRepository(),
+      super(const AuthInitial());
+
+  bool get isLoading => state is AuthLoading;
+
+  void _emitSafely(AuthState nextState) {
+    if (!isClosed) {
+      emit(nextState);
+    }
+  }
+
+  Future<void> _execute(
+    Future<String?> Function() action, {
+    Future<void> Function()? onSuccess,
+  }) async {
+    if (isLoading) return;
+
+    _emitSafely(const AuthLoading());
+
+    try {
+      final error = await action();
+
+      if (error != null) {
+        _emitSafely(AuthError(error));
+        return;
+      }
+
+      if (onSuccess != null) {
+        await onSuccess();
+      } else {
+        _emitSafely(const AuthSuccess('Success'));
+      }
+    } catch (_) {
+      _emitSafely(const AuthError('Something went wrong. Please try again.'));
+    }
+  }
+
+  // EMAIL SIGN UP
 
   Future<void> signUp({
     required String email,
@@ -17,117 +54,155 @@ class AuthCubit extends Cubit<AuthState> {
     required String username,
     required String githubUsername,
   }) async {
-    emit(AuthLoading());
-    final error = await _repository.signUpWithEmail(
-      email: email,
-      password: password,
-      name: name,
-      username: username,
-      githubUsername: githubUsername,
+    await _execute(
+      () => _repository.signUpWithEmail(
+        email: email,
+        password: password,
+        name: name,
+        username: username,
+        githubUsername: githubUsername,
+      ),
+      onSuccess: () async {
+        final error = await _repository.sendEmailVerification();
+
+        if (error != null) {
+          _emitSafely(AuthError(error));
+          return;
+        }
+
+        _emitSafely(AuthVerificationRequired(email));
+      },
     );
-    if (error != null) {
-      emit(AuthError(error));
-    } else {
-      final otpSent = await _repository.sendPasswordResetOtp(email);
-      if (otpSent) {
-        emit(AuthOtpSent(email));
-      } else {
-        emit(const AuthError('Account created but failed to send OTP. Try logging in.'));
-      }
-    }
   }
+
+  // EMAIL LOGIN
 
   Future<void> signIn(String email, String password) async {
-    emit(AuthLoading());
-    final error = await _repository.signInWithEmail(email: email, password: password);
-    if (error != null) {
-      emit(AuthError(error));
-    } else {
-      emit(const AuthSuccess('Logged in successfully'));
-    }
+    await _execute(
+      () => _repository.signInWithEmail(email: email, password: password),
+      onSuccess: _checkProfile,
+    );
   }
+
+  // GOOGLE
 
   Future<void> signInWithGoogle() async {
-    emit(AuthLoading());
-    final error = await _repository.signInWithGoogle();
-    if (error != null) {
-      emit(AuthError(error));
-    } else {
-      _checkProfileCompleteness();
-    }
+    await _execute(_repository.signInWithGoogle, onSuccess: _checkProfile);
   }
+
+  // GITHUB
 
   Future<void> signInWithGithub() async {
-    emit(AuthLoading());
-    final error = await _repository.signInWithGithub();
-    if (error != null) {
-      emit(AuthError(error));
-    } else {
-      _checkProfileCompleteness();
-    }
+    await _execute(_repository.signInWithGithub, onSuccess: _checkProfile);
   }
 
-  Future<void> sendOtpForPasswordReset(String email) async {
-    emit(AuthLoading());
-    final exists = await _repository.doesAccountExist(email);
-    if (!exists) {
-      emit(const AuthError('No account found with this email.'));
-      return;
-    }
-    final sent = await _repository.sendPasswordResetOtp(email);
-    if (sent) {
-      emit(AuthOtpSent(email));
-    } else {
-      emit(const AuthError('Failed to send OTP. Please try again.'));
-    }
-  }
+  // PROFILE
 
-  Future<void> verifyOtp(String email, String otp, {required bool isForPasswordReset}) async {
-    emit(AuthLoading());
-    final isValid = await _repository.verifyPasswordResetOtp(email, otp);
-    
-    if (!isValid) {
-      emit(const AuthError('Invalid or expired OTP.'));
+  Future<void> _checkProfile() async {
+    final user = _repository.currentUser;
+
+    if (user == null) {
+      _emitSafely(const AuthError('Please sign in again.'));
       return;
     }
 
-    if (isForPasswordReset) {
-      emit(AuthOtpVerified(email));
-    } else {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
-          'isVerified': true,
-        });
+    final data = await _repository.getUserData(user.uid);
+
+    if (data == null) {
+      _emitSafely(const AuthError('Unable to load your profile.'));
+      return;
+    }
+
+    final profile = UserModel.fromMap(data);
+
+    if (profile.needsProfileCompletion) {
+      _emitSafely(AuthProfileIncomplete(profile));
+      return;
+    }
+
+    if (!user.emailVerified) {
+      _emitSafely(AuthVerificationRequired(user.email ?? ''));
+      return;
+    }
+
+    _emitSafely(const AuthSuccess('Signed in successfully'));
+  }
+
+  Future<void> completeProfile({
+    required String name,
+    required String username,
+    required String githubUsername,
+  }) async {
+    await _execute(
+      () => _repository.completeProfile(
+        name: name,
+        username: username,
+        githubUsername: githubUsername,
+      ),
+      onSuccess: _checkProfile,
+    );
+  }
+
+  // EMAIL VERIFICATION
+
+  Future<void> resendVerificationEmail() async {
+    await _execute(
+      _repository.sendEmailVerification,
+      onSuccess: () async {
+        _emitSafely(const AuthSuccess('Verification email sent.'));
+      },
+    );
+  }
+
+  Future<void> checkEmailVerification() async {
+    if (isLoading) return;
+
+    _emitSafely(const AuthLoading());
+
+    try {
+      final verified = await _repository.refreshEmailVerification();
+
+      if (!verified) {
+        _emitSafely(const AuthError('Your email is not verified yet.'));
+        return;
       }
- emit(const AuthSuccess('Email verified successfully!'));
+
+      await _checkProfile();
+    } catch (_) {
+      _emitSafely(const AuthError('Unable to verify your email.'));
     }
   }
 
-  Future<void> resetPassword(String email, String newPassword) async {
-    emit(AuthLoading());
-    final message = await _repository.resetPassword(email, newPassword);
-    if (message != null && message.contains('link has been sent')) {
-      emit(AuthSuccess(message));
-    } else {
-      emit(AuthError(message ?? 'Failed to reset password.'));
+  // PASSWORD RESET
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _execute(
+      () => _repository.sendPasswordResetEmail(email),
+      onSuccess: () async {
+        _emitSafely(AuthPasswordResetSent(email));
+      },
+    );
+  }
+
+  // SIGN OUT
+
+  Future<void> signOut() async {
+    if (isLoading) return;
+
+    _emitSafely(const AuthLoading());
+
+    try {
+      await _repository.signOut();
+
+      _emitSafely(const AuthInitial());
+    } catch (_) {
+      _emitSafely(const AuthError('Unable to sign out.'));
     }
   }
 
-  Future<void> _checkProfileCompleteness() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      final data = await _repository.getUserData(user.uid); 
-      if (data != null) {
-        final isComplete = data['isProfileComplete'] ?? false;
-        if (!isComplete) {
-          emit(AuthProfileIncomplete(UserModel.fromMap(data)));
-        } else {
-          emit(const AuthSuccess('Logged in successfully'));
-        }
-      } else {
-        emit(const AuthError('User data not found. Please try again.'));
-      }
+  void resetState() {
+    if (!isLoading) {
+      _emitSafely(const AuthInitial());
     }
   }
 }
