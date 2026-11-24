@@ -14,3 +14,4 @@ devsync_app/pubspec.lock
 .idea/
 .vscode/
 .DS_Store
+/devsync_backend/service-account.json
