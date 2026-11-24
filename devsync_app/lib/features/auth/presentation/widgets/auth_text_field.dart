@@ -26,7 +26,7 @@ class AuthTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,16 +45,26 @@ class AuthTextField extends StatelessWidget {
           obscureText: isPassword,
           keyboardType: keyboardType,
           validator: validator,
-          style: TextStyle(color: colors.textMain, fontSize: 15, fontWeight: FontWeight.w500),
+          style: TextStyle(
+            color: colors.textMain,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
           cursorColor: colors.primary,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: colors.textSecondary.withOpacity(0.4), fontSize: 14),
+            hintStyle: TextStyle(
+              color: colors.textSecondary.withOpacity(0.4),
+              fontSize: 14,
+            ),
             prefixIcon: Icon(icon, color: colors.textSecondary, size: 22),
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: colors.surface,
-            contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 20,
+              horizontal: 16,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colors.border, width: 1),
