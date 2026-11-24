@@ -12,7 +12,12 @@
           "package_name": "com.devSync.devsync"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "130870403047-065gb2ffopm3gjsnifbnb2ac6j8cfb5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAhO2LY4HHANgGZvVjqz5atys00Lxi0zhE"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "130870403047-065gb2ffopm3gjsnifbnb2ac6j8cfb5a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "130870403047-luofviheu7s380sd8pll3lfa58n9lpp2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.devSync.devsync"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +48,20 @@
           "package_name": "com.devsync.devsync_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "130870403047-88g499h7g2indf5jphp1ls9rh0jhcgbs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.devsync.devsync_app",
+            "certificate_hash": "6d32e2c87a5746ff8bb4632d4f15db6a99b11f88"
+          }
+        },
+        {
+          "client_id": "130870403047-065gb2ffopm3gjsnifbnb2ac6j8cfb5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAhO2LY4HHANgGZvVjqz5atys00Lxi0zhE"
@@ -39,7 +69,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "130870403047-065gb2ffopm3gjsnifbnb2ac6j8cfb5a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "130870403047-luofviheu7s380sd8pll3lfa58n9lpp2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.devSync.devsync"
+              }
+            }
+          ]
         }
       }
     }
