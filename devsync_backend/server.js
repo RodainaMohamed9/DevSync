@@ -1,102 +1,106 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const axios = require('axios');
+
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
+const notificationRoutes = require(
+  "./routes/notification_routes"
+);
+
+const recommendationRoutes = require(
+  "./routes/recommendation_routes"
+);
+
+const githubRoutes = require(
+  "./routes/github_routes"
+);
+const requestRoutes = require("./routes/request_routes");
 
 const app = express();
+
+app.disable("x-powered-by");
+
 app.use(cors());
-app.use(express.json());
 
-app.post('/api/recommend', async (req, res) => {
-  try {
-    const { developerProfile, candidateProjects } = req.body;
-    const apiKey = process.env.GEMINI_API_KEY;
+app.use(
+  express.json({
+    limit: "256kb",
+  })
+);
+app.use("/api/requests", requestRoutes);
 
-    if (!apiKey) {
-      console.log("ERROR: API key is missing in .env file");
-      return res.status(500).json({ error: 'API key not configured on server' });
-    }
+// ========================================
+// HEALTH CHECK
+// ========================================
 
-    const prompt = `
-      You are a matching assistant for open-source collaboration.
-      Developer Profile: ${JSON.stringify(developerProfile)}
-      Candidate Projects: ${JSON.stringify(candidateProjects)}
-      
-      Task: Rank the top 3 projects that fit this developer.
-      Return ONLY valid JSON in this format:
-      [{"projectId": "...", "score": 0-100, "reason": "..."}]
-      Do not include markdown or any other text.
-    `;
-
-    // Using gemini-3.8-flash as recommended by the API error message
-     const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${apiKey}`,
-      { contents: [{ parts: [{ text: prompt }] }] },
-      { headers: { 'Content-Type': 'application/json' } }
-    );
-
-    const aiTextResponse = response.data.candidates[0].content.parts[0].text;
-    res.json({ recommendations: aiTextResponse });
-
-  } catch (error) {
-    if (error.response) {
-      console.error("Google API Error Details:", error.response.data);
-    } else {
-      console.error("Network Error:", error.message);
-    }
-    res.status(500).json({ error: 'Failed to get recommendations' });
-  }
+app.get("/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "DevSync Backend",
+  });
 });
 
-const PORT = 3000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
-const nodemailer = require('nodemailer');
+// ========================================
+// API ROUTES
+// ========================================
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: 'rodainamohammed911@gmail.com', // Your Gmail address
-    pass: 'pjeiuqczlemjsrnh', // Use an app password for Gmail  
-  },
-   tls: {
-    rejectUnauthorized: false
-  }
-});
+app.use(
+  "/api/notifications",
+  notificationRoutes
+);
 
-let otpStore = {};
+app.use(
+  "/api/recommend",
+  recommendationRoutes
+);
 
-app.post('/api/send-otp', async (req, res) => {
-  const { email } = req.body;
-  if (!email) return res.status(400).json({ error: 'Email is required' });
+app.use(
+  "/api/github",
+  githubRoutes
+);
 
-  // Generate 6-digit code
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  otpStore[email] = otp; // Save code
+// ========================================
+// NOT FOUND
+// ========================================
 
-  const mailOptions = {
-    from: 'DevSync <your_email@gmail.com>',
-    to: email,
-    subject: 'Your DevSync Verification Code',
-    text: `Your verification code is: ${otp}\n\nThis code will expire in 10 minutes.`,
-  };
-
-  try {
-    await transporter.sendMail(mailOptions);
-    res.json({ success: true, message: 'OTP sent successfully' });
-  } catch (error) {
-    console.error('Email error:', error);
-    res.status(500).json({ error: 'Failed to send email' });
-  }
+app.use((req, res) => {
+  res.status(404).json({
+    error: "Route not found.",
+  });
 });
 
-app.post('/api/verify-otp', (req, res) => {
-  const { email, otp } = req.body;
-  if (otpStore[email] === otp) {
-    delete otpStore[email]; // Clear after use
-    res.json({ success: true, message: 'OTP verified' });
-  } else {
-    res.status(400).json({ error: 'Invalid or expired OTP' });
-  }
+// ========================================
+// ERROR HANDLER
+// ========================================
+
+app.use((error, req, res, next) => {
+  console.error(
+    "Server error:",
+    error.code || "unknown"
+  );
+
+  const status = [400, 413, 415].includes(
+    error.status
+  )
+    ? error.status
+    : 500;
+
+  res.status(status).json({
+    error: "Unable to process request.",
+  });
+});
+
+// ========================================
+// START SERVER
+// ========================================
+
+const PORT = Number(
+  process.env.PORT || 3000
+);
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    `DevSync Backend running on port ${PORT}`
+  );
 });
