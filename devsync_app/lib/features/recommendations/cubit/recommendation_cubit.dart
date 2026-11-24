@@ -1,58 +1,59 @@
-import 'package:devsync/core/services/ai_service.dart';
-import 'package:devsync/features/recommendations/cubit/recommendation_state.dart'
-    show
-        RecommendationInitial,
-        RecommendationLoading,
-        RecommendationLoaded,
-        RecommendationError,
-        RecommendationState;
+
+import 'dart:developer' as developer;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class RecommendationCubit extends Cubit<RecommendationState> {
-  final AIService _aiService = AIService();
+import '../repositories/recommendation_repository.dart';
+import 'recommendation_state.dart';
 
-  RecommendationCubit() : super(RecommendationInitial());
+class RecommendationCubit
+    extends Cubit<RecommendationState> {
+  final RecommendationRepository _repository;
 
-  Future<void> fetchRecommendations(Map<String, dynamic> userProfile) async {
-    emit(RecommendationLoading());
+  RecommendationCubit({
+    RecommendationRepository? repository,
+  })  : _repository =
+            repository ??
+            RecommendationRepository.instance,
+        super(const RecommendationInitial());
+
+  Future<void> fetchRecommendations([
+    Map<String, dynamic>? userProfile,
+  ]) async {
+    if (isClosed ||
+        state is RecommendationLoading) {
+      return;
+    }
+
+    emit(const RecommendationLoading());
 
     try {
-      // For now, we use mock projects. Later, we can fetch these from Firestore.
-      final mockProjects = [
-        {
-          "projectId": "p1",
-          "title": "FlutterFlow",
-          "owner": "flutter-community",
-          "description": "A visual app builder for Flutter that lets developers create beautiful UIs with drag-and-drop.",
-          "requiredSkills": ["Flutter", "Dart", "UI"],
-          "difficulty": "Intermediate",
-        },
-        {
-          "projectId": "p2",
-          "title": "OpenAgent",
-          "owner": "ai-labs",
-          "description": "Open-source framework for building autonomous AI agents with tool use and memory.",
-          "requiredSkills": ["Python", "AI", "LLM"],
-          "difficulty": "Advanced",
-        },
-        {
-          "projectId": "p3",
-          "title": "DevBoard",
-          "owner": "devtools-io",
-          "description": "A unified developer dashboard for tracking PRs, issues, and CI/CD status across multiple repos.",
-          "requiredSkills": ["React", "TypeScript", "Node.js"],
-          "difficulty": "Intermediate",
-        },
-      ];
+      final bundle =
+          await _repository.getRecommendations();
 
-      final recommendations = await _aiService.getRecommendations(
-        developerProfile: userProfile,
-        candidateProjects: mockProjects,
+      if (isClosed) return;
+
+      emit(RecommendationLoaded(bundle));
+    } catch (error, stackTrace) {
+      developer.log(
+        'Failed to load recommendations.',
+        name: 'RecommendationCubit',
+        error: error,
+        stackTrace: stackTrace,
       );
 
-      emit(RecommendationLoaded(recommendations));
-    } catch (e) {
-      emit(RecommendationError(e.toString().replaceAll('Exception: ', '')));
+      if (isClosed) return;
+
+      emit(
+        const RecommendationError(
+          'Unable to load recommendations. '
+          'Please try again.',
+        ),
+      );
     }
+  }
+
+  Future<void> retry() {
+    return fetchRecommendations();
   }
 }

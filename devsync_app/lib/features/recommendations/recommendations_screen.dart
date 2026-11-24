@@ -1,4 +1,3 @@
-import 'package:devsync/core/constants/mock_data.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_state.dart';
@@ -9,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class RecommendationsScreen extends StatelessWidget {
   final Map<String, dynamic> userProfile;
 
-  const RecommendationsScreen({super.key, required this.userProfile});
+  const RecommendationsScreen({super.key, this.userProfile = const {}});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +16,7 @@ class RecommendationsScreen extends StatelessWidget {
 
     return BlocProvider(
       create: (context) =>
-          RecommendationCubit()..fetchRecommendations(userProfile),
+          RecommendationCubit()..fetchRecommendations(),
       child: Scaffold(
         backgroundColor: colors.background,
         appBar: AppBar(
@@ -40,10 +39,7 @@ class RecommendationsScreen extends StatelessWidget {
             }
             if (state is RecommendationError) {
               return Center(
-                child: Text(
-                  state.message,
-                  style: TextStyle(color: colors.error),
-                ),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [Text(state.message), TextButton(onPressed: context.read<RecommendationCubit>().retry, child: const Text('Retry'))]),
               );
             }
             if (state is RecommendationLoaded) {
@@ -55,21 +51,21 @@ class RecommendationsScreen extends StatelessWidget {
                   ),
                 );
               }
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.recommendations.length,
-                itemBuilder: (context, index) {
-                  final rec = state.recommendations[index];
-                  return Center(
-                    child: ConstrainedBox(
+              return RefreshIndicator(
+                onRefresh: context.read<RecommendationCubit>().retry,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text(state.result.sourceLabel),
+                    if (state.hasPartialFailure) const Text('Some project sources are unavailable.'),
+                    const SizedBox(height: 12),
+                    ...state.matches.map((match) => Center(child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 600),
-                      child: RecommendationCard(
-                        recommendation: rec,
-                        projectData: MockData.getProjectById(rec.projectId),
-                      ),
-                    ),
-                  );
-                },
+                      child: RecommendationCard(project: match.project, result: state.result, recommendation: match.recommendation, projectData: match.project.toCardMap()),
+                    ))),
+                  ],
+                ),
               );
             }
             return const SizedBox.shrink();
