@@ -1,108 +1,291 @@
-import 'package:devsync/features/requests/data/models/request_model.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/network/api_client.dart';
+
+import '../../data/models/request_model.dart';
+import '../../data/repositories/requests_repository.dart';
 
 import 'requests_state.dart';
 
 class RequestsCubit extends Cubit<RequestsState> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final RequestsRepository _repository;
+  final FirebaseAuth _auth;
 
-  RequestsCubit() : super(RequestsInitial());
+  StreamSubscription<List<CollaborationRequest>>?
+      _incomingSubscription;
 
-  void loadRequests() {
+  StreamSubscription<List<CollaborationRequest>>?
+      _sentSubscription;
+
+  List<CollaborationRequest> _incomingRequests = [];
+  List<CollaborationRequest> _sentRequests = [];
+
+  final Set<String> _pendingOperations = {};
+
+  bool _incomingLoaded = false;
+  bool _sentLoaded = false;
+
+  bool _incomingFailed = false;
+  bool _sentFailed = false;
+
+  String? _activeUid;
+  int _version = 0;
+
+  RequestsCubit({
+    RequestsRepository? repository,
+    FirebaseAuth? auth,
+  })  : _repository =
+            repository ?? RequestsRepository(),
+        _auth = auth ?? FirebaseAuth.instance,
+        super(RequestsInitial());
+
+  bool _isActive(String uid, int version) {
+    return !isClosed &&
+        _version == version &&
+        _activeUid == uid &&
+        _auth.currentUser?.uid == uid;
+  }
+
+  Future<void> loadRequests() async {
+    if (isClosed) return;
+
+    final version = ++_version;
     final user = _auth.currentUser;
-    if (user == null) return;
+
+    _activeUid = null;
 
     emit(RequestsLoading());
 
-    // Listen to Incoming Requests
-    _firestore
-        .collection('requests')
-        .where('receiverId', isEqualTo: user.uid)
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .listen((incomingSnapshot) {
-          // Listen to Sent Requests
-          _firestore
-              .collection('requests')
-              .where('senderId', isEqualTo: user.uid)
-              .orderBy('createdAt', descending: true)
-              .snapshots()
-              .listen((sentSnapshot) {
-                final incomingList = incomingSnapshot.docs
-                    .map(
-                      (doc) => CollaborationRequest.fromMap(doc.data(), doc.id),
-                    )
-                    .toList();
+    await _incomingSubscription?.cancel();
+    await _sentSubscription?.cancel();
 
-                final sentList = sentSnapshot.docs
-                    .map(
-                      (doc) => CollaborationRequest.fromMap(doc.data(), doc.id),
-                    )
-                    .toList();
+    if (isClosed || version != _version) return;
 
-                emit(
-                  RequestsLoaded(
-                    incomingRequests: incomingList,
-                    sentRequests: sentList,
-                  ),
-                );
-              });
-        });
-  }
+    if (user == null ||
+        !user.emailVerified ||
+        _auth.currentUser?.uid != user.uid) {
+      emit(
+        const RequestsError(
+          'Verified account required.',
+        ),
+      );
+      return;
+    }
 
-  Future<void> sendRequest({
-    required String receiverId,
-    required String projectId,
-    required String projectTitle,
-  }) async {
-    final user = _auth.currentUser;
-    if (user == null) return;
+    final uid = user.uid;
+
+    _activeUid = uid;
+
+    _incomingRequests = [];
+    _sentRequests = [];
+
+    _incomingLoaded = false;
+    _sentLoaded = false;
+
+    _incomingFailed = false;
+    _sentFailed = false;
 
     try {
-      // Check if request already exists
-      final existing = await _firestore
-          .collection('requests')
-          .where('senderId', isEqualTo: user.uid)
-          .where('projectId', isEqualTo: projectId)
-          .where('status', whereIn: ['pending', 'accepted'])
-          .get();
+      _incomingSubscription =
+          _repository.watchIncomingRequests().listen(
+        (requests) {
+          if (!_isActive(uid, version)) return;
 
-      if (existing.docs.isNotEmpty) {
-        emit(
-          const RequestsError(
-            'You have already sent a request for this project.',
-          ),
-        );
-        return;
-      }
+          _incomingRequests = requests;
+          _incomingLoaded = true;
+          _incomingFailed = false;
 
-      // Send Request
-      final request = CollaborationRequest(
-        requestId: '',
-        senderId: user.uid,
-        senderName: user.displayName ?? 'Developer',
-        receiverId: receiverId,
-        projectId: projectId,
-        projectTitle: projectTitle,
-        status: 'pending',
+          _emitLoadedState();
+        },
+        onError: (Object error) {
+          if (!_isActive(uid, version)) return;
+
+          _incomingFailed = true;
+
+          emit(
+            const RequestsError(
+              'Unable to load incoming requests.',
+            ),
+          );
+        },
       );
 
-      await _firestore.collection('requests').add(request.toMap());
-    } catch (e) {
-      emit(RequestsError('Failed to send request: $e'));
+      _sentSubscription =
+          _repository.watchSentRequests().listen(
+        (requests) {
+          if (!_isActive(uid, version)) return;
+
+          _sentRequests = requests;
+          _sentLoaded = true;
+          _sentFailed = false;
+
+          _emitLoadedState();
+        },
+        onError: (Object error) {
+          if (!_isActive(uid, version)) return;
+
+          _sentFailed = true;
+
+          emit(
+            const RequestsError(
+              'Unable to load sent requests.',
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (!_isActive(uid, version)) return;
+
+      emit(
+        const RequestsError(
+          'Unable to load collaboration requests.',
+        ),
+      );
     }
   }
 
-  Future<void> updateRequestStatus(String requestId, String newStatus) async {
-    try {
-      await _firestore.collection('requests').doc(requestId).update({
-        'status': newStatus,
-      });
-    } catch (e) {
-      emit(RequestsError('Failed to update status: $e'));
+  void _emitLoadedState({
+    String? message,
+    bool failed = false,
+  }) {
+    if (isClosed ||
+        !_incomingLoaded ||
+        !_sentLoaded ||
+        _incomingFailed ||
+        _sentFailed) {
+      return;
     }
+
+    emit(
+      RequestsLoaded(
+        incomingRequests:
+            List.unmodifiable(_incomingRequests),
+        sentRequests:
+            List.unmodifiable(_sentRequests),
+        pendingOperations:
+            Set.unmodifiable(_pendingOperations),
+        operationMessage: message,
+        operationFailed: failed,
+      ),
+    );
+  }
+
+  Future<bool> sendRequest({
+    required String projectId,
+    String? receiverId,
+    String? projectTitle,
+  }) async {
+    final uid = _auth.currentUser?.uid;
+
+    if (uid == null || isClosed) return false;
+
+    final operationKey = 'send:$uid:$projectId';
+
+    if (!_pendingOperations.add(operationKey)) {
+      return false;
+    }
+
+    _emitLoadedState();
+
+    String? message;
+    bool failed = false;
+
+    try {
+      await _repository.sendRequest(
+        projectId: projectId,
+      );
+
+      message = 'Collaboration request sent.';
+
+      return true;
+    } on ApiException catch (error) {
+      failed = true;
+      message = error.message;
+
+      return false;
+    } catch (_) {
+      failed = true;
+      message = 'Unable to send collaboration request.';
+
+      return false;
+    } finally {
+      _pendingOperations.remove(operationKey);
+
+      if (!isClosed &&
+          _auth.currentUser?.uid == uid) {
+        _emitLoadedState(
+          message: message,
+          failed: failed,
+        );
+      }
+    }
+  }
+
+  Future<bool> updateRequestStatus(
+    String requestId,
+    String newStatus,
+  ) async {
+    final uid = _auth.currentUser?.uid;
+
+    if (uid == null || isClosed) return false;
+
+    final operationKey = 'update:$requestId';
+
+    if (!_pendingOperations.add(operationKey)) {
+      return false;
+    }
+
+    _emitLoadedState();
+
+    String? message;
+    bool failed = false;
+
+    try {
+      await _repository.updateRequestStatus(
+        requestId: requestId,
+        status: newStatus,
+      );
+
+      message = newStatus == 'accepted'
+          ? 'Request accepted.'
+          : 'Request declined.';
+
+      return true;
+    } on ApiException catch (error) {
+      failed = true;
+      message = error.message;
+
+      return false;
+    } catch (_) {
+      failed = true;
+      message = 'Unable to update request status.';
+
+      return false;
+    } finally {
+      _pendingOperations.remove(operationKey);
+
+      if (!isClosed &&
+          _auth.currentUser?.uid == uid) {
+        _emitLoadedState(
+          message: message,
+          failed: failed,
+        );
+      }
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    _version++;
+    _activeUid = null;
+
+    await _incomingSubscription?.cancel();
+    await _sentSubscription?.cancel();
+
+    return super.close();
   }
 }
