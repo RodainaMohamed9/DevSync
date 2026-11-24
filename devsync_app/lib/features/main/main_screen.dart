@@ -1,10 +1,14 @@
+import 'package:devsync/features/saved/cubit/saved_projects_cubit.dart';
+import 'package:devsync/core/services/notification_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/explore/explore_screen.dart';
 import 'package:devsync/features/home/presention/screens/home_screen.dart';
 import 'package:devsync/features/profile/profile_screen.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
-import 'package:devsync/features/requests/presention/screens/requests_screen.dart'; // تأكدي من المسار ده
+import 'package:devsync/features/requests/presention/screens/requests_screen.dart'; // ØªØ£ÙƒØ¯ÙŠ Ù…Ù† Ø§Ù„Ù…Ø³Ø§Ø± Ø¯Ù‡
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -14,27 +18,123 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+
+  final NotificationService _notifications =
+    NotificationService.instance;
+
+@override
+void initState() {
+  super.initState();
+ _notifications.pendingRequest.addListener(_openNotificationRequest);
+
+ _notifications.foregroundMessage.addListener(
+  _showForegroundMessage,
+);
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+
+    _openNotificationRequest();
+    _registerNotifications();
+  });
+}
+
+Future<void> _registerNotifications() async {
+  final uid = FirebaseAuth.instance.currentUser?.uid;
+
+  if (uid == null) return;
+
+  try {
+    await _notifications.registerDevice(uid);
+  } catch (_) {
+    debugPrint('Unable to register notifications.');
+  }
+}
+
+void _openNotificationRequest() {
+  if (!mounted ||
+      _notifications.pendingRequest.value == null) {
+    return;
+  }
+
+  setState(() {
+    _currentIndex = 3;
+  });
+
+  _notifications.pendingRequest.value = null;
+}
+
+@override
+void dispose() {
+ _notifications.pendingRequest.removeListener(_openNotificationRequest);
+ _notifications.foregroundMessage.removeListener(
+  _showForegroundMessage,
+);
+
+  super.dispose();
+}
   int _currentIndex = 0;
 
   // Added RequestsScreen as the 5th tab
   final List<Widget> _screens = [
     const HomeScreen(),
     const ExploreScreen(),
-    const RecommendationsScreen(
-      userProfile: {
-        'skills': ['Flutter', 'Dart'],
-        'level': 'Beginner',
-      },
-    ),
+    const RecommendationsScreen(),
     const RequestsScreen(), // <-- Added
     const ProfileScreen(),
   ];
+  void _showForegroundMessage() {
+  if (!mounted) return;
+
+  final message = _notifications.foregroundMessage.value;
+
+  if (message == null) return;
+
+  final notification = message.notification;
+
+  _notifications.foregroundMessage.value = null;
+
+  if (notification == null) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 5),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            notification.title ?? 'DevSync',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(notification.body ?? ''),
+        ],
+      ),
+      action: SnackBarAction(
+        label: 'View',
+        onPressed: () {
+          if (!mounted) return;
+
+          setState(() {
+            _currentIndex = 3;
+          });
+        },
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    return Scaffold(
+    return BlocProvider(
+      create: (_) => SavedProjectsCubit()..loadSavedProjects(),
+      child: Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -83,6 +183,6 @@ class _MainScreenState extends State<MainScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
