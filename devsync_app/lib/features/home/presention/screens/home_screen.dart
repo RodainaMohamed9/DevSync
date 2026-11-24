@@ -1,8 +1,11 @@
+import 'package:devsync/features/home/presention/widgets/developer_card.dart';
+import 'package:devsync/features/developers/data/models/developer_match.dart';
+import 'package:devsync/features/saved/widgets/saved_navigation.dart';
 import 'dart:convert';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
 import 'package:devsync/features/home/presention/cubit/home_state.dart';
-import 'package:devsync/features/home/presention/widgets/developer_card.dart';
+import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 import 'package:devsync/features/home/presention/widgets/home_banner.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
 import 'package:devsync/features/recommendations/widgets/recommendation_card.dart';
@@ -27,10 +30,10 @@ class HomeScreen extends StatelessWidget {
               return Center(child: CircularProgressIndicator(color: colors.primary));
             }
             if (state is HomeError) {
-              return Center(child: Text(state.message, style: TextStyle(color: colors.error)));
+              return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(state.message), TextButton(onPressed: context.read<HomeCubit>().loadUserData, child: const Text('Retry'))]));
             }
             if (state is HomeLoaded) {
-              return _HomeBody(userData: state.userData, recommendations: state.recommendations);
+              return _HomeBody(userData: state.userData, matches: state.matches, bundle: state.bundle, matchingFailed: state.matchingFailed, developers: state.developers, developerFailed: state.developerFailed);
             }
             return const SizedBox.shrink();
           },
@@ -42,16 +45,20 @@ class HomeScreen extends StatelessWidget {
 
 class _HomeBody extends StatelessWidget {
   final Map<String, dynamic> userData;
-  final List<dynamic> recommendations; 
+  final List<MatchedProject> matches;
+ final RecommendationBundle? bundle;
+ final bool matchingFailed;
+ final List<DeveloperMatch> developers;
+ final bool developerFailed; 
 
-  const _HomeBody({required this.userData, required this.recommendations});
+  const _HomeBody({required this.userData, required this.matches, required this.bundle, required this.matchingFailed, required this.developers, required this.developerFailed});
 
   double _calculateProfileCompletion() {
     double completion = 0.0;
     if (userData['displayName'] != null && userData['displayName'].toString().isNotEmpty) completion += 0.2;
     if (userData['photoBase64'] != null && userData['photoBase64'].toString().isNotEmpty) completion += 0.2;
     if (userData['bio'] != null && userData['bio'].toString().isNotEmpty) completion += 0.2;
-    if (userData['skills'] != null && (userData['skills'] as List).isNotEmpty) completion += 0.2;
+    if (userData['skills'] != null && userData['skills'] is List && (userData['skills'] as List).isNotEmpty) completion += 0.2;
     if (userData['githubUsername'] != null && userData['githubUsername'].toString().isNotEmpty) completion += 0.2;
     return completion;
   }
@@ -60,8 +67,9 @@ class _HomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final name = userData['displayName'] ?? 'Developer';
-    final String? base64Image = userData['photoBase64'];
-    final List<String> skills = List<String>.from(userData['skills'] ?? []);
+    final base64Image = userData['photoBase64']?.toString();
+    final rawSkills = userData['skills'];
+ final skills = rawSkills is List ? rawSkills.whereType<String>().toList() : <String>[];
     final double profileCompletion = _calculateProfileCompletion();
     
     ImageProvider? profileImage;
@@ -73,8 +81,10 @@ class _HomeBody extends StatelessWidget {
       }
     }
 
+    final photoUrl = Uri.tryParse(userData['photoUrl']?.toString() ?? '');
+    if (profileImage == null && photoUrl?.scheme == 'https') { profileImage = NetworkImage(photoUrl.toString()); }
     return SafeArea(
-      child: SingleChildScrollView(
+      child: RefreshIndicator(onRefresh: context.read<HomeCubit>().loadUserData, child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20.0),
         child: Center( 
           child: ConstrainedBox(
@@ -113,14 +123,9 @@ class _HomeBody extends StatelessWidget {
                 HomeBanner(
                   profileCompletion: profileCompletion,
                   skillsCount: skills.length,
-                  matchesCount: recommendations.length,
+                  matchesCount: matches.length,
                   onExplorePressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => RecommendationsScreen(userProfile: {'skills': skills, 'level': userData['level'] ?? 'Beginner'}),
-                      ),
-                    );
+                    pushWithSavedProjects(context, const RecommendationsScreen());
                   },
                 ),
                 const SizedBox(height: 32),
@@ -131,10 +136,7 @@ class _HomeBody extends StatelessWidget {
                     Text('Recommended Projects', style: TextStyle(color: colors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
                     TextButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => RecommendationsScreen(userProfile: {'skills': skills, 'level': userData['level'] ?? 'Beginner'})),
-                        );
+                        pushWithSavedProjects(context, const RecommendationsScreen());
                       },
                       child: Text('See all >', style: TextStyle(color: colors.secondary)),
                     ),
@@ -142,64 +144,26 @@ class _HomeBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 
-                if (recommendations.isEmpty)
-                  Text('No recommendations yet. Add more skills!', style: TextStyle(color: colors.textSecondary))
-                else
-                  ...recommendations.take(2).map((rec) => RecommendationCard(
-                    recommendation: rec,
-                    projectData: _getProjectData(rec.projectId),
-                  )).toList(),
-
+                if (bundle != null) Text(bundle!.result.sourceLabel),
+                if (bundle?.discovery.hasPartialFailure == true) const Text('Some project sources are unavailable.'),
+                if (matchingFailed) const Text('Recommendations unavailable. Pull down to retry.')
+                else if (matches.isEmpty) const Text('No recommendations found.')
+                else ...matches.take(2).map((match) => RecommendationCard(
+                  project: match.project, result: bundle?.result, recommendation: match.recommendation,
+                  projectData: match.project.toCardMap(),
+                )),
                 const SizedBox(height: 24),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Recommended Developers', style: TextStyle(color: colors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
-                    TextButton(
-                      onPressed: () {},
-                      child: Text('See all >', style: TextStyle(color: colors.secondary)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                const DeveloperCard(
-                  name: 'Sofia Reyes',
-                  username: '@sofiar_dev',
-                  level: 'Mid-level',
-                  skills: ['Flutter', 'Dart', 'Firebase', 'UI/UX'],
-                  matchScore: 88,
-                  reason: 'Complementary skills — you focus on backend while Sofia excels at mobile UI.',
-                  imageUrl: 'https://i.pravatar.cc/150?img=5',
-                ),
-                
-                const DeveloperCard(
-                  name: 'Kai Nakamura',
-                  username: '@kai_builds',
-                  level: 'Senior',
-                  skills: ['Rust', 'TypeScript', 'Go', 'WebAssembly'],
-                  matchScore: 92,
-                  reason: 'Strong pair — Kai\'s systems expertise would level up your projects.',
-                  imageUrl: 'https://i.pravatar.cc/150?img=11',
-                ),
-                
+                Text('Recommended Developers', style: TextStyle(color: colors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
+                const Text('Skill-based similarity'),
+                if (developerFailed) const Text('Developer discovery unavailable. Pull down to retry.')
+                else if (developers.isEmpty) const Text('No discoverable developers with shared skills yet.')
+                else ...developers.map((match) => DeveloperCard(match: match)),
                 const SizedBox(height: 20),
               ],
             ),
           ),
         ),
-      ),
+      )),
     );
-  }
-
-  Map<String, dynamic> _getProjectData(String id) {
-    switch (id) {
-      case 'p1': return {"title": "OpenStudy", "owner": "openstudy-org", "description": "A collaborative learning platform for students to share notes and study together.", "skills": ["Flutter", "Firebase", "UI/UX"], "difficulty": "Beginner-friendly"};
-      case 'p2': return {"title": "CommitGarden", "owner": "commitgarden", "description": "A tool for tracking open-source contributions and visualizing your GitHub activity.", "skills": ["React", "Node.js", "GitHub API"], "difficulty": "Intermediate"};
-      case 'p3': return {"title": "LocalLoop", "owner": "localloop-team", "description": "A community-focused mobile application to connect neighbors for local events.", "skills": ["Flutter", "Google Maps", "REST APIs"], "difficulty": "Intermediate"};
-      case 'p4': return {"title": "CodeBridge", "owner": "codebridge-io", "description": "A developer onboarding toolkit to help beginners make their first open-source contribution.", "skills": ["TypeScript", "Next.js", "Markdown"], "difficulty": "Beginner-friendly"};
-      default: return {"title": "Unknown", "owner": "unknown", "description": "No description", "skills": [], "difficulty": "Beginner"};
-    }
   }
 }

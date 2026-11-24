@@ -1,26 +1,17 @@
+import 'package:devsync/features/developers/data/repositories/developer_repository.dart';
+import 'package:devsync/features/developers/data/models/developer_match.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-
 class DeveloperCard extends StatelessWidget {
-  final String name;
-  final String username;
-  final String level;
-  final List<String> skills;
-  final int matchScore;
-  final String reason;
-  final String imageUrl;
-
-  const DeveloperCard({
-    super.key,
-    required this.name,
-    required this.username,
-    required this.level,
-    required this.skills,
-    required this.matchScore,
-    required this.reason,
-    required this.imageUrl,
-  });
+  final DeveloperMatch match;
+  const DeveloperCard({super.key, required this.match});
+  String get name => match.developer.displayName;
+  String get username => '@${match.developer.username}';
+  String get level => match.developer.level;
+  List<String> get skills => match.developer.skills;
+  int get matchScore => match.score;
+  String get reason => match.reason;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +30,11 @@ class DeveloperCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(radius: 25, backgroundImage: NetworkImage(imageUrl)),
+              CircleAvatar(
+                radius: 25,
+                backgroundColor: colors.elevated,
+                child: Icon(Icons.person, color: colors.textSecondary, size: 30),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -86,7 +81,23 @@ class DeveloperCard extends StatelessWidget {
           Text(reason, style: TextStyle(color: colors.secondary, fontSize: 13, fontStyle: FontStyle.italic)),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: () async {
+              try {
+                final profile = await DeveloperRepository().getDeveloper(match.developer.uid);
+                if (!context.mounted) return;
+                if (profile == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile no longer discoverable.')));
+                  return;
+                }
+                await showDialog<void>(context: context, builder: (context) => AlertDialog(
+                  title: Text(profile.displayName),
+                  content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('@${profile.username}'), Text(profile.level), Text(profile.bio), Text(profile.skills.join(', ')), if (profile.githubUsername.isNotEmpty) SelectableText('GitHub: ${profile.githubUsername}')])),
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+                ));
+              } catch (_) {
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Unable to load profile.')));
+              }
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.primary.withOpacity(0.2),
               foregroundColor: colors.primary,
