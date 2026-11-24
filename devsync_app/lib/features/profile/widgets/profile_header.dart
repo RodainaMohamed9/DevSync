@@ -1,17 +1,20 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-
 
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String username;
   final String githubUsername;
   final String bio;
+
   final Uint8List? imageBytes;
   final String? dbPhotoBase64;
+  final String? photoUrl;
+
   final VoidCallback onImageTap;
   final bool isEditing;
 
@@ -23,28 +26,97 @@ class ProfileHeader extends StatelessWidget {
     required this.bio,
     this.imageBytes,
     this.dbPhotoBase64,
+    this.photoUrl,
     required this.onImageTap,
     required this.isEditing,
   });
 
+  String get _initials {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) return 'D';
+
+    return parts
+        .take(2)
+        .map((part) => part.characters.first.toUpperCase())
+        .join();
+  }
+
+  Widget _fallbackAvatar(DevSyncColors colors) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [colors.primary, colors.secondary]),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        _initials,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 26,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _networkAvatar(DevSyncColors colors) {
+    final url = photoUrl?.trim() ?? '';
+
+    final uri = Uri.tryParse(url);
+
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      return _fallbackAvatar(colors);
+    }
+
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      width: 75,
+      height: 75,
+      errorBuilder: (_, _, _) => _fallbackAvatar(colors),
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+
+        return _fallbackAvatar(colors);
+      },
+    );
+  }
+
+  Widget _buildAvatar(DevSyncColors colors) {
+    Uint8List? bytes = imageBytes;
+
+    if (bytes == null || bytes.isEmpty) {
+      final encoded = dbPhotoBase64?.trim() ?? '';
+
+      if (encoded.isNotEmpty) {
+        try {
+          bytes = base64Decode(encoded);
+        } on FormatException {
+          bytes = null;
+        }
+      }
+    }
+
+    if (bytes != null && bytes.isNotEmpty) {
+      return Image.memory(
+        bytes,
+        width: 75,
+        height: 75,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _networkAvatar(colors),
+      );
+    }
+
+    return _networkAvatar(colors);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-
-    ImageProvider? backgroundImage;
-    if (imageBytes != null) {
-      backgroundImage = MemoryImage(imageBytes!);
-    } else if (dbPhotoBase64 != null && dbPhotoBase64!.isNotEmpty) {
-      try {
-        Uint8List bytes = base64Decode(dbPhotoBase64!);
-        backgroundImage = MemoryImage(bytes);
-      } catch (e) {}
-    }
-
-    String initials = name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'D';
-    if (name.contains(' ')) {
-      initials += name.split(' ')[1].substring(0, 1).toUpperCase();
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,33 +124,20 @@ class ProfileHeader extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Square Rounded Avatar
             GestureDetector(
               onTap: isEditing ? onImageTap : null,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Container(
-                    width: 75,
-                    height: 75,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: backgroundImage == null
-                          ? LinearGradient(colors: [colors.primary, colors.secondary])
-                          : null,
-                      image: backgroundImage != null
-                          ? DecorationImage(image: backgroundImage, fit: BoxFit.cover)
-                          : null,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(
+                      width: 75,
+                      height: 75,
+                      child: _buildAvatar(colors),
                     ),
-                    child: backgroundImage == null
-                        ? Center(
-                            child: Text(
-                              initials,
-                              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
-                            ),
-                          )
-                        : null,
                   ),
+
                   if (isEditing)
                     Positioned(
                       bottom: -4,
@@ -90,35 +149,68 @@ class ProfileHeader extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: colors.border),
                         ),
-                        child: Icon(Icons.edit, size: 14, color: colors.textMain),
+                        child: Icon(
+                          Icons.edit,
+                          size: 14,
+                          color: colors.textMain,
+                        ),
                       ),
                     ),
                 ],
               ),
             ),
+
             const SizedBox(width: 16),
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: colors.textMain)),
-                  const SizedBox(height: 2),
-                  Text('@$username', style: TextStyle(fontSize: 13, color: colors.textSecondary)),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      FaIcon(FontAwesomeIcons.github, size: 14, color: colors.textSecondary),
-                      const SizedBox(width: 6),
-                      Text(githubUsername, style: TextStyle(fontSize: 13, color: colors.textSecondary)),
-                    ],
+                  Text(
+                    name.trim().isEmpty ? 'Developer' : name,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: colors.textMain,
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  // Status Badge
+
+                  if (username.trim().isNotEmpty) ...[
+                    const SizedBox(height: 2),
+
+                    Text(
+                      '@$username',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 4),
+
                   Row(
                     children: [
-                      Container(width: 8, height: 8, decoration: BoxDecoration(color: colors.success, shape: BoxShape.circle)),
+                      FaIcon(
+                        FontAwesomeIcons.github,
+                        size: 14,
+                        color: colors.textSecondary,
+                      ),
+
                       const SizedBox(width: 6),
-                      Text('Open to collaborate', style: TextStyle(color: colors.success, fontSize: 12, fontWeight: FontWeight.w500)),
+
+                      Expanded(
+                        child: Text(
+                          githubUsername.trim().isEmpty
+                              ? 'Not connected'
+                              : githubUsername,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -126,10 +218,16 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
         ),
+
         const SizedBox(height: 16),
+
         Text(
-          bio.isEmpty ? 'Flutter developer crafting useful, accessible mobile experiences.' : bio,
-          style: TextStyle(fontSize: 14, color: colors.textSecondary, height: 1.5),
+          bio.trim().isEmpty ? 'No bio added yet.' : bio,
+          style: TextStyle(
+            fontSize: 14,
+            color: colors.textSecondary,
+            height: 1.5,
+          ),
         ),
       ],
     );

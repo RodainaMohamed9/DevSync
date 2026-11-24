@@ -1,7 +1,6 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-
 class SettingsToggle extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -40,7 +39,11 @@ class SettingsToggle extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: TextStyle(color: colors.textMain, fontWeight: FontWeight.w600, fontSize: 15),
+          style: TextStyle(
+            color: colors.textMain,
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
         ),
         subtitle: Text(
           subtitle,

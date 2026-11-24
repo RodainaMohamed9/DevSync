@@ -1,6 +1,15 @@
+import 'package:devsync/features/projects/presentation/screens/my_projects_screen.dart';
+import 'package:devsync/features/saved/saved_screen.dart';
+import 'package:devsync/features/saved/widgets/saved_navigation.dart';
+import 'package:devsync/features/profile/widgets/discoverable_profile_tile.dart';
+
 import 'dart:typed_data';
 
-import 'package:devsync/core/services/auth_service.dart';
+import 'package:devsync/core/services/notification_service.dart';
+
+import 'widgets/linked_accounts.dart';
+
+import 'package:devsync/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/core/theme/cubit/theme_cubit.dart';
 import 'package:devsync/features/profile/cubit/profile_cubit.dart';
@@ -27,8 +36,46 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  bool _pushNotifications = true;
-  bool _emailNotifications = false;
+  bool _updatingNotifications = false;
+
+  bool get _pushNotifications {
+    final preferences = widget.userData['notificationPreferences'];
+    return preferences is! Map || preferences['pushEnabled'] != false;
+  }
+
+  Future<void> _changePushNotifications(bool enabled) async {
+    if (_updatingNotifications) return;
+    setState(() => _updatingNotifications = true);
+    try {
+      final registered = await NotificationService.instance.setPushEnabled(
+        enabled,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            enabled
+                ? (registered
+                      ? 'Push notifications enabled.'
+                      : 'Preference saved. Check notification permissions or device setup.')
+                : 'Push notifications disabled.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to finish updating notifications. Please try again.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _updatingNotifications = false);
+    }
+  }
+
   bool _isEditing = false;
   bool _isSaving = false;
 
@@ -59,20 +106,14 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   void didUpdateWidget(covariant ProfileView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.userData['skills'] != null) {
-      final newSkills = List<String>.from(widget.userData['skills']);
-      if (newSkills.length != _skills.length) {
-        setState(() {
-          _skills = newSkills;
-        });
-      }
-    }
-    if (widget.userData['bio'] != null &&
-        _bioController.text != widget.userData['bio']) {
-      setState(() {
-        _bioController.text = widget.userData['bio'];
-      });
-    }
+    if (_isEditing || _isSaving) return;
+    _bioController.text = widget.userData['bio']?.toString() ?? '';
+    _githubController.text =
+        widget.userData['githubUsername']?.toString() ?? '';
+    _selectedLevel = widget.userData['level']?.toString() ?? 'Beginner';
+    _skills = (widget.userData['skills'] as List? ?? [])
+        .whereType<String>()
+        .toList();
   }
 
   @override
@@ -82,43 +123,24 @@ class _ProfileViewState extends State<ProfileView> {
     super.dispose();
   }
 
-  double _calculateCompletion() {
-    double completion = 0.0;
-    if (widget.userData['displayName'] != null &&
-        widget.userData['displayName'].toString().isNotEmpty)
-      completion += 0.2;
-    if (widget.userData['photoBase64'] != null &&
-        widget.userData['photoBase64'].toString().isNotEmpty)
-      completion += 0.2;
-    if (widget.userData['bio'] != null &&
-        widget.userData['bio'].toString().isNotEmpty)
-      completion += 0.2;
-    if (widget.userData['skills'] != null &&
-        (widget.userData['skills'] as List).isNotEmpty)
-      completion += 0.2;
-    if (widget.userData['githubUsername'] != null &&
-        widget.userData['githubUsername'].toString().isNotEmpty)
-      completion += 0.2;
-    return completion;
-  }
+  bool _hasValue(String key) =>
+      (widget.userData[key]?.toString().trim() ?? '').isNotEmpty;
+
+  List<String> _missingProfileFields() => [
+    if (!_hasValue('displayName')) 'name',
+    if (!_hasValue('photoBase64') && !_hasValue('photoUrl')) 'profile photo',
+    if (!_hasValue('bio')) 'bio',
+    if ((widget.userData['skills'] as List? ?? []).isEmpty) 'skills',
+    if (!_hasValue('githubUsername')) 'GitHub username',
+  ];
+
+  double _calculateCompletion() => (5 - _missingProfileFields().length) / 5;
 
   String _generateHintText() {
-    List<String> missing = [];
-    if (widget.userData['photoBase64'] == null ||
-        widget.userData['photoBase64'].toString().isEmpty)
-      missing.add('profile photo');
-    if (widget.userData['bio'] == null ||
-        widget.userData['bio'].toString().isEmpty)
-      missing.add('bio');
-    if (widget.userData['skills'] == null ||
-        (widget.userData['skills'] as List).isEmpty)
-      missing.add('skills');
-    if (widget.userData['githubUsername'] == null ||
-        widget.userData['githubUsername'].toString().isEmpty)
-      missing.add('GitHub connection');
-
-    if (missing.isEmpty) return 'Your profile is completely set up!';
-    return 'Add ${missing.join(', ')} to reach 100%';
+    final missing = _missingProfileFields();
+    return missing.isEmpty
+        ? 'Your profile is completely set up!'
+        : 'Add ${missing.join(', ')} to reach 100%';
   }
 
   String _getThemeName(BuildContext context) {
@@ -152,6 +174,24 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                 ),
               ),
+
+              const SectionTitle(title: 'Projects'),
+
+              ListTile(
+                leading: Icon(Icons.folder_outlined, color: colors.primary),
+                title: const Text('My Projects'),
+                subtitle: const Text('Create and manage your projects'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MyProjectsScreen()),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 16),
+
               ListTile(
                 leading: Icon(Icons.settings_suggest, color: colors.textMain),
                 title: Text(
@@ -187,26 +227,35 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Future<void> _pickImage() async {
+    if (_isSaving) return;
+    final cubit = context.read<ProfileCubit>();
+    setState(() => _isSaving = true);
     try {
-      final XFile? pickedFile = await _picker.pickImage(
+      final picked = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 50,
         maxWidth: 500,
       );
-      if (pickedFile != null) {
-        final bytes = await pickedFile.readAsBytes();
-        setState(() {
-          _pickedImageBytes = bytes;
-          _isSaving = true;
-        });
-        await context.read<ProfileCubit>().uploadProfileImage(bytes);
-        setState(() {
-          _isSaving = false;
-        });
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      final saved = await cubit.uploadProfileImage(bytes);
+      if (!mounted) return;
+      if (saved) {
+        setState(() => _pickedImageBytes = bytes);
+      } else {
+        _showSaveError('Unable to save image. Try a smaller image.');
       }
-    } catch (e) {
-      setState(() => _isSaving = false);
+    } catch (_) {
+      if (mounted) _showSaveError('Unable to select image.');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  void _showSaveError(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showAddSkillDialog() {
@@ -256,52 +305,45 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Future<void> _handleSave() async {
-    if (_isEditing) {
-      setState(() => _isSaving = true);
-
-      String newGithubUsername = _githubController.text.trim();
-      String oldGithubUsername = widget.userData['githubUsername'] ?? '';
-
-      // 1. Save current UI state to Firestore (this preserves manual additions/deletions)
-      await context.read<ProfileCubit>().saveProfileData(
-        bio: _bioController.text.trim(),
-        level: _selectedLevel,
-        skills: _skills,
-      );
-
-      // 2. ONLY fetch from GitHub if the username actually changed
-      if (newGithubUsername.isNotEmpty &&
-          newGithubUsername != oldGithubUsername) {
-        await context.read<ProfileCubit>().fetchAndSaveGithubSkills(
-          newGithubUsername,
-        );
-      }
-
-      setState(() {
-        _isEditing = false;
-        _isSaving = false;
-      });
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Profile updated successfully!'),
-          backgroundColor: Theme.of(context)
-              .extension<DevSyncColors>()!
-              .success,
-        ),
-      );
-    } else {
+    if (_isSaving) return;
+    if (!_isEditing) {
       setState(() => _isEditing = true);
+      return;
     }
+    final username = _githubController.text.trim();
+    if (username.isEmpty) {
+      _showSaveError('GitHub username is required.');
+      return;
+    }
+    final cubit = context.read<ProfileCubit>();
+    setState(() => _isSaving = true);
+    final saved = await cubit.saveProfileData(
+      bio: _bioController.text.trim(),
+      level: _selectedLevel,
+      skills: List<String>.of(_skills),
+      githubUsername: username,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      if (saved) _isEditing = false;
+    });
+    if (!saved) {
+      _showSaveError(
+        'Unable to save profile. Check your GitHub username and connection.',
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Profile updated successfully!')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final name = widget.userData['displayName'] ?? 'Developer';
-    final email = widget.userData['email'] ?? 'email@example.com';
-    final username = email.split('@')[0];
+    final username = widget.userData['username']?.toString() ?? '';
     final github = widget.userData['githubUsername'] ?? '';
     final String? dbPhotoBase64 = widget.userData['photoBase64'];
     final List<dynamic> repositories = widget.userData['repositories'] ?? [];
@@ -369,6 +411,7 @@ class _ProfileViewState extends State<ProfileView> {
                   dbPhotoBase64: dbPhotoBase64,
                   onImageTap: _pickImage,
                   isEditing: _isEditing,
+                  photoUrl: widget.userData['photoUrl']?.toString(),
                 ),
                 const SizedBox(height: 24),
 
@@ -434,7 +477,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Saving a new username will automatically fetch and update your skills from GitHub.',
+                    'Saving a new username will fetch public GitHub data and merge your skills.',
                     style: TextStyle(color: colors.textSecondary, fontSize: 12),
                   ),
                 ],
@@ -517,75 +560,81 @@ class _ProfileViewState extends State<ProfileView> {
                       description: repo['description'] ?? 'No description',
                       language: repo['language'] ?? 'Unknown',
                     );
-                  }).toList(),
+                  }),
 
                 const SizedBox(height: 16),
                 Divider(color: colors.border),
                 const SizedBox(height: 16),
 
+                const LinkedAccounts(),
+                const SizedBox(height: 24),
                 const SectionTitle(title: 'Settings'),
+                const DiscoverableProfileTile(),
+                ListTile(
+                  leading: const Icon(Icons.bookmark_border),
+                  title: const Text('Saved Projects'),
+                  onTap: () =>
+                      pushWithSavedProjects(context, const SavedScreen()),
+                ),
                 SettingsToggle(
                   icon: Icons.notifications_none,
                   title: 'Push Notifications',
-                  subtitle: 'Collaboration requests and updates',
+                  subtitle: _updatingNotifications
+                      ? 'Updating settings...'
+                      : 'Collaboration requests and updates',
                   value: _pushNotifications,
-                  onChanged: (val) => setState(() => _pushNotifications = val),
-                ),
-                SettingsToggle(
-                  icon: Icons.email_outlined,
-                  title: 'Email Notifications',
-                  subtitle: 'Weekly digest and important alerts',
-                  value: _emailNotifications,
-                  onChanged: (val) => setState(() => _emailNotifications = val),
+                  onChanged: _changePushNotifications,
                 ),
 
-                // --- Theme Selection Tile ---
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
                     color: colors.surface,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    leading: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: colors.elevated,
-                        borderRadius: BorderRadius.circular(12),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
                       ),
-                      child: Icon(
-                        Icons.color_lens_outlined,
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.elevated,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.color_lens_outlined,
+                          color: colors.textSecondary,
+                          size: 22,
+                        ),
+                      ),
+                      title: Text(
+                        'Appearance',
+                        style: TextStyle(
+                          color: colors.textMain,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                      subtitle: Text(
+                        _getThemeName(context),
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios,
                         color: colors.textSecondary,
-                        size: 22,
+                        size: 16,
                       ),
+                      onTap: () {
+                        _showThemeDialog(context);
+                      },
                     ),
-                    title: Text(
-                      'Appearance',
-                      style: TextStyle(
-                        color: colors.textMain,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                      ),
-                    ),
-                    subtitle: Text(
-                      _getThemeName(context),
-                      style: TextStyle(
-                        color: colors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      color: colors.textSecondary,
-                      size: 16,
-                    ),
-                    onTap: () {
-                      _showThemeDialog(context);
-                    },
                   ),
                 ),
                 // ---------------------------
@@ -601,16 +650,9 @@ class _ProfileViewState extends State<ProfileView> {
 
                 ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.push(
+                    pushWithSavedProjects(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => RecommendationsScreen(
-                          userProfile: {
-                            'skills': _skills,
-                            'level': _selectedLevel,
-                          },
-                        ),
-                      ),
+                      const RecommendationsScreen(),
                     );
                   },
                   icon: const Icon(Icons.auto_awesome, color: Colors.white),
@@ -627,7 +669,9 @@ class _ProfileViewState extends State<ProfileView> {
                 const SizedBox(height: 16),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => AuthService().signOut(),
+                    onPressed: _isSaving
+                        ? null
+                        : () => context.read<AuthCubit>().signOut(),
                     icon: Icon(Icons.logout, color: colors.error, size: 20),
                     label: Text(
                       'Log Out',

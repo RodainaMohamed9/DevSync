@@ -1,10 +1,12 @@
-import 'package:devsync/core/services/github_service.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:developer' as developer;
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
-import 'dart:convert';
-import 'dart:typed_data';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:devsync/core/services/github_service.dart';
 
 import 'profile_state.dart';
 
@@ -13,105 +15,284 @@ class ProfileCubit extends Cubit<ProfileState> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GithubService _githubService = GithubService();
 
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+  _profileSubscription;
+
+  final Set<String> _attemptedGithubSyncs = {};
+
   ProfileCubit() : super(ProfileInitial());
 
-  void loadProfile() {
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _firestore.collection('users');
+
+  bool _isActive(String uid) => !isClosed && _auth.currentUser?.uid == uid;
+
+  Future<void> loadProfile() async {
+    await _profileSubscription?.cancel();
+
+    if (isClosed) return;
+
     final user = _auth.currentUser;
+
     if (user == null) {
       emit(const ProfileError('No user logged in'));
       return;
     }
 
+    final uid = user.uid;
+
     emit(ProfileLoading());
 
-    _firestore.collection('users').doc(user.uid).snapshots().listen((
-      snapshot,
-    ) async {
-      if (snapshot.exists) {
-        final userData = snapshot.data() as Map<String, dynamic>;
+    _profileSubscription = _users
+        .doc(uid)
+        .snapshots()
+        .listen(
+          (snapshot) {
+            if (!_isActive(uid)) return;
 
-        // Auto-fetch GitHub data if username exists but skills are empty
-        String githubUsername = userData['githubUsername'] ?? '';
-        List skills = userData['skills'] ?? [];
+            final data = snapshot.data();
 
-        if (githubUsername.isNotEmpty && skills.isEmpty) {
-          try {
-            final data = await _githubService.fetchUserGithubData(
-              githubUsername,
-            );
-            final fetchedSkills = data['skills'] as List<String>;
-            final fetchedRepos =
-                data['repositories'] as List<Map<String, dynamic>>;
-
-            if (fetchedSkills.isNotEmpty || fetchedRepos.isNotEmpty) {
-              await _firestore.collection('users').doc(user.uid).set({
-                'skills': fetchedSkills,
-                'repositories': fetchedRepos,
-              }, SetOptions(merge: true));
+            if (data == null) {
+              emit(const ProfileError('User data not found'));
+              return;
             }
-          } catch (e) {
-            print("Auto GitHub fetch failed: $e");
-          }
-        }
 
-        emit(ProfileLoaded(snapshot.data() as Map<String, dynamic>));
-      } else {
-        emit(const ProfileError('User data not found'));
+            emit(ProfileLoaded(data));
+
+            final githubUsername =
+                data['githubUsername']?.toString().trim() ?? '';
+
+            final skills = _readSkills(data['skills']);
+
+            final syncKey = '$uid:$githubUsername';
+
+            if (githubUsername.isNotEmpty &&
+                skills.isEmpty &&
+                _attemptedGithubSyncs.add(syncKey)) {
+              unawaited(_syncGithub(uid, githubUsername));
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            developer.log(
+              'Profile stream failed',
+              name: 'DevSync.Profile',
+              error: error,
+              stackTrace: stackTrace,
+            );
+
+            if (_isActive(uid)) {
+              emit(const ProfileError('Unable to load your profile.'));
+            }
+          },
+        );
+  }
+
+  List<String> _readSkills(dynamic value) {
+    if (value is! List) return [];
+
+    return value
+        .whereType<String>()
+        .map((skill) => skill.trim())
+        .where((skill) => skill.isNotEmpty)
+        .toList();
+  }
+
+  List<String> _mergeSkills(List<String> existing, List<String> incoming) {
+    final result = <String, String>{};
+
+    for (final skill in [...existing, ...incoming]) {
+      final value = skill.trim();
+
+      if (value.isNotEmpty) {
+        result.putIfAbsent(value.toLowerCase(), () => value);
       }
-    });
-  }
-
-  Future<void> saveProfileData({
-    required String bio,
-    required String level,
-    required List<String> skills,
-  }) async {
-    final user = _auth.currentUser;
-    if (user == null) return;
-
-    try {
-      await _firestore.collection('users').doc(user.uid).set({
-        'bio': bio,
-        'level': level,
-        'skills': skills,
-      }, SetOptions(merge: true));
-    } catch (e) {
-      emit(ProfileError(e.toString()));
     }
+
+    return result.values.toList();
   }
 
-  Future<void> uploadProfileImage(Uint8List imageBytes) async {
-    final user = _auth.currentUser;
-    if (user == null) return;
-
-    try {
-      String base64String = base64Encode(imageBytes);
-      await _firestore.collection('users').doc(user.uid).set({
-        'photoBase64': base64String,
-      }, SetOptions(merge: true));
-    } catch (e) {
-      emit(ProfileError('Failed to save image: $e'));
-    }
-  }
-
-  Future<void> fetchAndSaveGithubSkills(String username) async {
-    final user = _auth.currentUser;
-    if (user == null) return;
-
+  Future<void> _syncGithub(String uid, String username) async {
     try {
       final data = await _githubService.fetchUserGithubData(username);
 
-      final skills = data['skills'] as List<String>;
-      final repositories = data['repositories'] as List<Map<String, dynamic>>;
+      if (!_isActive(uid)) return;
 
-      // Even if one is empty, we save both
-      await _firestore.collection('users').doc(user.uid).set({
-        'githubUsername': username,
-        'skills': skills,
-        'repositories': repositories,
-      }, SetOptions(merge: true));
-    } catch (e) {
-      emit(ProfileError(e.toString().replaceAll('Exception: ', '')));
+      final reference = _users.doc(uid);
+
+      await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(reference);
+        final currentData = snapshot.data();
+
+        if (currentData == null ||
+            !_isActive(uid) ||
+            currentData['githubUsername'] != username) {
+          return;
+        }
+
+        transaction.update(reference, {
+          'skills': _mergeSkills(
+            _readSkills(currentData['skills']),
+            _readSkills(data['skills']),
+          ),
+          'repositories': data['repositories'] ?? [],
+          'githubSyncedAt': FieldValue.serverTimestamp(),
+        });
+      });
+    } catch (error, stackTrace) {
+      developer.log(
+        'Automatic GitHub sync failed',
+        name: 'DevSync.Profile',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
+  }
+
+  Future<bool> saveProfileData({
+    required String bio,
+    required String level,
+    required List<String> skills,
+    String? githubUsername,
+  }) async {
+    final user = _auth.currentUser;
+
+    if (user == null || isClosed) return false;
+
+    final uid = user.uid;
+
+    try {
+      final reference = _users.doc(uid);
+      final snapshot = await reference.get();
+      final currentData = snapshot.data();
+
+      if (currentData == null) {
+        return false;
+      }
+
+      final updates = <String, dynamic>{
+        'bio': bio.trim(),
+        'level': level,
+        'skills': _mergeSkills([], skills),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      if (githubUsername != null) {
+        final username = githubUsername.trim();
+
+        if (username.isEmpty) return false;
+
+        if (username != currentData['githubUsername']) {
+          final githubData = await _githubService.fetchUserGithubData(username);
+
+          updates.addAll({
+            'githubUsername': username,
+            'skills': _mergeSkills(skills, _readSkills(githubData['skills'])),
+            'repositories': githubData['repositories'] ?? [],
+            'githubSyncedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      if (!_isActive(uid)) return false;
+
+      await reference.update(updates);
+
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Profile save failed',
+        name: 'DevSync.Profile',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return false;
+    }
+  }
+
+  Future<bool> uploadProfileImage(Uint8List imageBytes) async {
+    final user = _auth.currentUser;
+
+    if (user == null || isClosed || imageBytes.isEmpty) {
+      return false;
+    }
+
+    // Leave room for the other fields in the Firestore document.
+    if (imageBytes.lengthInBytes > 300 * 1024) {
+      return false;
+    }
+
+    try {
+      await _users.doc(user.uid).update({
+        'photoBase64': base64Encode(imageBytes),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Profile image upload failed',
+        name: 'DevSync.Profile',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return false;
+    }
+  }
+
+  Future<bool> fetchAndSaveGithubSkills(String username) async {
+    final user = _auth.currentUser;
+
+    if (user == null || isClosed) return false;
+
+    final uid = user.uid;
+    final value = username.trim();
+
+    if (value.isEmpty) return false;
+
+    try {
+      final data = await _githubService.fetchUserGithubData(value);
+
+      if (!_isActive(uid)) return false;
+
+      final reference = _users.doc(uid);
+
+      await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(reference);
+        final currentData = snapshot.data();
+
+        if (currentData == null || !_isActive(uid)) {
+          throw StateError('Profile unavailable');
+        }
+
+        transaction.update(reference, {
+          'githubUsername': value,
+          'skills': _mergeSkills(
+            _readSkills(currentData['skills']),
+            _readSkills(data['skills']),
+          ),
+          'repositories': data['repositories'] ?? [],
+          'githubSyncedAt': FieldValue.serverTimestamp(),
+        });
+      });
+
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'GitHub sync failed',
+        name: 'DevSync.Profile',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return false;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _profileSubscription?.cancel();
+    await super.close();
   }
 }

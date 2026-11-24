@@ -2,7 +2,6 @@ import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-
 class GithubConnectionCard extends StatelessWidget {
   final String githubUsername;
   final bool isConnected;
@@ -33,7 +32,11 @@ class GithubConnectionCard extends StatelessWidget {
               color: colors.elevated,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: FaIcon(FontAwesomeIcons.github, color: colors.textMain, size: 24),
+            child: FaIcon(
+              FontAwesomeIcons.github,
+              color: colors.textMain,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -42,7 +45,11 @@ class GithubConnectionCard extends StatelessWidget {
               children: [
                 Text(
                   'GitHub Connection',
-                  style: TextStyle(color: colors.textMain, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: colors.textMain,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(

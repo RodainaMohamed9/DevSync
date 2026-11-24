@@ -30,11 +30,19 @@ class ProfileCompletionCard extends StatelessWidget {
             children: [
               Text(
                 'Profile Completion',
-                style: TextStyle(color: colors.textMain, fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(
+                  color: colors.textMain,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               Text(
                 '${(percentage * 100).toInt()}%',
-                style: TextStyle(color: colors.primary, fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(
+                  color: colors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
             ],
           ),

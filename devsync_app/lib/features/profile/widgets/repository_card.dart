@@ -1,7 +1,6 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-
 class RepositoryCard extends StatelessWidget {
   final String name;
   final String description;
@@ -31,17 +30,37 @@ class RepositoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(width: 8, height: 8, decoration: BoxDecoration(color: colors.secondary, shape: BoxShape.circle)),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: colors.secondary,
+                  shape: BoxShape.circle,
+                ),
+              ),
               const SizedBox(width: 8),
-              Text(name, style: TextStyle(color: colors.textMain, fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(
+                name,
+                style: TextStyle(
+                  color: colors.textMain,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const Spacer(),
-              Text(language, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+              Text(
+                language,
+                style: TextStyle(color: colors.textSecondary, fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.only(left: 16),
-            child: Text(description, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+            child: Text(
+              description,
+              style: TextStyle(color: colors.textSecondary, fontSize: 12),
+            ),
           ),
         ],
       ),

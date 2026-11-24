@@ -2,7 +2,6 @@ import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/profile/widgets/section_title.dart';
 import 'package:flutter/material.dart';
 
-
 class ExperienceLevelSection extends StatelessWidget {
   final bool isEditing;
   final String selectedLevel;
@@ -31,7 +30,10 @@ class ExperienceLevelSection extends StatelessWidget {
             decoration: InputDecoration(
               filled: true,
               fillColor: Colors.transparent,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: colors.primary, width: 1),
@@ -55,7 +57,11 @@ class ExperienceLevelSection extends StatelessWidget {
             ),
             child: Text(
               selectedLevel,
-              style: TextStyle(color: colors.secondary, fontWeight: FontWeight.bold, fontSize: 14),
+              style: TextStyle(
+                color: colors.secondary,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
             ),
           ),
       ],

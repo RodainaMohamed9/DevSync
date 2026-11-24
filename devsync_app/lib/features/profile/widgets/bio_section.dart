@@ -6,7 +6,11 @@ class BioSection extends StatelessWidget {
   final bool isEditing;
   final TextEditingController controller;
 
-  const BioSection({super.key, required this.isEditing, required this.controller});
+  const BioSection({
+    super.key,
+    required this.isEditing,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
