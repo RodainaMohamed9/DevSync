@@ -49,7 +49,7 @@ class _HomeBody extends StatelessWidget {
  final RecommendationBundle? bundle;
  final bool matchingFailed;
  final List<DeveloperMatch> developers;
- final bool developerFailed; 
+ final bool developerFailed;
 
   const _HomeBody({required this.userData, required this.matches, required this.bundle, required this.matchingFailed, required this.developers, required this.developerFailed});
 
@@ -71,7 +71,7 @@ class _HomeBody extends StatelessWidget {
     final rawSkills = userData['skills'];
  final skills = rawSkills is List ? rawSkills.whereType<String>().toList() : <String>[];
     final double profileCompletion = _calculateProfileCompletion();
-    
+
     ImageProvider? profileImage;
     if (base64Image != null && base64Image.isNotEmpty) {
       try {
@@ -86,7 +86,7 @@ class _HomeBody extends StatelessWidget {
     return SafeArea(
       child: RefreshIndicator(onRefresh: context.read<HomeCubit>().loadUserData, child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20.0),
-        child: Center( 
+        child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Column(
@@ -119,7 +119,7 @@ class _HomeBody extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                
+
                 HomeBanner(
                   profileCompletion: profileCompletion,
                   skillsCount: skills.length,
@@ -129,7 +129,7 @@ class _HomeBody extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 32),
-                
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -143,7 +143,7 @@ class _HomeBody extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                
+
                 if (bundle != null) Text(bundle!.result.sourceLabel),
                 if (bundle?.discovery.hasPartialFailure == true) const Text('Some project sources are unavailable.'),
                 if (matchingFailed) const Text('Recommendations unavailable. Pull down to retry.')
