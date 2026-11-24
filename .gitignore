@@ -15,3 +15,8 @@ devsync_app/pubspec.lock
 .vscode/
 .DS_Store
 /devsync_backend/service-account.json
+/devsync_app/android/build/
+/devsync_backend/.env
+/devsync_review.txt
+/recommendations_review.txt
+/package-lock.json
