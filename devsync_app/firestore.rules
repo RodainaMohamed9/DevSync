@@ -1,0 +1,462 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================
+    // AUTHENTICATION HELPERS
+    // =====================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn()
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn()
+        && request.auth.uid == uid;
+    }
+
+    function verifiedOwner(uid) {
+      return verified() && isOwner(uid);
+    }
+
+    function validString(value, maxLength) {
+      return value is string
+        && value.size() <= maxLength;
+    }
+
+    function nonEmptyString(value, maxLength) {
+      return validString(value, maxLength)
+        && value.size() > 0;
+    }
+
+    function validDifficulty(value) {
+      return value in [
+        'Beginner',
+        'Intermediate',
+        'Advanced'
+      ];
+    }
+
+    function validContributionType(value) {
+      return value in [
+        'General',
+        'Feature',
+        'Bug Fix',
+        'Documentation',
+        'Testing',
+        'UI/UX',
+        'Refactoring'
+      ];
+    }
+
+    function validRepositoryUrl(value) {
+      return validString(value, 500)
+        && (
+          value == ''
+          || value.matches(
+            'https://github[.]com/[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+'
+          )
+        );
+    }
+
+    // =====================================
+    // PRIVATE USER PROFILES
+    // =====================================
+
+    match /users/{uid} {
+
+      allow get: if isOwner(uid);
+      allow list: if false;
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.get(
+          'isVerified', false
+        ) in [true, false]
+        && (
+          request.resource.data.get(
+            'isVerified', false
+          ) == false
+          || verified()
+        )
+        && !request.resource.data.keys().hasAny([
+          'role',
+          'isAdmin',
+          'isPremium',
+          'subscription',
+          'permissions'
+        ]);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && (
+          request.resource.data.get(
+            'isVerified', false
+          ) == false
+          || verified()
+        )
+        && !request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasAny([
+            'uid',
+            'role',
+            'isAdmin',
+            'isPremium',
+            'subscription',
+            'permissions'
+          ]);
+
+      allow delete: if false;
+
+      // ===================================
+      // FCM DEVICES
+      // ===================================
+
+      match /devices/{deviceId} {
+
+        allow read, delete:
+          if verifiedOwner(uid);
+
+        allow create, update:
+          if verifiedOwner(uid)
+          && request.resource.data.keys().hasAll([
+            'token',
+            'platform',
+            'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'token',
+            'platform',
+            'updatedAt'
+          ])
+          && nonEmptyString(
+            request.resource.data.token,
+            1500
+          )
+          && request.resource.data.token == deviceId
+          && request.resource.data.platform in [
+            'android',
+            'ios',
+            'web'
+          ]
+          && request.resource.data.updatedAt
+            == request.time;
+      }
+
+      // ===================================
+      // SAVED PROJECTS
+      // ===================================
+
+      match /savedProjects/{savedId} {
+
+        allow read, delete:
+          if verifiedOwner(uid);
+
+        allow create:
+          if verifiedOwner(uid)
+          && request.resource.data.keys().hasOnly([
+            'projectId',
+            'source',
+            'ownerId',
+            'ownerName',
+            'title',
+            'description',
+            'requiredSkills',
+            'difficulty',
+            'contributionType',
+            'repositoryUrl',
+            'issuesUrl',
+            'stars',
+            'forks',
+            'openIssues',
+            'license',
+            'savedAt'
+          ])
+          && nonEmptyString(
+            request.resource.data.projectId,
+            200
+          )
+          && request.resource.data.source in [
+            'devsync',
+            'github'
+          ]
+          && nonEmptyString(
+            request.resource.data.title,
+            200
+          )
+          && request.resource.data.requiredSkills is list
+          && request.resource.data.requiredSkills.size()
+            <= 50
+          && request.resource.data.savedAt
+            == request.time;
+
+        allow update: if false;
+      }
+
+      // ===================================
+      // RECOMMENDATION FEEDBACK
+      // ===================================
+
+      match /recommendationFeedback/{feedbackId} {
+
+        function validFeedback() {
+          let data = request.resource.data;
+
+          return data.keys().hasAll([
+            'userId',
+            'projectId',
+            'projectSource',
+            'recommendationSource',
+            'promptVersion',
+            'score',
+            'liked',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'userId',
+            'projectId',
+            'projectSource',
+            'recommendationSource',
+            'promptVersion',
+            'score',
+            'liked',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.userId == uid
+          && nonEmptyString(data.projectId, 200)
+          && data.projectSource in [
+            'devsync',
+            'github'
+          ]
+          && data.recommendationSource in [
+            'gemini',
+            'ruleBased'
+          ]
+          && nonEmptyString(data.promptVersion, 100)
+          && data.score is int
+          && data.score >= 0
+          && data.score <= 100
+          && data.liked is bool
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+        }
+
+        allow read, delete:
+          if verifiedOwner(uid);
+
+        allow create:
+          if verifiedOwner(uid)
+          && validFeedback()
+          && request.resource.data.createdAt
+            == request.time;
+
+        allow update:
+          if verifiedOwner(uid)
+          && validFeedback()
+          && request.resource.data
+            .diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'liked',
+              'score',
+              'updatedAt'
+            ]);
+      }
+    }
+
+    // =====================================
+    // DEVSYNC PROJECTS
+    // =====================================
+
+    match /projects/{projectId} {
+
+      function validProject() {
+        let data = request.resource.data;
+
+        return data.keys().hasAll([
+          'ownerId',
+          'ownerName',
+          'title',
+          'description',
+          'requiredSkills',
+          'difficulty',
+          'contributionType',
+          'repositoryUrl',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'ownerName',
+          'title',
+          'description',
+          'requiredSkills',
+          'difficulty',
+          'contributionType',
+          'repositoryUrl',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && validString(data.ownerName, 150)
+        && nonEmptyString(data.title, 100)
+        && nonEmptyString(data.description, 2000)
+        && data.requiredSkills is list
+        && data.requiredSkills.size() >= 1
+        && data.requiredSkills.size() <= 20
+        && validDifficulty(data.difficulty)
+        && validContributionType(
+          data.contributionType
+        )
+        && validRepositoryUrl(data.repositoryUrl)
+        && data.status in ['open', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+      }
+
+      allow read: if verified()
+        && (
+          resource.data.status == 'open'
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      allow create: if verified()
+        && validProject()
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt
+          == request.time;
+
+      allow update: if verified()
+        && resource.data.ownerId == request.auth.uid
+        && validProject()
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'title',
+            'description',
+            'requiredSkills',
+            'difficulty',
+            'contributionType',
+            'repositoryUrl',
+            'status',
+            'updatedAt'
+          ]);
+
+      allow delete: if false;
+    }
+
+    // =====================================
+    // PUBLIC DEVELOPER PROFILES
+    // =====================================
+
+    match /publicProfiles/{uid} {
+
+      function validPublicProfile() {
+        let data = request.resource.data;
+
+        return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'username',
+          'githubUsername',
+          'photoUrl',
+          'bio',
+          'level',
+          'skills',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'username',
+          'githubUsername',
+          'photoUrl',
+          'bio',
+          'level',
+          'skills',
+          'updatedAt'
+        ])
+        && data.uid == uid
+        && nonEmptyString(data.displayName, 150)
+        && nonEmptyString(data.username, 100)
+        && validString(data.githubUsername, 100)
+        && validString(data.photoUrl, 2048)
+        && (
+          data.photoUrl == ''
+          || data.photoUrl.matches('https://.+')
+        )
+        && validString(data.bio, 2000)
+        && data.level in [
+          '',
+          'Unknown',
+          'Beginner',
+          'Intermediate',
+          'Advanced'
+        ]
+        && data.skills is list
+        && data.skills.size() <= 50
+        && data.updatedAt == request.time;
+      }
+
+      allow read: if verified();
+
+      allow create, update:
+        if verifiedOwner(uid)
+        && validPublicProfile();
+
+      allow delete:
+        if verifiedOwner(uid);
+    }
+
+    // =====================================
+    // COLLABORATION REQUESTS
+    // =====================================
+
+    match /requests/{requestId} {
+
+      allow read: if verified()
+        && (
+          resource.data.senderId == request.auth.uid
+          || resource.data.receiverId == request.auth.uid
+        );
+
+      // All mutations must go through
+      // the authenticated Node.js backend.
+
+      allow create, update, delete: if false;
+
+      match /notificationEvents/{eventId} {
+        allow read, write: if false;
+      }
+    }
+
+    // =====================================
+    // SERVER-ONLY COLLECTIONS
+    // =====================================
+
+    match /notificationEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // =====================================
+    // DEFAULT DENY
+    // =====================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
