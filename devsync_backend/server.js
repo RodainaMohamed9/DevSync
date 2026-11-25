@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -15,7 +14,10 @@ const recommendationRoutes = require(
 const githubRoutes = require(
   "./routes/github_routes"
 );
-const requestRoutes = require("./routes/request_routes");
+
+const requestRoutes = require(
+  "./routes/request_routes"
+);
 
 const app = express();
 
@@ -28,14 +30,13 @@ app.use(
     limit: "256kb",
   })
 );
-app.use("/api/requests", requestRoutes);
 
 // ========================================
 // HEALTH CHECK
 // ========================================
 
 app.get("/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     status: "ok",
     service: "DevSync Backend",
   });
@@ -44,6 +45,11 @@ app.get("/health", (req, res) => {
 // ========================================
 // API ROUTES
 // ========================================
+
+app.use(
+  "/api/requests",
+  requestRoutes
+);
 
 app.use(
   "/api/notifications",
@@ -75,6 +81,10 @@ app.use((req, res) => {
 // ========================================
 
 app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
   console.error(
     "Server error:",
     error.code || "unknown"
@@ -99,8 +109,60 @@ const PORT = Number(
   process.env.PORT || 3000
 );
 
-app.listen(PORT, "0.0.0.0", () => {
+if (
+  !Number.isInteger(PORT) ||
+  PORT < 1 ||
+  PORT > 65535
+) {
+  throw new Error("Invalid server port.");
+}
+
+const server = app.listen(
+  PORT,
+  "0.0.0.0"
+);
+
+server.on("listening", () => {
   console.log(
     `DevSync Backend running on port ${PORT}`
   );
+});
+
+server.on("error", (error) => {
+  console.error(
+    "Server startup failed:",
+    error.code || "unknown"
+  );
+
+  process.exit(1);
+});
+
+// ========================================
+// GRACEFUL SHUTDOWN
+// ========================================
+
+function shutdown(signal) {
+  console.log(
+    `${signal} received. Shutting down server.`
+  );
+
+  const timeout = setTimeout(() => {
+    process.exit(1);
+  }, 10000);
+
+  timeout.unref();
+
+  server.close((error) => {
+    clearTimeout(timeout);
+
+    process.exit(error ? 1 : 0);
+  });
+}
+
+process.once("SIGTERM", () => {
+  shutdown("SIGTERM");
+});
+
+process.once("SIGINT", () => {
+  shutdown("SIGINT");
 });
