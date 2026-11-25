@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const {
@@ -13,11 +12,13 @@ const {
   getRecommendations,
 } = require("../services/recommendation_service");
 
+const { createRateLimiter } = require("../middleware/rate_limit");
 const router = express.Router();
+const rateLimit = createRateLimiter({ maxRequests: 3 });
 
 const MAX_CANDIDATES = 130;
 
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, rateLimit, async (req, res) => {
   try {
     const { candidateProjects } = req.body || {};
 

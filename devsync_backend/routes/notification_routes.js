@@ -13,9 +13,11 @@ const {
   sendNotification,
 } = require("../services/notification_service");
 
+const { createRateLimiter } = require("../middleware/rate_limit");
 const router = express.Router();
+const rateLimit = createRateLimiter({ maxRequests: 10 });
 
-router.post("/request-event", requireAuth, async (req, res) => {
+router.post("/request-event", requireAuth, rateLimit, async (req, res) => {
   const { requestId, event } = req.body || {};
 
   const allowedEvents = [

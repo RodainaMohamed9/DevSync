@@ -1,4 +1,3 @@
-
 const express = require("express");
 const crypto = require("node:crypto");
 
@@ -9,7 +8,9 @@ const {
 
 const { requireAuth } = require("../middleware/auth_middleware");
 
+const { createRateLimiter } = require("../middleware/rate_limit");
 const router = express.Router();
+const rateLimit = createRateLimiter({ maxRequests: 10 });
 
 class RequestError extends Error {
   constructor(message, status = 400) {
@@ -37,7 +38,7 @@ function createRequestId(senderId, projectId) {
 }
 
 // Create collaboration request
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, rateLimit, async (req, res) => {
   try {
     const senderId = req.user.uid;
     const projectId = req.body?.projectId;
@@ -183,7 +184,7 @@ router.post("/", requireAuth, async (req, res) => {
 });
 
 // Accept or decline collaboration request
-router.post("/:requestId/status", requireAuth, async (req, res) => {
+router.post("/:requestId/status", requireAuth, rateLimit, async (req, res) => {
   try {
     const uid = req.user.uid;
     const requestId = req.params.requestId;

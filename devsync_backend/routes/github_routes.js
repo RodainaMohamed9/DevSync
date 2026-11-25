@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const {
@@ -10,12 +9,13 @@ const {
   GithubServiceError,
 } = require("../services/github_service");
 
+const { createRateLimiter } = require("../middleware/rate_limit");
 const router = express.Router();
+const rateLimit = createRateLimiter({ maxRequests: 5 });
 
 router.post(
   "/discover",
-  requireAuth,
-  async (req, res) => {
+  requireAuth, rateLimit, async (req, res) => {
     try {
       const {
         skills = [],
