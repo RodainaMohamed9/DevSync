@@ -1,4 +1,3 @@
-
 const axios = require("axios");
 
 const CACHE_TTL = 15 * 60 * 1000;
@@ -86,7 +85,7 @@ function buildQuery(skills) {
     base.push("language:Dart", "topic:flutter");
   } else {
     const language = normalized
-      .map((skill) => languageAliases[skill])
+      .map((skill) => Object.hasOwn(languageAliases, skill) ? languageAliases[skill] : undefined)
       .find(Boolean);
 
     if (language) {

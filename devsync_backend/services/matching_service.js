@@ -1,4 +1,3 @@
-
 const aliases = {
   js: "javascript",
   ts: "typescript",
@@ -19,7 +18,7 @@ function normalizeSkill(value) {
 
   const skill = value.trim().toLowerCase();
 
-  return aliases[skill] || skill;
+  return Object.hasOwn(aliases, skill) ? aliases[skill] : skill;
 }
 
 function normalizeSkills(values) {
@@ -50,8 +49,8 @@ function normalizeLevel(value) {
     advanced: "Advanced",
   };
 
-  return levels[value.trim().toLowerCase()]
-    || "Unknown";
+  const key = value.trim().toLowerCase();
+  return Object.hasOwn(levels, key) ? levels[key] : "Unknown";
 }
 
 function calculateExperienceScore(
@@ -64,8 +63,8 @@ function calculateExperienceScore(
     Advanced: 3,
   };
 
-  const developer = levels[developerLevel];
-  const project = levels[projectDifficulty];
+  const developer = Object.hasOwn(levels, developerLevel) ? levels[developerLevel] : null;
+  const project = Object.hasOwn(levels, projectDifficulty) ? levels[projectDifficulty] : null;
 
   if (!developer || !project) {
     return null;
