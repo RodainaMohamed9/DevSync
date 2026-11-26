@@ -1,11 +1,11 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/network/api_client.dart';
-
+import '../../../../core/theme/app_theme.dart';
 import '../../../projects/data/models/discovery_project.dart';
-
 import '../../data/repositories/requests_repository.dart';
 
 class SendRequestButton extends StatefulWidget {
@@ -31,6 +31,18 @@ class _SendRequestButtonState
 
   Future<void> _send() async {
     if (_sending || _sent) return;
+
+    if (widget.project.isExternal) {
+      final uri = Uri.tryParse(widget.project.repositoryUrl.trim());
+      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        _showMessage(
+          'External GitHub project. Contribute directly through its repository.',
+        );
+      }
+      return;
+    }
 
     setState(() => _sending = true);
 
@@ -71,60 +83,86 @@ class _SendRequestButtonState
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<DevSyncColors>()!;
     final project = widget.project;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
 
-    final uid =
-        FirebaseAuth.instance.currentUser?.uid;
-
-    if (project.isExternal) {
-      return const Text(
-        'External GitHub project. Contribute directly '
-        'through its GitHub repository.',
+    if (!project.isExternal && project.ownerId == uid) {
+      return Text(
+        'This is your project.',
+        style: TextStyle(color: colors.textSecondary),
       );
     }
 
-    if (project.ownerId == uid) {
-      return const Text('This is your project.');
-    }
-
-    if (project.status == 'closed') {
-      return const Text(
+    if (!project.isExternal && project.status == 'closed') {
+      return Text(
         'This project is closed.',
+        style: TextStyle(color: colors.textSecondary),
       );
     }
 
-    if (uid == null ||
-        project.ownerId == null ||
-        project.ownerId!.isEmpty) {
+    if (!project.isExternal &&
+        (uid == null ||
+            project.ownerId == null ||
+            project.ownerId!.isEmpty)) {
       return const SizedBox.shrink();
     }
 
-    return SizedBox(
+    final isDisabled = _sending || _sent;
+
+    return Container(
       width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: _sending || _sent
+      height: 52,
+      decoration: BoxDecoration(
+        gradient: _sent
             ? null
-            : _send,
-        icon: _sending
+            : LinearGradient(
+                colors: _sending
+                    ? [
+                        colors.primary.withValues(alpha: 0.65),
+                        colors.secondary.withValues(alpha: 0.65),
+                      ]
+                    : [colors.primary, colors.secondary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+        color: _sent ? colors.success : null,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ElevatedButton(
+        onPressed: isDisabled ? null : _send,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          disabledBackgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: _sending
             ? const SizedBox(
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(
+                  color: Colors.white,
                   strokeWidth: 2,
                 ),
               )
-            : Icon(
+            : Text(
                 _sent
-                    ? Icons.check_circle_outline
-                    : Icons.handshake_outlined,
+                    ? 'Request Sent'
+                    : 'Send collaboration request',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-        label: Text(
-          _sent
-              ? 'Request Sent'
-              : _sending
-                  ? 'Sending...'
-                  : 'Send Collaboration Request',
-        ),
       ),
     );
   }

@@ -58,6 +58,11 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
+    final brandGradient = LinearGradient(
+      colors: [colors.primary, colors.secondary],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -88,42 +93,30 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Same DevSync logo as HomeHeader (larger size for LoginScreen)
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  colors.primary,
-                                  colors.primary.withValues(alpha: 0.6),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: colors.primary.withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              borderRadius: BorderRadius.circular(12),
+                              gradient: brandGradient,
                             ),
                             child: const Icon(
-                              Icons.sync,
+                              Icons.code,
                               color: Colors.white,
-                              size: 28,
+                              size: 24,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
                           Text(
                             'DevSync',
                             style: TextStyle(
                               color: colors.textMain,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.5,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
                             ),
                           ),
                         ],
@@ -211,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             'Forgot password?',
                             style: TextStyle(
-                              color: colors.primary,
+                              color: colors.secondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -220,13 +213,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 32),
 
-                      SizedBox(
+                      Container(
                         width: double.infinity,
                         height: 58,
+                        decoration: BoxDecoration(
+                          gradient: loading ? null : brandGradient,
+                          color: loading
+                              ? colors.primary.withValues(alpha: 0.5)
+                              : null,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         child: ElevatedButton(
                           onPressed: loading ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: colors.primary,
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -281,7 +282,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Text(
                                 'Create an account',
                                 style: TextStyle(
-                                  color: colors.primary,
+                                  color: colors.secondary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

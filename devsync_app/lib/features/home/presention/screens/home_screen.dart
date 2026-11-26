@@ -1,4 +1,3 @@
-import 'package:devsync/features/home/presention/widgets/developer_card.dart';
 import 'package:devsync/features/developers/data/models/developer_match.dart';
 import 'package:devsync/features/saved/widgets/saved_navigation.dart';
 import 'dart:convert';
@@ -8,10 +7,13 @@ import 'package:devsync/features/home/presention/cubit/home_state.dart';
 import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 import 'package:devsync/features/home/presention/widgets/home_banner.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
-import 'package:devsync/features/recommendations/widgets/recommendation_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:devsync/features/home/presention/widgets/home_header.dart';
+import 'package:devsync/features/home/presention/widgets/picked_projects_section.dart';
+import 'package:devsync/features/home/presention/widgets/explore_beyond_card.dart';
+import 'package:devsync/features/home/presention/widgets/collaboration_activity_section.dart';
+import 'package:devsync/features/requests/presention/screens/requests_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -30,10 +32,28 @@ class HomeScreen extends StatelessWidget {
               return Center(child: CircularProgressIndicator(color: colors.primary));
             }
             if (state is HomeError) {
-              return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(state.message), TextButton(onPressed: context.read<HomeCubit>().loadUserData, child: const Text('Retry'))]));
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(state.message),
+                    TextButton(
+                      onPressed: context.read<HomeCubit>().loadUserData,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
             }
             if (state is HomeLoaded) {
-              return _HomeBody(userData: state.userData, matches: state.matches, bundle: state.bundle, matchingFailed: state.matchingFailed, developers: state.developers, developerFailed: state.developerFailed);
+              return _HomeBody(
+                userData: state.userData,
+                matches: state.matches,
+                bundle: state.bundle,
+                matchingFailed: state.matchingFailed,
+                developers: state.developers,
+                developerFailed: state.developerFailed,
+              );
             }
             return const SizedBox.shrink();
           },
@@ -46,12 +66,19 @@ class HomeScreen extends StatelessWidget {
 class _HomeBody extends StatelessWidget {
   final Map<String, dynamic> userData;
   final List<MatchedProject> matches;
- final RecommendationBundle? bundle;
- final bool matchingFailed;
- final List<DeveloperMatch> developers;
- final bool developerFailed;
+  final RecommendationBundle? bundle;
+  final bool matchingFailed;
+  final List<DeveloperMatch> developers;
+  final bool developerFailed;
 
-  const _HomeBody({required this.userData, required this.matches, required this.bundle, required this.matchingFailed, required this.developers, required this.developerFailed});
+  const _HomeBody({
+    required this.userData,
+    required this.matches,
+    required this.bundle,
+    required this.matchingFailed,
+    required this.developers,
+    required this.developerFailed,
+  });
 
   double _calculateProfileCompletion() {
     double completion = 0.0;
@@ -65,11 +92,10 @@ class _HomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevSyncColors>()!;
     final name = userData['displayName'] ?? 'Developer';
     final base64Image = userData['photoBase64']?.toString();
     final rawSkills = userData['skills'];
- final skills = rawSkills is List ? rawSkills.whereType<String>().toList() : <String>[];
+    final skills = rawSkills is List ? rawSkills.whereType<String>().toList() : <String>[];
     final double profileCompletion = _calculateProfileCompletion();
 
     ImageProvider? profileImage;
@@ -82,88 +108,64 @@ class _HomeBody extends StatelessWidget {
     }
 
     final photoUrl = Uri.tryParse(userData['photoUrl']?.toString() ?? '');
-    if (profileImage == null && photoUrl?.scheme == 'https') { profileImage = NetworkImage(photoUrl.toString()); }
+    if (profileImage == null && photoUrl?.scheme == 'https') {
+      profileImage = NetworkImage(photoUrl.toString());
+    }
+
     return SafeArea(
-      child: RefreshIndicator(onRefresh: context.read<HomeCubit>().loadUserData, child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20.0),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Hey, $name 👋', style: TextStyle(color: colors.textMain, fontSize: 24, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          Text('Your next great collaboration starts here.', style: TextStyle(color: colors.textSecondary, fontSize: 14)),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: colors.surface, shape: BoxShape.circle),
-                      child: Icon(Icons.notifications_none, color: colors.textMain),
-                    ),
-                    const SizedBox(width: 12),
-                    CircleAvatar(
-                      radius: 22,
-                      backgroundColor: colors.primary,
-                      backgroundImage: profileImage,
-                      child: profileImage == null ? const Icon(Icons.person, color: Colors.white) : null,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                HomeBanner(
-                  profileCompletion: profileCompletion,
-                  skillsCount: skills.length,
-                  matchesCount: matches.length,
-                  onExplorePressed: () {
-                    pushWithSavedProjects(context, const RecommendationsScreen());
-                  },
-                ),
-                const SizedBox(height: 32),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Recommended Projects', style: TextStyle(color: colors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
-                    TextButton(
-                      onPressed: () {
-                        pushWithSavedProjects(context, const RecommendationsScreen());
-                      },
-                      child: Text('See all >', style: TextStyle(color: colors.secondary)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                if (bundle != null) Text(bundle!.result.sourceLabel),
-                if (bundle?.discovery.hasPartialFailure == true) const Text('Some project sources are unavailable.'),
-                if (matchingFailed) const Text('Recommendations unavailable. Pull down to retry.')
-                else if (matches.isEmpty) const Text('No recommendations found.')
-                else ...matches.take(2).map((match) => RecommendationCard(
-                  project: match.project, result: bundle?.result, recommendation: match.recommendation,
-                  projectData: match.project.toCardMap(),
-                )),
-                const SizedBox(height: 24),
-                Text('Recommended Developers', style: TextStyle(color: colors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
-                const Text('Skill-based similarity'),
-                if (developerFailed) const Text('Developer discovery unavailable. Pull down to retry.')
-                else if (developers.isEmpty) const Text('No discoverable developers with shared skills yet.')
-                else ...developers.map((match) => DeveloperCard(match: match)),
-                const SizedBox(height: 20),
-              ],
+      child: RefreshIndicator(
+        onRefresh: context.read<HomeCubit>().loadUserData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20.0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HomeHeader(userData: userData),
+                  const SizedBox(height: 24),
+                  HomeBanner(
+                    profileCompletion: (profileCompletion * 100).round(),
+                    skillsCount: skills.length,
+                    matchesCount: matches.length,
+                    githubUsername: userData['githubUsername']?.toString(),
+                    onExplorePressed: () {
+                      pushWithSavedProjects(context, const RecommendationsScreen());
+                    },
+                  ),
+                  const SizedBox(height: 32),
+                  PickedProjectsSection(
+                    matches: matches,
+                    bundle: bundle,
+                    matchingFailed: matchingFailed,
+                    onSeeAllPressed: () {
+                      pushWithSavedProjects(context, const RecommendationsScreen());
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  ExploreBeyondCard(
+                    onTap: () {
+                      pushWithSavedProjects(context, const RecommendationsScreen());
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  CollaborationActivitySection(
+                    onViewRequestsPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RequestsScreen()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ),
-      )),
+      ),
     );
   }
 }

@@ -8,7 +8,7 @@ import 'package:devsync/features/explore/explore_screen.dart';
 import 'package:devsync/features/home/presention/screens/home_screen.dart';
 import 'package:devsync/features/profile/profile_screen.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
-import 'package:devsync/features/requests/presention/screens/requests_screen.dart'; // ØªØ£ÙƒØ¯ÙŠ Ù…Ù† Ø§Ù„Ù…Ø³Ø§Ø± Ø¯Ù‡
+import 'package:devsync/features/requests/presention/screens/requests_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -18,115 +18,163 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  final NotificationService _notifications = NotificationService.instance;
 
-  final NotificationService _notifications =
-    NotificationService.instance;
+  @override
+  void initState() {
+    super.initState();
+    _notifications.pendingRequest.addListener(_openNotificationRequest);
+    _notifications.foregroundMessage.addListener(_showForegroundMessage);
 
-@override
-void initState() {
-  super.initState();
- _notifications.pendingRequest.addListener(_openNotificationRequest);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
 
- _notifications.foregroundMessage.addListener(
-  _showForegroundMessage,
-);
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-
-    _openNotificationRequest();
-    _registerNotifications();
-  });
-}
-
-Future<void> _registerNotifications() async {
-  final uid = FirebaseAuth.instance.currentUser?.uid;
-
-  if (uid == null) return;
-
-  try {
-    await _notifications.registerDevice(uid);
-  } catch (_) {
-    debugPrint('Unable to register notifications.');
-  }
-}
-
-void _openNotificationRequest() {
-  if (!mounted ||
-      _notifications.pendingRequest.value == null) {
-    return;
+      _openNotificationRequest();
+      _registerNotifications();
+    });
   }
 
-  setState(() {
-    _currentIndex = 3;
-  });
+  Future<void> _registerNotifications() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
 
-  _notifications.pendingRequest.value = null;
-}
+    if (uid == null) return;
 
-@override
-void dispose() {
- _notifications.pendingRequest.removeListener(_openNotificationRequest);
- _notifications.foregroundMessage.removeListener(
-  _showForegroundMessage,
-);
+    try {
+      await _notifications.registerDevice(uid);
+    } catch (_) {
+      debugPrint('Unable to register notifications.');
+    }
+  }
 
-  super.dispose();
-}
+  void _openNotificationRequest() {
+    if (!mounted || _notifications.pendingRequest.value == null) {
+      return;
+    }
+
+    setState(() {
+      _currentIndex = 3;
+    });
+
+    _notifications.pendingRequest.value = null;
+  }
+
+  @override
+  void dispose() {
+    _notifications.pendingRequest.removeListener(_openNotificationRequest);
+    _notifications.foregroundMessage.removeListener(_showForegroundMessage);
+
+    super.dispose();
+  }
+
   int _currentIndex = 0;
 
-  // Added RequestsScreen as the 5th tab
   final List<Widget> _screens = [
     const HomeScreen(),
     const ExploreScreen(),
     const RecommendationsScreen(),
-    const RequestsScreen(), // <-- Added
+    const RequestsScreen(),
     const ProfileScreen(),
   ];
+
   void _showForegroundMessage() {
-  if (!mounted) return;
+    if (!mounted) return;
 
-  final message = _notifications.foregroundMessage.value;
+    final message = _notifications.foregroundMessage.value;
 
-  if (message == null) return;
+    if (message == null) return;
 
-  final notification = message.notification;
+    final notification = message.notification;
 
-  _notifications.foregroundMessage.value = null;
+    _notifications.foregroundMessage.value = null;
 
-  if (notification == null) return;
+    if (notification == null) return;
 
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 5),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            notification.title ?? 'DevSync',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 5),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              notification.title ?? 'DevSync',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(notification.body ?? ''),
-        ],
-      ),
-      action: SnackBarAction(
-        label: 'View',
-        onPressed: () {
-          if (!mounted) return;
+            const SizedBox(height: 4),
+            Text(notification.body ?? ''),
+          ],
+        ),
+        action: SnackBarAction(
+          label: 'View',
+          onPressed: () {
+            if (!mounted) return;
 
-          setState(() {
-            _currentIndex = 3;
-          });
-        },
+            setState(() {
+              _currentIndex = 3;
+            });
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
+
+  Widget _buildNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required DevSyncColors colors,
+  }) {
+    final isSelected = _currentIndex == index;
+
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _currentIndex = index),
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              width: isSelected ? 28 : 0,
+              height: 3,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.secondary],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Icon(
+              isSelected ? activeIcon : icon,
+              size: 24,
+              color: isSelected ? colors.textMain : colors.textSecondary,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? colors.textMain : colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,54 +183,58 @@ void dispose() {
     return BlocProvider(
       create: (_) => SavedProjectsCubit()..loadSavedProjects(),
       child: Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.border, width: 1)),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          backgroundColor: colors.background,
-          selectedItemColor: colors.primary,
-          unselectedItemColor: colors.textSecondary,
-          type: BottomNavigationBarType.fixed,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          selectedLabelStyle: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
+        body: IndexedStack(index: _currentIndex, children: _screens),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: colors.background,
+            border: Border(
+              top: BorderSide(color: colors.border, width: 1),
+            ),
           ),
-          unselectedLabelStyle: const TextStyle(fontSize: 10),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                _buildNavItem(
+                  index: 0,
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                  label: 'Home',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 1,
+                  icon: Icons.search_rounded,
+                  activeIcon: Icons.search_rounded,
+                  label: 'Explore',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 2,
+                  icon: Icons.people_outline_rounded,
+                  activeIcon: Icons.people_rounded,
+                  label: 'Matches',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 3,
+                  icon: Icons.handshake_outlined,
+                  activeIcon: Icons.handshake_rounded,
+                  label: 'Requests',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 4,
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                  label: 'Profile',
+                  colors: colors,
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.explore_outlined),
-              activeIcon: Icon(Icons.explore),
-              label: 'Explore',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.auto_awesome_outlined),
-              activeIcon: Icon(Icons.auto_awesome),
-              label: 'Matches',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.handshake_outlined),
-              activeIcon: Icon(Icons.handshake),
-              label: 'Requests',
-            ), // <-- Added Tab
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-          ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }
