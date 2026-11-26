@@ -25,19 +25,14 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   late final TextEditingController _githubController;
 
   bool get _needsName => widget.user.name.trim().isEmpty;
-
   bool get _needsUsername => widget.user.username.trim().isEmpty;
-
   bool get _needsGithub => widget.user.githubUsername.trim().isEmpty;
 
   @override
   void initState() {
     super.initState();
-
     _nameController = TextEditingController(text: widget.user.name);
-
     _usernameController = TextEditingController(text: widget.user.username);
-
     _githubController = TextEditingController(text: widget.user.githubUsername);
   }
 
@@ -46,7 +41,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     _nameController.dispose();
     _usernameController.dispose();
     _githubController.dispose();
-
     super.dispose();
   }
 
@@ -54,7 +48,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
     }
-
     return null;
   }
 
@@ -82,9 +75,31 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         automaticallyImplyLeading: false,
         backgroundColor: colors.background,
         elevation: 0,
-        title: Text(
-          'Complete Profile',
-          style: TextStyle(color: colors.textMain),
+        title: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.secondary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const Icon(Icons.code, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Complete Profile',
+              style: TextStyle(
+                color: colors.textMain,
+                fontWeight: FontWeight.bold,
+                fontSize: 19,
+              ),
+            ),
+          ],
         ),
       ),
       body: BlocConsumer<AuthCubit, AuthState>(
@@ -109,19 +124,30 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
                     Center(
-                      child: CircleAvatar(
-                        radius: 48,
-                        backgroundColor: colors.primary.withValues(alpha: 0.12),
-                        foregroundImage: widget.user.photoUrl.isNotEmpty
-                            ? NetworkImage(widget.user.photoUrl)
-                            : null,
-                        child: Icon(
-                          Icons.person_outline,
-                          color: colors.primary,
-                          size: 42,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [colors.primary, colors.secondary],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 46,
+                          backgroundColor: colors.surface,
+                          foregroundImage: widget.user.photoUrl.isNotEmpty
+                              ? NetworkImage(widget.user.photoUrl)
+                              : null,
+                          child: Icon(
+                            Icons.person_outline,
+                            color: colors.primary,
+                            size: 40,
+                          ),
                         ),
                       ),
                     ),
@@ -135,12 +161,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: colors.textMain,
-                        fontSize: 28,
+                        fontSize: 26,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
 
                     Text(
                       'Complete your profile to start '
@@ -164,12 +190,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.email_outlined, color: colors.primary),
+                            Icon(Icons.email_outlined, color: colors.secondary),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 widget.user.email,
-                                style: TextStyle(color: colors.textMain),
+                                style: TextStyle(
+                                  color: colors.textMain,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
@@ -213,12 +242,21 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
 
                     const SizedBox(height: 16),
 
-                    SizedBox(
+                    Container(
                       height: 56,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(
+                          colors: [colors.primary, colors.secondary],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                      ),
                       child: ElevatedButton(
                         onPressed: loading ? null : _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: colors.primary,
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),

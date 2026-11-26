@@ -66,6 +66,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
+    final brandGradient = LinearGradient(
+      colors: [colors.primary, colors.secondary],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -105,6 +110,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        gradient: brandGradient,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Icon(
+                        Icons.code,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
                     Text(
                       'Create account.',
                       style: TextStyle(
@@ -248,13 +269,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 32),
 
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 58,
+                      decoration: BoxDecoration(
+                        gradient: loading ? null : brandGradient,
+                        color: loading
+                            ? colors.primary.withValues(alpha: 0.5)
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: ElevatedButton(
                         onPressed: loading ? null : _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: colors.primary,
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -291,7 +320,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         onPressed: loading
                             ? null
                             : () => Navigator.pop(context),
-                        child: const Text('Already have an account? Sign in'),
+                        child: RichText(
+                          text: TextSpan(
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 14,
+                            ),
+                            children: [
+                              const TextSpan(text: 'Already have an account? '),
+                              TextSpan(
+                                text: 'Sign in',
+                                style: TextStyle(
+                                  color: colors.secondary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
