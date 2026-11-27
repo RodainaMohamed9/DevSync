@@ -1,62 +1,38 @@
+
 import 'package:devsync/features/auth/data/models/user_model.dart';
-import 'package:equatable/equatable.dart';
 
-abstract class AuthState extends Equatable {
-  const AuthState();
+abstract class AuthStates {}
 
-  @override
-  List<Object?> get props => [];
-}
+class AuthInitialState extends AuthStates {}
 
-class AuthInitial extends AuthState {
-  const AuthInitial();
-}
+class AuthLoadingState extends AuthStates {}
 
-class AuthLoading extends AuthState {
-  const AuthLoading();
-}
-
-class AuthSuccess extends AuthState {
+class AuthSuccessState extends AuthStates {
   final String message;
 
-  const AuthSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  AuthSuccessState(this.message);
 }
 
-class AuthError extends AuthState {
+class AuthErrorState extends AuthStates {
   final String message;
 
-  const AuthError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  AuthErrorState(this.message);
 }
 
-class AuthProfileIncomplete extends AuthState {
+class AuthProfileIncompleteState extends AuthStates {
   final UserModel user;
 
-  const AuthProfileIncomplete(this.user);
-
-  @override
-  List<Object?> get props => [user];
+  AuthProfileIncompleteState(this.user);
 }
 
-class AuthVerificationRequired extends AuthState {
+class AuthVerificationRequiredState extends AuthStates {
   final String email;
 
-  const AuthVerificationRequired(this.email);
-
-  @override
-  List<Object?> get props => [email];
+  AuthVerificationRequiredState(this.email);
 }
 
-class AuthPasswordResetSent extends AuthState {
+class AuthPasswordResetSentState extends AuthStates {
   final String email;
 
-  const AuthPasswordResetSent(this.email);
-
-  @override
-  List<Object?> get props => [email];
+  AuthPasswordResetSentState(this.email);
 }

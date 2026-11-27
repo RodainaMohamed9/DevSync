@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
@@ -27,6 +28,9 @@ class AuthTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -34,12 +38,14 @@ class AuthTextField extends StatelessWidget {
           label,
           style: TextStyle(
             color: colors.textSecondary,
-            fontSize: 11,
+            fontSize: screenWidth * 0.03,
             fontWeight: FontWeight.w700,
-            letterSpacing: 1.5,
+            letterSpacing: screenWidth * 0.004,
           ),
         ),
-        const SizedBox(height: 8),
+
+        SizedBox(height: screenHeight * 0.01),
+
         TextFormField(
           controller: controller,
           obscureText: isPassword,
@@ -47,7 +53,7 @@ class AuthTextField extends StatelessWidget {
           validator: validator,
           style: TextStyle(
             color: colors.textMain,
-            fontSize: 15,
+            fontSize: screenWidth * 0.04,
             fontWeight: FontWeight.w500,
           ),
           cursorColor: colors.primary,
@@ -55,30 +61,34 @@ class AuthTextField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyle(
               color: colors.textSecondary.withOpacity(0.4),
-              fontSize: 14,
+              fontSize: screenWidth * 0.037,
             ),
-            prefixIcon: Icon(icon, color: colors.textSecondary, size: 22),
+            prefixIcon: Icon(
+              icon,
+              color: colors.textSecondary,
+              size: screenWidth * 0.058,
+            ),
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: colors.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 20,
-              horizontal: 16,
+            contentPadding: EdgeInsets.symmetric(
+              vertical: screenHeight * 0.023,
+              horizontal: screenWidth * 0.04,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(screenWidth * 0.04),
               borderSide: BorderSide(color: colors.border, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(screenWidth * 0.04),
               borderSide: BorderSide(color: colors.border, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(screenWidth * 0.04),
               borderSide: BorderSide(color: colors.primary, width: 2),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(screenWidth * 0.04),
               borderSide: BorderSide(color: colors.error, width: 1),
             ),
           ),

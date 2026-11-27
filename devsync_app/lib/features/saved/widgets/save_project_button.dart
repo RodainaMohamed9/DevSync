@@ -16,61 +16,63 @@ class SaveProjectButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<
-        SavedProjectsCubit,
-        SavedProjectsState>(
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    final iconSize = screenWidth * 0.06;
+    final progressSize = screenWidth * 0.045;
+    final buttonPadding = screenWidth * 0.025;
+
+    return BlocBuilder<SavedProjectsCubit, SavedProjectsStates>(
       builder: (context, state) {
         final saved = state.isSaved(project.uniqueKey);
 
-        final pending =
-            state.isPending(project.uniqueKey);
+        final pending = state.isPending(project.uniqueKey);
 
-        final ready =
-            state.status == SavedProjectsStatus.success;
+        final ready = state is SavedProjectsSuccessState;
 
         return IconButton(
-          tooltip: saved
-              ? 'Remove from saved'
-              : 'Save project',
+          padding: EdgeInsets.all(buttonPadding),
+          constraints: BoxConstraints(
+            minWidth: screenWidth * 0.11,
+            minHeight: screenWidth * 0.11,
+          ),
+          tooltip: saved ? 'Remove from saved' : 'Save project',
           onPressed: !ready || pending
               ? null
               : () async {
-                  final success = await context
-                      .read<SavedProjectsCubit>()
-                      .toggleProject(project);
+            final success = await context
+                .read<SavedProjectsCubit>()
+                .toggleProject(project);
 
-                  if (!context.mounted) return;
+            if (!context.mounted) return;
 
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        !success
-                            ? 'Unable to update saved projects.'
-                            : saved
-                                ? 'Project removed.'
-                                : 'Project saved.',
-                      ),
-                    ),
-                  );
-                },
-          icon: pending
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
-                )
-              : Icon(
-                  saved
-                      ? Icons.bookmark
-                      : Icons.bookmark_border,
-                  color: saved
-                      ? Theme.of(context)
-                          .colorScheme.primary
-                      : null,
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  !success
+                      ? 'Unable to update saved projects.'
+                      : saved
+                      ? 'Project removed.'
+                      : 'Project saved.',
                 ),
+              ),
+            );
+          },
+          icon: pending
+              ? SizedBox(
+            width: progressSize,
+            height: progressSize,
+            child: const CircularProgressIndicator(
+              strokeWidth: 2,
+            ),
+          )
+              : Icon(
+            saved ? Icons.bookmark : Icons.bookmark_border,
+            size: iconSize,
+            color: saved
+                ? Theme.of(context).colorScheme.primary
+                : null,
+          ),
         );
       },
     );

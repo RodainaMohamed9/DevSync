@@ -1,3 +1,4 @@
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -16,29 +17,39 @@ class GithubConnectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: EdgeInsets.only(
+        bottom: screenHeight * 0.02,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenHeight * 0.018,
+      ),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(screenWidth * 0.04),
         border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(screenWidth * 0.025),
             decoration: BoxDecoration(
               color: colors.elevated,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(screenWidth * 0.03),
             ),
             child: FaIcon(
               FontAwesomeIcons.github,
               color: colors.textMain,
-              size: 24,
+              size: screenWidth * 0.06,
             ),
           ),
-          const SizedBox(width: 16),
+
+          SizedBox(width: screenWidth * 0.04),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,23 +58,32 @@ class GithubConnectionCard extends StatelessWidget {
                   'GitHub Connection',
                   style: TextStyle(
                     color: colors.textMain,
-                    fontSize: 16,
+                    fontSize: screenWidth * 0.04,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+
+                SizedBox(height: screenHeight * 0.005),
+
                 Text(
                   isConnected ? '@$githubUsername' : 'Not connected yet',
                   style: TextStyle(
-                    color: isConnected ? colors.success : colors.textSecondary,
-                    fontSize: 13,
+                    color: isConnected
+                        ? colors.success
+                        : colors.textSecondary,
+                    fontSize: screenWidth * 0.0325,
                   ),
                 ),
               ],
             ),
           ),
+
           if (isConnected)
-            Icon(Icons.check_circle, color: colors.success, size: 24),
+            Icon(
+              Icons.check_circle,
+              color: colors.success,
+              size: screenWidth * 0.06,
+            ),
         ],
       ),
     );

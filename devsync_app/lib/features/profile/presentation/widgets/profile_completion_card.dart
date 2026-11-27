@@ -1,3 +1,4 @@
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -15,11 +16,14 @@ class ProfileCompletionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(screenWidth * 0.04),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(screenWidth * 0.04),
         border: Border.all(color: colors.border),
       ),
       child: Column(
@@ -33,7 +37,7 @@ class ProfileCompletionCard extends StatelessWidget {
                 style: TextStyle(
                   color: colors.textMain,
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: screenWidth * 0.0375,
                 ),
               ),
               Text(
@@ -41,25 +45,32 @@ class ProfileCompletionCard extends StatelessWidget {
                 style: TextStyle(
                   color: colors.primary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: screenWidth * 0.0375,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+
+          SizedBox(height: screenHeight * 0.015),
+
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(screenWidth * 0.02),
             child: LinearProgressIndicator(
               value: percentage,
               backgroundColor: colors.elevated,
-              minHeight: 8,
+              minHeight: screenHeight * 0.01,
               valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
-          const SizedBox(height: 12),
+
+          SizedBox(height: screenHeight * 0.015),
+
           Text(
             hintText,
-            style: TextStyle(color: colors.textSecondary, fontSize: 13),
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: screenWidth * 0.0325,
+            ),
           ),
         ],
       ),

@@ -6,34 +6,41 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/recommendation_repository.dart';
 import 'recommendation_state.dart';
 
-class RecommendationCubit
-    extends Cubit<RecommendationState> {
-  final RecommendationRepository _repository;
+class RecommendationCubit extends Cubit<RecommendationStates> {
+  final RecommendationRepository repository;
 
   RecommendationCubit({
     RecommendationRepository? repository,
-  })  : _repository =
-            repository ??
-            RecommendationRepository.instance,
-        super(const RecommendationInitial());
+  })  : repository =
+      repository ?? RecommendationRepository.instance,
+        super(RecommendationInitialState());
+
+  RecommendationBundle? bundle;
+
+  int requestVersion = 0;
 
   Future<void> fetchRecommendations([
     Map<String, dynamic>? userProfile,
   ]) async {
-    if (isClosed ||
-        state is RecommendationLoading) {
-      return;
-    }
+    if (isClosed || state is RecommendationLoadingState) return;
 
-    emit(const RecommendationLoading());
+    int version = ++requestVersion;
+
+    emit(RecommendationLoadingState());
 
     try {
-      final bundle =
-          await _repository.getRecommendations();
+      bundle = await repository.getRecommendations();
 
-      if (isClosed) return;
+      if (!_isActive(version)) return;
 
-      emit(RecommendationLoaded(bundle));
+      if (bundle!.matches.isEmpty) {
+        emit(RecommendationEmptyState());
+        return;
+      }
+
+      emit(RecommendationSuccessState(
+        bundle: bundle!,
+      ));
     } catch (error, stackTrace) {
       developer.log(
         'Failed to load recommendations.',
@@ -42,18 +49,28 @@ class RecommendationCubit
         stackTrace: stackTrace,
       );
 
-      if (isClosed) return;
+      if (!_isActive(version)) return;
 
-      emit(
-        const RecommendationError(
-          'Unable to load recommendations. '
-          'Please try again.',
-        ),
-      );
+      bundle = null;
+
+      emit(RecommendationErrorState(
+        'Unable to load recommendations. Please try again.',
+      ));
     }
   }
 
   Future<void> retry() {
     return fetchRecommendations();
+  }
+
+  bool _isActive(int version) {
+    return !isClosed && requestVersion == version;
+  }
+
+  @override
+  Future<void> close() {
+    requestVersion++;
+
+    return super.close();
   }
 }

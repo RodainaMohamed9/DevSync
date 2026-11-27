@@ -1,11 +1,9 @@
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/services/ai_service.dart';
 import '../../projects/data/models/discovery_project.dart';
 import '../../projects/data/repositories/discovery_repository.dart';
-
 import '../models/recommendation_model.dart';
 import '../models/recommendation_result.dart';
 
@@ -32,24 +30,24 @@ class RecommendationBundle {
 }
 
 class RecommendationRepository {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
-
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
   final DiscoveryRepository _discoveryRepository;
   final AIService _aiService;
 
   static final RecommendationRepository instance =
-      RecommendationRepository();
+  RecommendationRepository();
 
-  final Map<String, Future<RecommendationBundle>>
-      _pending = {};
+  final Map<String, Future<RecommendationBundle>> _pending = {};
 
   RecommendationRepository({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
     DiscoveryRepository? discoveryRepository,
     AIService? aiService,
-  })  : _discoveryRepository =
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance,
+        _discoveryRepository =
             discoveryRepository ?? DiscoveryRepository(),
         _aiService = aiService ?? AIService();
 
@@ -66,19 +64,19 @@ class RecommendationRepository {
 
     return _pending.putIfAbsent(
       uid,
-      () async {
-        try {
-          return await _loadRecommendations(uid);
-        } finally {
-          _pending.remove(uid);
-        }
-      },
+          () => _loadAndClearPending(uid),
     );
   }
 
-  Future<RecommendationBundle> _loadRecommendations(
-    String uid,
-  ) async {
+  Future<RecommendationBundle> _loadAndClearPending(String uid) async {
+    try {
+      return await _loadRecommendations(uid);
+    } finally {
+      _pending.remove(uid);
+    }
+  }
+
+  Future<RecommendationBundle> _loadRecommendations(String uid) async {
     final snapshot = await _firestore
         .collection('users')
         .doc(uid)
@@ -91,19 +89,14 @@ class RecommendationRepository {
     }
 
     final skills = data['skills'] is List
-        ? (data['skills'] as List)
-            .whereType<String>()
-            .toList()
+        ? (data['skills'] as List).whereType<String>().toList()
         : <String>[];
 
-    final discovery =
-        await _discoveryRepository.discoverProjects(
+    final discovery = await _discoveryRepository.discoverProjects(
       skills: skills,
     );
 
-    if (_auth.currentUser?.uid != uid) {
-      throw StateError('Authentication session changed.');
-    }
+    _checkAuthentication(uid);
 
     if (discovery.allSourcesUnavailable) {
       throw StateError(
@@ -111,38 +104,55 @@ class RecommendationRepository {
       );
     }
 
-    final candidates = discovery.projects;
+    final result = await _getRecommendationResult(
+      skills: skills,
+      projects: discovery.projects,
+    );
 
-    RecommendationResult result;
+    _checkAuthentication(uid);
 
+    final matches = _buildMatches(
+      projects: discovery.projects,
+      recommendations: result.recommendations,
+    );
+
+    return RecommendationBundle(
+      matches: List.unmodifiable(matches),
+      result: result,
+      discovery: discovery,
+    );
+  }
+
+  Future<RecommendationResult> _getRecommendationResult({
+    required List<String> skills,
+    required List<DiscoveryProject> projects,
+  }) async {
     try {
-      result = await _aiService.getMatchingResult(
-        candidateProjects: candidates
+      return await _aiService.getMatchingResult(
+        candidateProjects: projects
             .map((project) => project.toAIMap())
             .toList(),
       );
     } catch (_) {
-      result = _localFallback(
+      return _buildLocalRecommendations(
         skills: skills,
-        projects: candidates,
+        projects: projects,
       );
     }
+  }
 
-    if (_auth.currentUser?.uid != uid) {
-      throw StateError('Authentication session changed.');
-    }
-
+  List<MatchedProject> _buildMatches({
+    required List<DiscoveryProject> projects,
+    required List<Recommendation> recommendations,
+  }) {
     final projectsById = {
-      for (final project in candidates)
-        project.uniqueKey: project,
+      for (final project in projects) project.uniqueKey: project,
     };
 
     final matches = <MatchedProject>[];
 
-    for (final recommendation
-        in result.recommendations) {
-      final project =
-          projectsById[recommendation.projectId];
+    for (final recommendation in recommendations) {
+      final project = projectsById[recommendation.projectId];
 
       if (project == null) continue;
 
@@ -154,14 +164,10 @@ class RecommendationRepository {
       );
     }
 
-    return RecommendationBundle(
-      matches: List.unmodifiable(matches),
-      result: result,
-      discovery: discovery,
-    );
+    return matches;
   }
 
-  RecommendationResult _localFallback({
+  RecommendationResult _buildLocalRecommendations({
     required List<String> skills,
     required List<DiscoveryProject> projects,
   }) {
@@ -170,9 +176,7 @@ class RecommendationRepository {
         .where((skill) => skill.isNotEmpty)
         .toSet();
 
-    final recommendations = <Recommendation>[];
-
-    for (final project in projects) {
+    final recommendations = projects.map((project) {
       final requiredSkills = project.requiredSkills
           .map((skill) => skill.trim().toLowerCase())
           .where((skill) => skill.isNotEmpty)
@@ -188,45 +192,56 @@ class RecommendationRepository {
 
       final score = requiredSkills.isEmpty
           ? 0
-          : (
-              matchedSkills.length /
-              requiredSkills.length *
-              100
-            ).round();
+          : (matchedSkills.length / requiredSkills.length * 100).round();
 
-      final reason = requiredSkills.isEmpty
-          ? 'Project skill requirements are unavailable.'
-          : matchedSkills.isEmpty
-              ? 'No direct skill overlap was found.'
-              : 'Matching skills: '
-                  '${matchedSkills.join(', ')}.';
-
-      recommendations.add(
-        Recommendation(
-          projectId: project.uniqueKey,
-          score: score,
-          reason: reason,
-          matchedSkills: matchedSkills,
-          missingSkills: missingSkills,
-        ),
+      final reason = _getMatchingReason(
+        requiredSkills: requiredSkills,
+        matchedSkills: matchedSkills,
       );
-    }
 
-    recommendations.sort((a, b) {
-      final comparison = b.score.compareTo(a.score);
+      return Recommendation(
+        projectId: project.uniqueKey,
+        score: score,
+        reason: reason,
+        matchedSkills: matchedSkills,
+        missingSkills: missingSkills,
+      );
+    }).toList();
 
-      return comparison != 0
-          ? comparison
-          : a.projectId.compareTo(b.projectId);
+    recommendations.sort((first, second) {
+      final scoreComparison = second.score.compareTo(first.score);
+
+      if (scoreComparison != 0) return scoreComparison;
+
+      return first.projectId.compareTo(second.projectId);
     });
 
     return RecommendationResult(
-      recommendations: List.unmodifiable(
-        recommendations.take(5),
-      ),
+      recommendations: List.unmodifiable(recommendations.take(5)),
       source: RecommendationSource.ruleBased,
       promptVersion: 'devsync-local-matching-v1',
       fallbackReason: 'backend_unavailable',
     );
+  }
+
+  String _getMatchingReason({
+    required Set<String> requiredSkills,
+    required List<String> matchedSkills,
+  }) {
+    if (requiredSkills.isEmpty) {
+      return 'Project skill requirements are unavailable.';
+    }
+
+    if (matchedSkills.isEmpty) {
+      return 'No direct skill overlap was found.';
+    }
+
+    return 'Matching skills: ${matchedSkills.join(', ')}.';
+  }
+
+  void _checkAuthentication(String uid) {
+    if (_auth.currentUser?.uid != uid) {
+      throw StateError('Authentication session changed.');
+    }
   }
 }

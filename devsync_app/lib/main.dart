@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 
 import 'core/theme/app_theme.dart';
@@ -26,6 +27,8 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await FirebaseAuth.instance.signOut();
 
   try {
     await NotificationService.instance.initialize();
@@ -54,7 +57,7 @@ class DevSyncApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeState.themeMode,
-            home: const AuthGate(),
+            home: SplashScreen(next: AuthGate()),
           );
         },
       ),
@@ -130,7 +133,7 @@ class _AuthCheckWrapperState extends State<AuthCheckWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
+    return BlocBuilder<AuthCubit, AuthStates>(
       builder: (context, authState) {
         final user = FirebaseAuth.instance.currentUser;
 
@@ -154,13 +157,13 @@ class _AuthCheckWrapperState extends State<AuthCheckWrapper> {
             final data = snapshot.data?.data();
 
             if (data == null) {
-              if (authState is AuthLoading) {
+              if (authState is AuthLoadingState) {
                 return const _AuthLoadingScreen();
               }
 
               return const _AuthErrorScreen(
                 message:
-                    'Your profile could not be found. '
+                'Your profile could not be found. '
                     'Please sign in again.',
               );
             }

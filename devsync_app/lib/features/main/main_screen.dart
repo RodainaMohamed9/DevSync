@@ -6,9 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/explore/explore_screen.dart';
 import 'package:devsync/features/home/presention/screens/home_screen.dart';
-import 'package:devsync/features/profile/profile_screen.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
 import 'package:devsync/features/requests/presention/screens/requests_screen.dart';
+
+import '../profile/presentation/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -68,13 +69,22 @@ class _MainScreenState extends State<MainScreen> {
 
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const ExploreScreen(),
-    const RecommendationsScreen(),
-    const RequestsScreen(),
-    const ProfileScreen(),
-  ];
+  final Set<int> _loadedTabs = {0};
+
+  Widget _screenAt(int index) {
+    switch (index) {
+      case 0:
+        return const HomeScreen();
+      case 1:
+        return const ExploreScreen();
+      case 2:
+        return const RecommendationsScreen();
+      case 3:
+        return const RequestsScreen();
+      default:
+        return const ProfileScreen();
+    }
+  }
 
   void _showForegroundMessage() {
     if (!mounted) return;
@@ -180,10 +190,20 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    _loadedTabs.add(_currentIndex);
+
     return BlocProvider(
       create: (_) => SavedProjectsCubit()..loadSavedProjects(),
       child: Scaffold(
-        body: IndexedStack(index: _currentIndex, children: _screens),
+        body: IndexedStack(
+          index: _currentIndex,
+          children: List.generate(
+            5,
+                (i) => _loadedTabs.contains(i)
+                ? _screenAt(i)
+                : const SizedBox.shrink(),
+          ),
+        ),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
             color: colors.background,

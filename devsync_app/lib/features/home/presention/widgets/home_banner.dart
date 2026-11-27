@@ -3,17 +3,11 @@ import 'package:flutter/material.dart';
 
 class HomeBanner extends StatelessWidget {
   final int profileCompletion;
-  final int skillsCount;
-  final int matchesCount;
-  final VoidCallback onExplorePressed;
   final String? githubUsername;
 
   const HomeBanner({
     super.key,
     required this.profileCompletion,
-    required this.skillsCount,
-    required this.matchesCount,
-    required this.onExplorePressed,
     this.githubUsername,
   });
 
@@ -21,124 +15,134 @@ class HomeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenSize = MediaQuery.sizeOf(context);
+    final screenWidth = screenSize.width;
+    final textScale = screenWidth / 390;
+
     final cleanUsername = (githubUsername ?? '').trim();
     final isConnected = cleanUsername.isNotEmpty;
-    final progress = (profileCompletion.clamp(0, 100)) / 100.0;
+    final progress = profileCompletion.clamp(0, 100) / 100;
+
+    final dividerColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.08);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenSize.height * 0.018,
+      ),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(screenWidth * 0.04),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.06),
+          color: dividerColor,
         ),
         boxShadow: isDark
             ? null
             : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: screenWidth * 0.03,
+            offset: Offset(0, screenSize.height * 0.005),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.code_rounded,
+                  color: colors.textMain,
+                  size: screenWidth * 0.056,
+                ),
+                SizedBox(width: screenWidth * 0.025),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        isConnected ? 'GitHub connected' : 'Connect GitHub',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.textMain,
+                          fontSize: 13 * textScale,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: screenSize.height * 0.003),
+                      Text(
+                        isConnected
+                            ? '@$cleanUsername • synced'
+                            : 'Link account in profile',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 11 * textScale,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            // Left: GitHub Status
-            Expanded(
-              flex: 3,
-              child: Row(
-                children: [
-                  Icon(Icons.code_rounded, color: colors.textMain, size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          isConnected ? 'GitHub connected' : 'Connect GitHub',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.textMain,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isConnected
-                              ? '@$cleanUsername • synced'
-                              : 'Link account in profile',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
-
-            // Vertical Divider
-            Container(
-              width: 1,
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.08),
+          ),
+          Container(
+            width: screenWidth * 0.0025,
+            height: screenSize.height * 0.065,
+            margin: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.03,
             ),
-
-            // Right: Profile Strength
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '$profileCompletion%',
-                      style: TextStyle(
-                        color: colors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 4,
-                      backgroundColor: colors.primary.withValues(alpha: 0.15),
-                      valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    'Profile strength',
+            color: dividerColor,
+          ),
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '$profileCompletion%',
                     style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: 11,
+                      color: colors.primary,
+                      fontSize: 12 * textScale,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
+                ),
+                SizedBox(height: screenSize.height * 0.005),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: screenSize.height * 0.005,
+                    backgroundColor:
+                    colors.primary.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      colors.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(height: screenSize.height * 0.006),
+                Text(
+                  'Profile strength',
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: 11 * textScale,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

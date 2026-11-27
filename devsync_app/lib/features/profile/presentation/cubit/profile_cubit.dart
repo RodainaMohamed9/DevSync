@@ -4,13 +4,13 @@ import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:devsync/core/services/github_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:devsync/core/services/github_service.dart';
 
 import 'profile_state.dart';
 
-class ProfileCubit extends Cubit<ProfileState> {
+class ProfileCubit extends Cubit<ProfileStates> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GithubService _githubService = GithubService();
@@ -20,7 +20,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   final Set<String> _attemptedGithubSyncs = {};
 
-  ProfileCubit() : super(ProfileInitial());
+  ProfileCubit() : super(ProfileInitialState());
 
   CollectionReference<Map<String, dynamic>> get _users =>
       _firestore.collection('users');
@@ -35,56 +35,56 @@ class ProfileCubit extends Cubit<ProfileState> {
     final user = _auth.currentUser;
 
     if (user == null) {
-      emit(const ProfileError('No user logged in'));
+      emit(ProfileErrorState('No user logged in'));
       return;
     }
 
     final uid = user.uid;
 
-    emit(ProfileLoading());
+    emit(ProfileLoadingState());
 
     _profileSubscription = _users
         .doc(uid)
         .snapshots()
         .listen(
           (snapshot) {
-            if (!_isActive(uid)) return;
+        if (!_isActive(uid)) return;
 
-            final data = snapshot.data();
+        final data = snapshot.data();
 
-            if (data == null) {
-              emit(const ProfileError('User data not found'));
-              return;
-            }
+        if (data == null) {
+          emit(ProfileErrorState('User data not found'));
+          return;
+        }
 
-            emit(ProfileLoaded(data));
+        emit(ProfileSuccessState(data));
 
-            final githubUsername =
-                data['githubUsername']?.toString().trim() ?? '';
+        final githubUsername =
+            data['githubUsername']?.toString().trim() ?? '';
 
-            final skills = _readSkills(data['skills']);
+        final skills = _readSkills(data['skills']);
 
-            final syncKey = '$uid:$githubUsername';
+        final syncKey = '$uid:$githubUsername';
 
-            if (githubUsername.isNotEmpty &&
-                skills.isEmpty &&
-                _attemptedGithubSyncs.add(syncKey)) {
-              unawaited(_syncGithub(uid, githubUsername));
-            }
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            developer.log(
-              'Profile stream failed',
-              name: 'DevSync.Profile',
-              error: error,
-              stackTrace: stackTrace,
-            );
-
-            if (_isActive(uid)) {
-              emit(const ProfileError('Unable to load your profile.'));
-            }
-          },
+        if (githubUsername.isNotEmpty &&
+            skills.isEmpty &&
+            _attemptedGithubSyncs.add(syncKey)) {
+          unawaited(_syncGithub(uid, githubUsername));
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        developer.log(
+          'Profile stream failed',
+          name: 'DevSync.Profile',
+          error: error,
+          stackTrace: stackTrace,
         );
+
+        if (_isActive(uid)) {
+          emit(ProfileErrorState('Unable to load your profile.'));
+        }
+      },
+    );
   }
 
   List<String> _readSkills(dynamic value) {
@@ -217,7 +217,6 @@ class ProfileCubit extends Cubit<ProfileState> {
       return false;
     }
 
-    // Leave room for the other fields in the Firestore document.
     if (imageBytes.lengthInBytes > 300 * 1024) {
       return false;
     }

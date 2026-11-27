@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -46,47 +47,61 @@ class ProfileHeader extends StatelessWidget {
         .join();
   }
 
-  Widget _fallbackAvatar(DevSyncColors colors) {
+  Widget _fallbackAvatar(
+      DevSyncColors colors,
+      double screenWidth,
+      ) {
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [colors.primary, colors.secondary]),
+        gradient: LinearGradient(
+          colors: [colors.primary, colors.secondary],
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
         _initials,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
-          fontSize: 26,
+          fontSize: screenWidth * 0.065,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
   }
 
-  Widget _networkAvatar(DevSyncColors colors) {
+  Widget _networkAvatar(
+      DevSyncColors colors,
+      double screenWidth,
+      ) {
     final url = photoUrl?.trim() ?? '';
 
     final uri = Uri.tryParse(url);
 
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      return _fallbackAvatar(colors);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty) {
+      return _fallbackAvatar(colors, screenWidth);
     }
 
     return Image.network(
       url,
       fit: BoxFit.cover,
-      width: 75,
-      height: 75,
-      errorBuilder: (_, _, _) => _fallbackAvatar(colors),
+      width: screenWidth * 0.18,
+      height: screenWidth * 0.18,
+      errorBuilder: (_, _, _) =>
+          _fallbackAvatar(colors, screenWidth),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
 
-        return _fallbackAvatar(colors);
+        return _fallbackAvatar(colors, screenWidth);
       },
     );
   }
 
-  Widget _buildAvatar(DevSyncColors colors) {
+  Widget _buildAvatar(
+      DevSyncColors colors,
+      double screenWidth,
+      ) {
     Uint8List? bytes = imageBytes;
 
     if (bytes == null || bytes.isEmpty) {
@@ -104,19 +119,23 @@ class ProfileHeader extends StatelessWidget {
     if (bytes != null && bytes.isNotEmpty) {
       return Image.memory(
         bytes,
-        width: 75,
-        height: 75,
+        width: screenWidth * 0.18,
+        height: screenWidth * 0.18,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _networkAvatar(colors),
+        errorBuilder: (_, _, _) =>
+            _networkAvatar(colors, screenWidth),
       );
     }
 
-    return _networkAvatar(colors);
+    return _networkAvatar(colors, screenWidth);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,28 +149,34 @@ class ProfileHeader extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(
+                      screenWidth * 0.045,
+                    ),
                     child: SizedBox(
-                      width: 75,
-                      height: 75,
-                      child: _buildAvatar(colors),
+                      width: screenWidth * 0.18,
+                      height: screenWidth * 0.18,
+                      child: _buildAvatar(colors, screenWidth),
                     ),
                   ),
 
                   if (isEditing)
                     Positioned(
-                      bottom: -4,
-                      right: -4,
+                      bottom: -screenWidth * 0.01,
+                      right: -screenWidth * 0.01,
                       child: Container(
-                        padding: const EdgeInsets.all(6),
+                        padding: EdgeInsets.all(
+                          screenWidth * 0.015,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.elevated,
                           shape: BoxShape.circle,
-                          border: Border.all(color: colors.border),
+                          border: Border.all(
+                            color: colors.border,
+                          ),
                         ),
                         child: Icon(
                           Icons.edit,
-                          size: 14,
+                          size: screenWidth * 0.035,
                           color: colors.textMain,
                         ),
                       ),
@@ -160,7 +185,7 @@ class ProfileHeader extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: 16),
+            SizedBox(width: screenWidth * 0.04),
 
             Expanded(
               child: Column(
@@ -169,35 +194,35 @@ class ProfileHeader extends StatelessWidget {
                   Text(
                     name.trim().isEmpty ? 'Developer' : name,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: screenWidth * 0.055,
                       fontWeight: FontWeight.bold,
                       color: colors.textMain,
                     ),
                   ),
 
                   if (username.trim().isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    SizedBox(height: screenHeight * 0.0025),
 
                     Text(
                       '@$username',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: screenWidth * 0.0325,
                         color: colors.textSecondary,
                       ),
                     ),
                   ],
 
-                  const SizedBox(height: 4),
+                  SizedBox(height: screenHeight * 0.005),
 
                   Row(
                     children: [
                       FaIcon(
                         FontAwesomeIcons.github,
-                        size: 14,
+                        size: screenWidth * 0.035,
                         color: colors.textSecondary,
                       ),
 
-                      const SizedBox(width: 6),
+                      SizedBox(width: screenWidth * 0.015),
 
                       Expanded(
                         child: Text(
@@ -206,7 +231,7 @@ class ProfileHeader extends StatelessWidget {
                               : githubUsername,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: screenWidth * 0.0325,
                             color: colors.textSecondary,
                           ),
                         ),
@@ -219,12 +244,12 @@ class ProfileHeader extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: 16),
+        SizedBox(height: screenHeight * 0.02),
 
         Text(
           bio.trim().isEmpty ? 'No bio added yet.' : bio,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: screenWidth * 0.035,
             color: colors.textSecondary,
             height: 1.5,
           ),

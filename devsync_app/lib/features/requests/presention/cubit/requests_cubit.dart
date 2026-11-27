@@ -5,173 +5,160 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_client.dart';
-
 import '../../data/models/request_model.dart';
 import '../../data/repositories/requests_repository.dart';
-
 import 'requests_state.dart';
 
-class RequestsCubit extends Cubit<RequestsState> {
-  final RequestsRepository _repository;
-  final FirebaseAuth _auth;
+class RequestsCubit extends Cubit<RequestsStates> {
+  final RequestsRepository repository;
+  final FirebaseAuth auth;
 
   StreamSubscription<List<CollaborationRequest>>?
-      _incomingSubscription;
+  incomingSubscription;
 
   StreamSubscription<List<CollaborationRequest>>?
-      _sentSubscription;
+  sentSubscription;
 
-  List<CollaborationRequest> _incomingRequests = [];
-  List<CollaborationRequest> _sentRequests = [];
+  List<CollaborationRequest> incomingRequests = [];
+  List<CollaborationRequest> sentRequests = [];
 
-  final Set<String> _pendingOperations = {};
+  Set<String> pendingOperations = {};
 
-  bool _incomingLoaded = false;
-  bool _sentLoaded = false;
+  bool incomingLoaded = false;
+  bool sentLoaded = false;
 
-  bool _incomingFailed = false;
-  bool _sentFailed = false;
+  bool incomingFailed = false;
+  bool sentFailed = false;
 
-  String? _activeUid;
-  int _version = 0;
+  String? activeUid;
+  int requestVersion = 0;
 
   RequestsCubit({
     RequestsRepository? repository,
     FirebaseAuth? auth,
-  })  : _repository =
-            repository ?? RequestsRepository(),
-        _auth = auth ?? FirebaseAuth.instance,
-        super(RequestsInitial());
-
-  bool _isActive(String uid, int version) {
-    return !isClosed &&
-        _version == version &&
-        _activeUid == uid &&
-        _auth.currentUser?.uid == uid;
-  }
+  })  : repository = repository ?? RequestsRepository(),
+        auth = auth ?? FirebaseAuth.instance,
+        super(RequestsInitialState());
 
   Future<void> loadRequests() async {
     if (isClosed) return;
 
-    final version = ++_version;
-    final user = _auth.currentUser;
+    int version = ++requestVersion;
+    User? user = auth.currentUser;
 
-    _activeUid = null;
+    activeUid = null;
 
-    emit(RequestsLoading());
+    emit(RequestsLoadingState());
 
-    await _incomingSubscription?.cancel();
-    await _sentSubscription?.cancel();
+    await _cancelSubscriptions();
 
-    if (isClosed || version != _version) return;
+    if (isClosed || version != requestVersion) return;
 
-    if (user == null ||
-        !user.emailVerified ||
-        _auth.currentUser?.uid != user.uid) {
-      emit(
-        const RequestsError(
-          'Verified account required.',
-        ),
-      );
+    if (user == null || !user.emailVerified) {
+      emit(RequestsErrorState('Verified account required.'));
       return;
     }
 
-    final uid = user.uid;
+    String uid = user.uid;
 
-    _activeUid = uid;
+    if (auth.currentUser?.uid != uid) return;
 
-    _incomingRequests = [];
-    _sentRequests = [];
+    activeUid = uid;
 
-    _incomingLoaded = false;
-    _sentLoaded = false;
-
-    _incomingFailed = false;
-    _sentFailed = false;
+    _resetRequestData();
 
     try {
-      _incomingSubscription =
-          _repository.watchIncomingRequests().listen(
-        (requests) {
+      incomingSubscription =
+          repository.watchIncomingRequests().listen(
+                (requests) {
+              if (!_isActive(uid, version)) return;
+
+              incomingRequests = requests;
+              incomingLoaded = true;
+              incomingFailed = false;
+
+              _emitSuccess();
+            },
+            onError: (Object error) {
+              if (!_isActive(uid, version)) return;
+
+              incomingLoaded = true;
+              incomingFailed = true;
+
+              _emitSuccess();
+            },
+          );
+
+      sentSubscription = repository.watchSentRequests().listen(
+            (requests) {
           if (!_isActive(uid, version)) return;
 
-          _incomingRequests = requests;
-          _incomingLoaded = true;
-          _incomingFailed = false;
+          sentRequests = requests;
+          sentLoaded = true;
+          sentFailed = false;
 
-          _emitLoadedState();
+          _emitSuccess();
         },
         onError: (Object error) {
           if (!_isActive(uid, version)) return;
 
-          _incomingFailed = true;
+          sentLoaded = true;
+          sentFailed = true;
 
-          emit(
-            const RequestsError(
-              'Unable to load incoming requests.',
-            ),
-          );
+          _emitSuccess();
         },
       );
-
-      _sentSubscription =
-          _repository.watchSentRequests().listen(
-        (requests) {
-          if (!_isActive(uid, version)) return;
-
-          _sentRequests = requests;
-          _sentLoaded = true;
-          _sentFailed = false;
-
-          _emitLoadedState();
-        },
-        onError: (Object error) {
-          if (!_isActive(uid, version)) return;
-
-          _sentFailed = true;
-
-          emit(
-            const RequestsError(
-              'Unable to load sent requests.',
-            ),
-          );
-        },
-      );
-    } catch (_) {
+    } catch (e) {
       if (!_isActive(uid, version)) return;
 
-      emit(
-        const RequestsError(
-          'Unable to load collaboration requests.',
-        ),
-      );
+      emit(RequestsErrorState(
+        'Unable to load collaboration requests.',
+      ));
     }
   }
 
-  void _emitLoadedState({
+  void _resetRequestData() {
+    incomingRequests = [];
+    sentRequests = [];
+
+    pendingOperations = {};
+
+    incomingLoaded = false;
+    sentLoaded = false;
+
+    incomingFailed = false;
+    sentFailed = false;
+  }
+
+  void _emitSuccess({
     String? message,
     bool failed = false,
   }) {
-    if (isClosed ||
-        !_incomingLoaded ||
-        !_sentLoaded ||
-        _incomingFailed ||
-        _sentFailed) {
+    if (isClosed || !incomingLoaded || !sentLoaded) return;
+
+    if (incomingFailed && sentFailed) {
+      emit(RequestsErrorState(
+        'Unable to load collaboration requests.',
+      ));
       return;
     }
 
-    emit(
-      RequestsLoaded(
-        incomingRequests:
-            List.unmodifiable(_incomingRequests),
-        sentRequests:
-            List.unmodifiable(_sentRequests),
-        pendingOperations:
-            Set.unmodifiable(_pendingOperations),
-        operationMessage: message,
-        operationFailed: failed,
-      ),
-    );
+    emit(RequestsSuccessState(
+      incomingRequests: List.unmodifiable(incomingRequests),
+      sentRequests: List.unmodifiable(sentRequests),
+      pendingOperations: Set.unmodifiable(pendingOperations),
+      incomingFailed: incomingFailed,
+      sentFailed: sentFailed,
+      operationMessage: message,
+      operationFailed: failed,
+    ));
+  }
+
+  bool _isActive(String uid, int version) {
+    return !isClosed &&
+        requestVersion == version &&
+        activeUid == uid &&
+        auth.currentUser?.uid == uid;
   }
 
   Future<bool> sendRequest({
@@ -179,23 +166,21 @@ class RequestsCubit extends Cubit<RequestsState> {
     String? receiverId,
     String? projectTitle,
   }) async {
-    final uid = _auth.currentUser?.uid;
+    String? uid = auth.currentUser?.uid;
 
     if (uid == null || isClosed) return false;
 
-    final operationKey = 'send:$uid:$projectId';
+    String operationKey = 'send:$uid:$projectId';
 
-    if (!_pendingOperations.add(operationKey)) {
-      return false;
-    }
+    if (!pendingOperations.add(operationKey)) return false;
 
-    _emitLoadedState();
+    _emitSuccess();
 
     String? message;
     bool failed = false;
 
     try {
-      await _repository.sendRequest(
+      await repository.sendRequest(
         projectId: projectId,
       );
 
@@ -207,17 +192,16 @@ class RequestsCubit extends Cubit<RequestsState> {
       message = error.message;
 
       return false;
-    } catch (_) {
+    } catch (e) {
       failed = true;
       message = 'Unable to send collaboration request.';
 
       return false;
     } finally {
-      _pendingOperations.remove(operationKey);
+      pendingOperations.remove(operationKey);
 
-      if (!isClosed &&
-          _auth.currentUser?.uid == uid) {
-        _emitLoadedState(
+      if (!isClosed && auth.currentUser?.uid == uid) {
+        _emitSuccess(
           message: message,
           failed: failed,
         );
@@ -226,26 +210,24 @@ class RequestsCubit extends Cubit<RequestsState> {
   }
 
   Future<bool> updateRequestStatus(
-    String requestId,
-    String newStatus,
-  ) async {
-    final uid = _auth.currentUser?.uid;
+      String requestId,
+      String newStatus,
+      ) async {
+    String? uid = auth.currentUser?.uid;
 
     if (uid == null || isClosed) return false;
 
-    final operationKey = 'update:$requestId';
+    String operationKey = 'update:$requestId';
 
-    if (!_pendingOperations.add(operationKey)) {
-      return false;
-    }
+    if (!pendingOperations.add(operationKey)) return false;
 
-    _emitLoadedState();
+    _emitSuccess();
 
     String? message;
     bool failed = false;
 
     try {
-      await _repository.updateRequestStatus(
+      await repository.updateRequestStatus(
         requestId: requestId,
         status: newStatus,
       );
@@ -260,17 +242,16 @@ class RequestsCubit extends Cubit<RequestsState> {
       message = error.message;
 
       return false;
-    } catch (_) {
+    } catch (e) {
       failed = true;
       message = 'Unable to update request status.';
 
       return false;
     } finally {
-      _pendingOperations.remove(operationKey);
+      pendingOperations.remove(operationKey);
 
-      if (!isClosed &&
-          _auth.currentUser?.uid == uid) {
-        _emitLoadedState(
+      if (!isClosed && auth.currentUser?.uid == uid) {
+        _emitSuccess(
           message: message,
           failed: failed,
         );
@@ -278,13 +259,20 @@ class RequestsCubit extends Cubit<RequestsState> {
     }
   }
 
+  Future<void> _cancelSubscriptions() async {
+    await incomingSubscription?.cancel();
+    await sentSubscription?.cancel();
+
+    incomingSubscription = null;
+    sentSubscription = null;
+  }
+
   @override
   Future<void> close() async {
-    _version++;
-    _activeUid = null;
+    requestVersion++;
+    activeUid = null;
 
-    await _incomingSubscription?.cancel();
-    await _sentSubscription?.cancel();
+    await _cancelSubscriptions();
 
     return super.close();
   }

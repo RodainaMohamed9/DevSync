@@ -14,122 +14,108 @@ enum ProjectsMode {
   myProjects,
 }
 
-class ProjectsCubit extends Cubit<ProjectsState> {
-  final ProjectRepository _repository;
+class ProjectsCubit extends Cubit<ProjectsStates> {
+  final ProjectRepository repository;
 
-  StreamSubscription<List<ProjectModel>>? _subscription;
+  StreamSubscription<List<ProjectModel>>? subscription;
 
-  ProjectsMode _mode = ProjectsMode.explore;
+  ProjectsMode mode = ProjectsMode.explore;
 
-  int _subscriptionVersion = 0;
+  List<ProjectModel> projects = [];
+
+  ProjectOperationStatus operationStatus =
+      ProjectOperationStatus.idle;
+
+  String? operationMessage;
+  String? createdProjectId;
+
+  int requestVersion = 0;
 
   ProjectsCubit({
     ProjectRepository? repository,
-  })  : _repository = repository ?? ProjectRepository(),
-        super(const ProjectsState());
-
-  // ========================================
-  // SAFE STATE EMISSION
-  // ========================================
-
-  void _emitSafely(ProjectsState newState) {
-    if (!isClosed) {
-      emit(newState);
-    }
-  }
-
-  // ========================================
-  // LOAD EXPLORE PROJECTS
-  // ========================================
+  })  : repository = repository ?? ProjectRepository(),
+        super(ProjectsInitialState());
 
   Future<void> loadOpenProjects() {
     return _subscribe(ProjectsMode.explore);
   }
 
-  // ========================================
-  // LOAD MY PROJECTS
-  // ========================================
-
   Future<void> loadMyProjects() {
     return _subscribe(ProjectsMode.myProjects);
   }
 
-  // ========================================
-  // FIRESTORE SUBSCRIPTION
-  // ========================================
-
-  Future<void> _subscribe(ProjectsMode mode) async {
+  Future<void> _subscribe(ProjectsMode newMode) async {
     if (isClosed) return;
 
-    final version = ++_subscriptionVersion;
+    int version = ++requestVersion;
 
-    _mode = mode;
+    mode = newMode;
 
-    _emitSafely(
-      state.copyWith(
-        status: ProjectsStatus.loading,
-        projects: const [],
-        clearError: true,
-      ),
-    );
+    emit(ProjectsLoadingState());
+
+    await subscription?.cancel();
+
+    if (isClosed || version != requestVersion) return;
+
+    projects = [];
+
+    operationStatus = ProjectOperationStatus.idle;
+    operationMessage = null;
+    createdProjectId = null;
 
     try {
-      await _subscription?.cancel();
-
-      if (isClosed ||
-          version != _subscriptionVersion) {
-        return;
-      }
-
       final stream = mode == ProjectsMode.explore
-          ? _repository.watchOpenProjects()
-          : _repository.watchMyProjects();
+          ? repository.watchOpenProjects()
+          : repository.watchMyProjects();
 
-      _subscription = stream.listen(
-        (projects) {
-          if (isClosed ||
-              version != _subscriptionVersion) {
-            return;
-          }
+      subscription = stream.listen(
+            (newProjects) {
+          if (!_isActive(version)) return;
 
-          _emitSafely(
-            state.copyWith(
-              status: ProjectsStatus.success,
-              projects: List.unmodifiable(projects),
-              clearError: true,
-            ),
-          );
+          projects = newProjects;
+
+          _emitSuccess();
         },
         onError: (Object error, StackTrace stackTrace) {
-          if (isClosed ||
-              version != _subscriptionVersion) {
-            return;
-          }
+          if (!_isActive(version)) return;
 
           _handleLoadError(error, stackTrace);
         },
       );
     } catch (error, stackTrace) {
-      if (isClosed ||
-          version != _subscriptionVersion) {
-        return;
-      }
+      if (!_isActive(version)) return;
 
       _handleLoadError(error, stackTrace);
     }
   }
 
-  // ========================================
-  // RETRY
-  // ========================================
-
-  Future<void> retry() {
-    return _subscribe(_mode);
+  bool _isActive(int version) {
+    return !isClosed && requestVersion == version;
   }
 
-  // ========================================
-  // CREATE PROJECT
-  // ========================================
+  void _emitSuccess() {
+    if (isClosed) return;
+
+    if (projects.isEmpty) {
+      emit(ProjectsEmptyState(
+        operationStatus: operationStatus,
+        operationMessage: operationMessage,
+        createdProjectId: createdProjectId,
+      ));
+      return;
+    }
+
+    emit(ProjectsSuccessState(
+      projects: List.unmodifiable(projects),
+      operationStatus: operationStatus,
+      operationMessage: operationMessage,
+      createdProjectId: createdProjectId,
+    ));
+  }
+
+  Future<void> retry() {
+    return _subscribe(mode);
+  }
 
   Future<String?> createProject({
     required String title,
@@ -139,14 +125,12 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     required String repositoryUrl,
     String contributionType = 'General',
   }) async {
-    if (isClosed || state.isOperating) {
-      return null;
-    }
+    if (isClosed || _isOperating) return null;
 
     _startOperation();
 
     try {
-      final projectId = await _repository.createProject(
+      final projectId = await repository.createProject(
         title: title,
         description: description,
         requiredSkills: requiredSkills,
@@ -155,27 +139,23 @@ class ProjectsCubit extends Cubit<ProjectsState> {
         contributionType: contributionType,
       );
 
-      _emitSafely(
-        state.copyWith(
-          operationStatus:
-              ProjectOperationStatus.success,
-          operationMessage:
-              'Project created successfully.',
-          createdProjectId: projectId,
-        ),
-      );
+      if (isClosed) return null;
+
+      operationStatus = ProjectOperationStatus.success;
+      operationMessage = 'Project created successfully.';
+      createdProjectId = projectId;
+
+      _emitSuccess();
 
       return projectId;
     } catch (error, stackTrace) {
-      _handleOperationError(error, stackTrace);
+      if (!isClosed) {
+        _handleOperationError(error, stackTrace);
+      }
 
       return null;
     }
   }
-
-  // ========================================
-  // UPDATE PROJECT
-  // ========================================
 
   Future<bool> updateProject({
     required String projectId,
@@ -187,7 +167,7 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     String contributionType = 'General',
   }) {
     return _executeOperation(
-      action: () => _repository.updateProject(
+      action: () => repository.updateProject(
         projectId: projectId,
         title: title,
         description: description,
@@ -200,13 +180,9 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     );
   }
 
-  // ========================================
-  // CLOSE PROJECT
-  // ========================================
-
   Future<bool> closeProject(String projectId) {
     return _executeOperation(
-      action: () => _repository.updateProjectStatus(
+      action: () => repository.updateProjectStatus(
         projectId,
         'closed',
       ),
@@ -214,13 +190,9 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     );
   }
 
-  // ========================================
-  // REOPEN PROJECT
-  // ========================================
-
   Future<bool> reopenProject(String projectId) {
     return _executeOperation(
-      action: () => _repository.updateProjectStatus(
+      action: () => repository.updateProjectStatus(
         projectId,
         'open',
       ),
@@ -228,73 +200,59 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     );
   }
 
-  // ========================================
-  // COMMON OPERATION HANDLER
-  // ========================================
+  bool get _isOperating =>
+      operationStatus == ProjectOperationStatus.loading;
 
   void _startOperation() {
-    _emitSafely(
-      state.copyWith(
-        operationStatus:
-            ProjectOperationStatus.loading,
-        clearOperation: true,
-      ),
-    );
+    operationStatus = ProjectOperationStatus.loading;
+    operationMessage = null;
+    createdProjectId = null;
+
+    _emitSuccess();
   }
 
   Future<bool> _executeOperation({
     required Future<void> Function() action,
     required String successMessage,
   }) async {
-    if (isClosed || state.isOperating) {
-      return false;
-    }
+    if (isClosed || _isOperating) return false;
 
     _startOperation();
 
     try {
       await action();
 
-      _emitSafely(
-        state.copyWith(
-          operationStatus:
-              ProjectOperationStatus.success,
-          operationMessage: successMessage,
-        ),
-      );
+      if (isClosed) return false;
+
+      operationStatus = ProjectOperationStatus.success;
+      operationMessage = successMessage;
+
+      _emitSuccess();
 
       return true;
     } catch (error, stackTrace) {
-      _handleOperationError(error, stackTrace);
+      if (!isClosed) {
+        _handleOperationError(error, stackTrace);
+      }
 
       return false;
     }
   }
 
-  // ========================================
-  // RESET OPERATION
-  // ========================================
-
   void resetOperation() {
-    if (isClosed || state.isOperating) return;
+    if (isClosed || _isOperating) return;
 
-    _emitSafely(
-      state.copyWith(
-        operationStatus:
-            ProjectOperationStatus.idle,
-        clearOperation: true,
-      ),
-    );
+    operationStatus = ProjectOperationStatus.idle;
+    operationMessage = null;
+    createdProjectId = null;
+
+    _emitSuccess();
   }
 
-  // ========================================
-  // ERROR HANDLING
-  // ========================================
-
   void _handleLoadError(
-    Object error,
-    StackTrace stackTrace,
-  ) {
+      Object error,
+      StackTrace stackTrace,
+      ) {
     developer.log(
       'Failed to load projects.',
       name: 'ProjectsCubit',
@@ -302,18 +260,13 @@ class ProjectsCubit extends Cubit<ProjectsState> {
       stackTrace: stackTrace,
     );
 
-    _emitSafely(
-      state.copyWith(
-        status: ProjectsStatus.failure,
-        errorMessage: _mapError(error),
-      ),
-    );
+    emit(ProjectsErrorState(_mapError(error)));
   }
 
   void _handleOperationError(
-    Object error,
-    StackTrace stackTrace,
-  ) {
+      Object error,
+      StackTrace stackTrace,
+      ) {
     developer.log(
       'Project operation failed.',
       name: 'ProjectsCubit',
@@ -321,13 +274,11 @@ class ProjectsCubit extends Cubit<ProjectsState> {
       stackTrace: stackTrace,
     );
 
-    _emitSafely(
-      state.copyWith(
-        operationStatus:
-            ProjectOperationStatus.failure,
-        operationMessage: _mapError(error),
-      ),
-    );
+    operationStatus = ProjectOperationStatus.failure;
+    operationMessage = _mapError(error);
+    createdProjectId = null;
+
+    _emitSuccess();
   }
 
   String _mapError(Object error) {
@@ -369,15 +320,11 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     return 'Something went wrong. Please try again.';
   }
 
-  // ========================================
-  // CLEANUP
-  // ========================================
-
   @override
   Future<void> close() async {
-    ++_subscriptionVersion;
+    requestVersion++;
 
-    await _subscription?.cancel();
+    await subscription?.cancel();
 
     return super.close();
   }

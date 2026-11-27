@@ -1,47 +1,62 @@
+
 import 'package:devsync/features/auth/data/models/user_model.dart';
 import 'package:devsync/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'auth_state.dart';
 
-class AuthCubit extends Cubit<AuthState> {
-  final AuthRepository _repository;
+class AuthCubit extends Cubit<AuthStates> {
+  final AuthRepository repository;
 
   AuthCubit({AuthRepository? repository})
-    : _repository = repository ?? AuthRepository(),
-      super(const AuthInitial());
+      : repository = repository ?? AuthRepository(),
+        super(AuthInitialState());
 
-  bool get isLoading => state is AuthLoading;
+  int requestVersion = 0;
 
-  void _emitSafely(AuthState nextState) {
+  bool get isLoading => state is AuthLoadingState;
+
+  void _emitSafely(AuthStates nextState) {
     if (!isClosed) {
       emit(nextState);
     }
   }
 
-  Future<void> _execute(
-    Future<String?> Function() action, {
-    Future<void> Function()? onSuccess,
-  }) async {
-    if (isLoading) return;
+  bool _isActive(int version) {
+    return !isClosed && requestVersion == version;
+  }
 
-    _emitSafely(const AuthLoading());
+  Future<void> _execute(
+      Future<String?> Function() action, {
+        Future<void> Function(int version)? onSuccess,
+      }) async {
+    if (isClosed || isLoading) return;
+
+    int version = ++requestVersion;
+
+    _emitSafely(AuthLoadingState());
 
     try {
       final error = await action();
 
+      if (!_isActive(version)) return;
+
       if (error != null) {
-        _emitSafely(AuthError(error));
+        _emitSafely(AuthErrorState(error));
         return;
       }
 
       if (onSuccess != null) {
-        await onSuccess();
+        await onSuccess(version);
       } else {
-        _emitSafely(const AuthSuccess('Success'));
+        _emitSafely(AuthSuccessState('Success'));
       }
-    } catch (_) {
-      _emitSafely(const AuthError('Something went wrong. Please try again.'));
+    } catch (e) {
+      if (!_isActive(version)) return;
+
+      _emitSafely(
+        AuthErrorState('Something went wrong. Please try again.'),
+      );
     }
   }
 
@@ -55,22 +70,24 @@ class AuthCubit extends Cubit<AuthState> {
     required String githubUsername,
   }) async {
     await _execute(
-      () => _repository.signUpWithEmail(
+          () => repository.signUpWithEmail(
         email: email,
         password: password,
         name: name,
         username: username,
         githubUsername: githubUsername,
       ),
-      onSuccess: () async {
-        final error = await _repository.sendEmailVerification();
+      onSuccess: (version) async {
+        final error = await repository.sendEmailVerification();
+
+        if (!_isActive(version)) return;
 
         if (error != null) {
-          _emitSafely(AuthError(error));
+          _emitSafely(AuthErrorState(error));
           return;
         }
 
-        _emitSafely(AuthVerificationRequired(email));
+        _emitSafely(AuthVerificationRequiredState(email));
       },
     );
   }
@@ -79,7 +96,10 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> signIn(String email, String password) async {
     await _execute(
-      () => _repository.signInWithEmail(email: email, password: password),
+          () => repository.signInWithEmail(
+        email: email,
+        password: password,
+      ),
       onSuccess: _checkProfile,
     );
   }
@@ -87,45 +107,59 @@ class AuthCubit extends Cubit<AuthState> {
   // GOOGLE
 
   Future<void> signInWithGoogle() async {
-    await _execute(_repository.signInWithGoogle, onSuccess: _checkProfile);
+    await _execute(
+      repository.signInWithGoogle,
+      onSuccess: _checkProfile,
+    );
   }
 
   // GITHUB
 
   Future<void> signInWithGithub() async {
-    await _execute(_repository.signInWithGithub, onSuccess: _checkProfile);
+    await _execute(
+      repository.signInWithGithub,
+      onSuccess: _checkProfile,
+    );
   }
 
   // PROFILE
 
-  Future<void> _checkProfile() async {
-    final user = _repository.currentUser;
+  Future<void> _checkProfile(int version) async {
+    if (!_isActive(version)) return;
+
+    final user = repository.currentUser;
 
     if (user == null) {
-      _emitSafely(const AuthError('Please sign in again.'));
+      _emitSafely(AuthErrorState('Please sign in again.'));
       return;
     }
 
-    final data = await _repository.getUserData(user.uid);
+    final data = await repository.getUserData(user.uid);
+
+    if (!_isActive(version)) return;
 
     if (data == null) {
-      _emitSafely(const AuthError('Unable to load your profile.'));
+      _emitSafely(AuthErrorState('Unable to load your profile.'));
       return;
     }
 
     final profile = UserModel.fromMap(data);
 
     if (profile.needsProfileCompletion) {
-      _emitSafely(AuthProfileIncomplete(profile));
+      _emitSafely(AuthProfileIncompleteState(profile));
       return;
     }
 
     if (!user.emailVerified) {
-      _emitSafely(AuthVerificationRequired(user.email ?? ''));
+      _emitSafely(
+        AuthVerificationRequiredState(user.email ?? ''),
+      );
       return;
     }
 
-    _emitSafely(const AuthSuccess('Signed in successfully'));
+    _emitSafely(
+      AuthSuccessState('Signed in successfully'),
+    );
   }
 
   Future<void> completeProfile({
@@ -134,7 +168,7 @@ class AuthCubit extends Cubit<AuthState> {
     required String githubUsername,
   }) async {
     await _execute(
-      () => _repository.completeProfile(
+          () => repository.completeProfile(
         name: name,
         username: username,
         githubUsername: githubUsername,
@@ -147,29 +181,43 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> resendVerificationEmail() async {
     await _execute(
-      _repository.sendEmailVerification,
-      onSuccess: () async {
-        _emitSafely(const AuthSuccess('Verification email sent.'));
+      repository.sendEmailVerification,
+      onSuccess: (version) async {
+        if (!_isActive(version)) return;
+
+        _emitSafely(
+          AuthSuccessState('Verification email sent.'),
+        );
       },
     );
   }
 
   Future<void> checkEmailVerification() async {
-    if (isLoading) return;
+    if (isClosed || isLoading) return;
 
-    _emitSafely(const AuthLoading());
+    int version = ++requestVersion;
+
+    _emitSafely(AuthLoadingState());
 
     try {
-      final verified = await _repository.refreshEmailVerification();
+      final verified = await repository.refreshEmailVerification();
+
+      if (!_isActive(version)) return;
 
       if (!verified) {
-        _emitSafely(const AuthError('Your email is not verified yet.'));
+        _emitSafely(
+          AuthErrorState('Your email is not verified yet.'),
+        );
         return;
       }
 
-      await _checkProfile();
-    } catch (_) {
-      _emitSafely(const AuthError('Unable to verify your email.'));
+      await _checkProfile(version);
+    } catch (e) {
+      if (!_isActive(version)) return;
+
+      _emitSafely(
+        AuthErrorState('Unable to verify your email.'),
+      );
     }
   }
 
@@ -177,9 +225,13 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> sendPasswordResetEmail(String email) async {
     await _execute(
-      () => _repository.sendPasswordResetEmail(email),
-      onSuccess: () async {
-        _emitSafely(AuthPasswordResetSent(email));
+          () => repository.sendPasswordResetEmail(email),
+      onSuccess: (version) async {
+        if (!_isActive(version)) return;
+
+        _emitSafely(
+          AuthPasswordResetSentState(email),
+        );
       },
     );
   }
@@ -187,22 +239,40 @@ class AuthCubit extends Cubit<AuthState> {
   // SIGN OUT
 
   Future<void> signOut() async {
-    if (isLoading) return;
+    if (isClosed || isLoading) return;
 
-    _emitSafely(const AuthLoading());
+    int version = ++requestVersion;
+
+    _emitSafely(AuthLoadingState());
 
     try {
-      await _repository.signOut();
+      await repository.signOut();
 
-      _emitSafely(const AuthInitial());
-    } catch (_) {
-      _emitSafely(const AuthError('Unable to sign out.'));
+      if (!_isActive(version)) return;
+
+      _emitSafely(AuthInitialState());
+    } catch (e) {
+      if (!_isActive(version)) return;
+
+      _emitSafely(
+        AuthErrorState('Unable to sign out.'),
+      );
     }
   }
 
+  // RESET STATE
+
   void resetState() {
-    if (!isLoading) {
-      _emitSafely(const AuthInitial());
-    }
+    if (isClosed || isLoading) return;
+
+    requestVersion++;
+
+    _emitSafely(AuthInitialState());
+  }
+
+  @override
+  Future<void> close() {
+    requestVersion++;
+    return super.close();
   }
 }
