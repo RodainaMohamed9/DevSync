@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,24 +39,30 @@ class _RequestsBody extends StatelessWidget {
             children: [
               const RequestsHeaderAndTabs(),
               Expanded(
-                child: BlocConsumer<RequestsCubit, RequestsState>(
-                  listenWhen: (previous, current) =>
-                      current is RequestsLoaded &&
-                      current.operationMessage != null &&
-                      (previous is! RequestsLoaded ||
-                          previous.operationMessage !=
-                              current.operationMessage),
+                child: BlocConsumer<RequestsCubit, RequestsStates>(
+                  listenWhen: (previous, current) {
+                    return current is RequestsSuccessState &&
+                        current.operationMessage != null &&
+                        (previous is! RequestsSuccessState ||
+                            previous.operationMessage !=
+                                current.operationMessage);
+                  },
                   listener: (context, state) {
-                    if (state is! RequestsLoaded) return;
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(state.operationMessage!),
-                      ),
-                    );
+                    if (state is RequestsSuccessState &&
+                        state.operationMessage != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(state.operationMessage!),
+                          backgroundColor: state.operationFailed
+                              ? colors.error
+                              : null,
+                        ),
+                      );
+                    }
                   },
                   builder: (context, state) {
-                    if (state is RequestsInitial || state is RequestsLoading) {
+                    if (state is RequestsInitialState ||
+                        state is RequestsLoadingState) {
                       return const Center(
                         child: CircularProgressIndicator(
                           color: _accentBlue,
@@ -63,19 +70,23 @@ class _RequestsBody extends StatelessWidget {
                       );
                     }
 
-                    if (state is RequestsError) {
+                    if (state is RequestsErrorState) {
                       return Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
+                            constraints: const BoxConstraints(
+                              maxWidth: 420,
+                            ),
                             child: Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
                                 color: colors.surface,
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
-                                  color: colors.border.withValues(alpha: 0.85),
+                                  color: colors.border.withValues(
+                                    alpha: 0.85,
+                                  ),
                                 ),
                               ),
                               child: Column(
@@ -88,9 +99,11 @@ class _RequestsBody extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
-                                    state.message,
+                                    state.errorMessage,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(color: colors.textMain),
+                                    style: TextStyle(
+                                      color: colors.textMain,
+                                    ),
                                   ),
                                   const SizedBox(height: 8),
                                   TextButton(
@@ -107,7 +120,7 @@ class _RequestsBody extends StatelessWidget {
                       );
                     }
 
-                    if (state is RequestsLoaded) {
+                    if (state is RequestsSuccessState) {
                       return TabBarView(
                         children: [
                           _RequestList(
@@ -141,7 +154,7 @@ class _RequestList extends StatelessWidget {
 
   final List<CollaborationRequest> requests;
   final bool incoming;
-  final RequestsLoaded state;
+  final RequestsSuccessState state;
 
   const _RequestList({
     required this.requests,
@@ -161,7 +174,10 @@ class _RequestList extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 420),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 32,
+              ),
               decoration: BoxDecoration(
                 color: colors.surface,
                 borderRadius: BorderRadius.circular(18),
@@ -218,6 +234,7 @@ class _RequestList extends StatelessWidget {
     }
 
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       itemCount: requests.length,
       itemBuilder: (context, index) {
@@ -230,7 +247,9 @@ class _RequestList extends StatelessWidget {
               key: ValueKey(request.requestId),
               request: request,
               incoming: incoming,
-              processing: state.isProcessing(request.requestId),
+              processing: state.pendingOperations.contains(
+                request.requestId,
+              ),
             ),
           ),
         );

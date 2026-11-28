@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../../developers/data/repositories/developer_repository.dart';
+import '../../../developers/data/repositories/developer_repository.dart';
 
 class DiscoverableProfileTile extends StatefulWidget {
   const DiscoverableProfileTile({super.key});
@@ -15,11 +15,9 @@ class DiscoverableProfileTile extends StatefulWidget {
 
 class _DiscoverableProfileTileState
     extends State<DiscoverableProfileTile> {
-  final DeveloperRepository _repository =
-      DeveloperRepository();
+  final DeveloperRepository _repository = DeveloperRepository();
 
-  Stream<DocumentSnapshot<Map<String, dynamic>>>?
-      _profileStream;
+  Stream<DocumentSnapshot<Map<String, dynamic>>>? _profileStream;
 
   bool _busy = false;
 
@@ -67,12 +65,13 @@ class _DiscoverableProfileTileState
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<
-        DocumentSnapshot<Map<String, dynamic>>>(
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _profileStream,
       builder: (context, snapshot) {
-        final published =
-            snapshot.data?.exists ?? false;
+        final published = snapshot.data?.exists ?? false;
 
         final ready = snapshot.hasData &&
             !snapshot.hasError &&
@@ -82,26 +81,41 @@ class _DiscoverableProfileTileState
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary:
-                  const Icon(Icons.visibility_outlined),
-              title:
-                  const Text('Discoverable Profile'),
+              secondary: Icon(
+                Icons.visibility_outlined,
+                size: screenWidth * 0.06,
+              ),
+              title: Text(
+                'Discoverable Profile',
+                style: TextStyle(
+                  fontSize: screenWidth * 0.04,
+                ),
+              ),
               subtitle: Text(
                 snapshot.hasError
                     ? 'Visibility settings unavailable.'
                     : 'Allow verified developers to see '
-                        'your public profile and skills.',
+                    'your public profile and skills.',
+                style: TextStyle(
+                  fontSize: screenWidth * 0.032,
+                  height: 1.4,
+                ),
               ),
               value: published,
               onChanged: ready ? _update : null,
             ),
             if (published)
               TextButton.icon(
-                onPressed:
-                    ready ? () => _update(true) : null,
-                icon: const Icon(Icons.sync),
-                label: const Text(
+                onPressed: ready ? () => _update(true) : null,
+                icon: Icon(
+                  Icons.sync,
+                  size: screenWidth * 0.05,
+                ),
+                label: Text(
                   'Update public profile',
+                  style: TextStyle(
+                    fontSize: screenWidth * 0.035,
+                  ),
                 ),
               ),
           ],

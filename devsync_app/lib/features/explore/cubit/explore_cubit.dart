@@ -5,60 +5,68 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../projects/data/models/discovery_project.dart';
 import '../../projects/data/repositories/discovery_repository.dart';
-
 import 'explore_state.dart';
 
-class ExploreCubit extends Cubit<ExploreState> {
-  final DiscoveryRepository _repository;
+class ExploreCubit extends Cubit<ExploreStates> {
+  DiscoveryRepository repository = DiscoveryRepository.instance;
 
-  final FirebaseAuth _auth =
-      FirebaseAuth.instance;
+  FirebaseAuth auth = FirebaseAuth.instance;
 
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+  FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   ExploreCubit({
     DiscoveryRepository? repository,
-  })  : _repository =
-            repository ?? DiscoveryRepository(),
-        super(const ExploreState());
+  }) : super(ExploreInitialState()) {
+    if (repository != null) {
+      this.repository = repository;
+    }
+  }
+
+  List<DiscoveryProject> projects = [];
+
+  String query = '';
+
+  String? difficulty;
+
+  ExploreSourceFilter sourceFilter = ExploreSourceFilter.all;
+
+  bool githubUnavailable = false;
+
+  bool devSyncUnavailable = false;
+
+  bool hasLoadedData = false;
+
+  int requestVersion = 0;
 
   Future<void> loadProjects() async {
-    if (isClosed ||
-        state.status == ExploreStatus.loading) {
-      return;
-    }
+    if (isClosed || state is ExploreLoadingState) return;
 
-    emit(
-      state.copyWith(
-        status: ExploreStatus.loading,
-        clearError: true,
-      ),
-    );
+    final version = ++requestVersion;
+
+    emit(ExploreLoadingState());
 
     try {
-      final user = _auth.currentUser;
+      final user = auth.currentUser;
 
       if (user == null || !user.emailVerified) {
-        throw StateError(
-          'Verified account required.',
-        );
+        throw StateError('Verified account required.');
       }
 
       final uid = user.uid;
 
-      final snapshot = await _firestore
+      final snapshot = await firestore
           .collection('users')
           .doc(uid)
           .get();
 
+      if (!_isActive(uid, version)) return;
+
       final data = snapshot.data();
 
       if (data == null) {
-        throw StateError(
-          'Developer profile not found.',
-        );
+        throw StateError('Developer profile not found.');
       }
 
       final rawSkills = data['skills'];
@@ -67,44 +75,33 @@ class ExploreCubit extends Cubit<ExploreState> {
           ? rawSkills.whereType<String>().toList()
           : <String>[];
 
-      final result =
-          await _repository.discoverProjects(
+      final result = await repository.discoverProjects(
         skills: skills,
       );
 
-      if (isClosed) return;
-
-      if (_auth.currentUser?.uid != uid) {
-        throw StateError(
-          'Authentication session changed.',
-        );
-      }
+      if (!_isActive(uid, version)) return;
 
       if (result.allSourcesUnavailable) {
+        githubUnavailable = true;
+        devSyncUnavailable = true;
+        hasLoadedData = false;
+
         emit(
-          state.copyWith(
-            status: ExploreStatus.failure,
-            githubUnavailable: true,
-            devSyncUnavailable: true,
-            errorMessage:
-                'Project sources are unavailable.',
-          ),
+          ExploreErrorState('Project sources are unavailable.'),
         );
 
         return;
       }
 
-      emit(
-        state.copyWith(
-          status: ExploreStatus.success,
-          projects: result.projects,
-          githubUnavailable:
-              result.githubUnavailable,
-          devSyncUnavailable:
-              result.devSyncUnavailable,
-          clearError: true,
-        ),
-      );
+      projects = result.projects;
+
+      githubUnavailable = result.githubUnavailable;
+
+      devSyncUnavailable = result.devSyncUnavailable;
+
+      hasLoadedData = true;
+
+      _emitSuccess();
     } catch (error, stackTrace) {
       developer.log(
         'Explore loading failed.',
@@ -113,14 +110,11 @@ class ExploreCubit extends Cubit<ExploreState> {
         stackTrace: stackTrace,
       );
 
-      if (isClosed) return;
+      if (isClosed || version != requestVersion) return;
 
       emit(
-        state.copyWith(
-          status: ExploreStatus.failure,
-          errorMessage:
-              'Unable to load projects. '
-              'Please try again.',
+        ExploreErrorState(
+          'Unable to load projects. Please try again.',
         ),
       );
     }
@@ -129,45 +123,68 @@ class ExploreCubit extends Cubit<ExploreState> {
   void search(String query) {
     if (isClosed) return;
 
-    emit(state.copyWith(query: query));
+    this.query = query;
+
+    _emitSuccess();
   }
 
-  void filterBySource(
-    ExploreSourceFilter source,
-  ) {
+  void filterBySource(ExploreSourceFilter source) {
     if (isClosed) return;
 
-    emit(
-      state.copyWith(
-        sourceFilter: source,
-      ),
-    );
+    sourceFilter = source;
+
+    _emitSuccess();
   }
 
   void filterByDifficulty(String? difficulty) {
     if (isClosed) return;
 
-    emit(
-      state.copyWith(
-        difficulty: difficulty,
-        clearDifficulty: difficulty == null,
-      ),
-    );
+    this.difficulty = difficulty;
+
+    _emitSuccess();
   }
 
   void clearFilters() {
     if (isClosed) return;
 
-    emit(
-      state.copyWith(
-        query: '',
-        sourceFilter: ExploreSourceFilter.all,
-        clearDifficulty: true,
-      ),
-    );
+    query = '';
+
+    sourceFilter = ExploreSourceFilter.all;
+
+    difficulty = null;
+
+    _emitSuccess();
   }
 
   Future<void> refresh() {
     return loadProjects();
+  }
+
+  void _emitSuccess() {
+    if (isClosed || !hasLoadedData) return;
+
+    emit(
+      ExploreSuccessState(
+        projects: projects,
+        query: query,
+        difficulty: difficulty,
+        sourceFilter: sourceFilter,
+        githubUnavailable: githubUnavailable,
+        devSyncUnavailable: devSyncUnavailable,
+      ),
+    );
+  }
+
+  bool _isActive(String uid, int version) {
+    return !isClosed &&
+        requestVersion == version &&
+        auth.currentUser?.uid == uid;
+  }
+
+  @override
+  Future<void> close() {
+    requestVersion++;
+
+    return super.close();
   }
 }

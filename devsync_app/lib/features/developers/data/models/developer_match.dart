@@ -1,12 +1,9 @@
-
 import 'public_developer_model.dart';
 
 class DeveloperMatch {
   final PublicDeveloperModel developer;
-
   final int score;
   final String reason;
-
   final List<String> sharedSkills;
   final List<String> additionalSkills;
 

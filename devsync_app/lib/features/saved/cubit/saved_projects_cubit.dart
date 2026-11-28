@@ -9,97 +9,91 @@ import '../data/repositories/saved_projects_repository.dart';
 
 import 'saved_projects_state.dart';
 
-class SavedProjectsCubit
-    extends Cubit<SavedProjectsState> {
+class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
   final SavedProjectsRepository _repository;
 
-  StreamSubscription<List<SavedProjectModel>>?
-      _subscription;
+  List<SavedProjectModel> projects = [];
+  Set<String> pendingProjects = {};
 
-  int _version = 0;
+  StreamSubscription<List<SavedProjectModel>>? subscription;
+
+  int requestVersion = 0;
+
+  String? errorMessage;
 
   SavedProjectsCubit({
     SavedProjectsRepository? repository,
-  })  : _repository =
-            repository ?? SavedProjectsRepository(),
-        super(const SavedProjectsState());
+  })  : _repository = repository ?? SavedProjectsRepository(),
+        super(SavedProjectsInitialState());
 
   Future<void> loadSavedProjects() async {
-    if (isClosed) return;
+    if (isClosed || state is SavedProjectsLoadingState) return;
 
-    final version = ++_version;
+    final version = ++requestVersion;
 
-    emit(
-      state.copyWith(
-        status: SavedProjectsStatus.loading,
-        clearError: true,
-      ),
-    );
+    emit(SavedProjectsLoadingState());
 
     try {
-      await _subscription?.cancel();
+      await subscription?.cancel();
 
-      if (isClosed || version != _version) return;
+      if (isClosed || version != requestVersion) return;
 
-      _subscription =
-          _repository.watchSavedProjects().listen(
-        (projects) {
-          if (isClosed || version != _version) return;
+      subscription = _repository.watchSavedProjects().listen(
+            (savedProjects) {
+          if (isClosed || version != requestVersion) return;
 
-          emit(
-            state.copyWith(
-              status: SavedProjectsStatus.success,
-              projects: List.unmodifiable(projects),
-              clearError: true,
-            ),
-          );
+          projects = List.unmodifiable(savedProjects);
+          errorMessage = null;
+
+          _emitSuccess();
         },
         onError: (Object error) {
-          if (isClosed || version != _version) return;
+          if (isClosed || version != requestVersion) return;
+
+          errorMessage = 'Unable to load saved projects.';
 
           emit(
-            state.copyWith(
-              status: SavedProjectsStatus.failure,
-              errorMessage:
-                  'Unable to load saved projects.',
+            SavedProjectsErrorState(
+              message: errorMessage!,
             ),
           );
         },
       );
     } catch (_) {
-      if (isClosed || version != _version) return;
+      if (isClosed || version != requestVersion) return;
+
+      errorMessage = 'Unable to load saved projects.';
 
       emit(
-        state.copyWith(
-          status: SavedProjectsStatus.failure,
-          errorMessage:
-              'Unable to load saved projects.',
+        SavedProjectsErrorState(
+          message: errorMessage!,
         ),
       );
     }
   }
 
   Future<bool> toggleProject(
-    DiscoveryProject project,
-  ) async {
+      DiscoveryProject project,
+      ) async {
     if (isClosed ||
-        state.status != SavedProjectsStatus.success ||
-        state.isPending(project.uniqueKey)) {
+        state is! SavedProjectsSuccessState ||
+        pendingProjects.contains(project.uniqueKey)) {
       return false;
     }
 
     final key = project.uniqueKey;
-    final wasSaved = state.isSaved(key);
-
-    emit(
-      state.copyWith(
-        pendingProjects: {
-          ...state.pendingProjects,
-          key,
-        },
-        clearError: true,
-      ),
+    final wasSaved = projects.any(
+          (item) => item.project.uniqueKey == key,
     );
+
+    pendingProjects = {
+      ...pendingProjects,
+      key,
+    };
+
+    errorMessage = null;
+
+    _emitSuccess();
 
     try {
       if (wasSaved) {
@@ -111,38 +105,57 @@ class SavedProjectsCubit
       return true;
     } catch (_) {
       if (!isClosed) {
-        emit(
-          state.copyWith(
-            errorMessage:
-                'Unable to update saved projects.',
-          ),
-        );
+        errorMessage = 'Unable to update saved projects.';
+
+        _emitSuccess();
       }
 
       return false;
     } finally {
       if (!isClosed) {
-        emit(
-          state.copyWith(
-            pendingProjects: {
-              ...state.pendingProjects,
-            }..remove(key),
-          ),
-        );
+        pendingProjects = {
+          ...pendingProjects,
+        }..remove(key);
+
+        _emitSuccess();
       }
+    }
+  }
+
+  void _emitSuccess() {
+    if (isClosed) return;
+
+    if (projects.isEmpty) {
+      emit(
+        SavedProjectsEmptyState(
+          pendingProjects: pendingProjects,
+        ),
+      );
+    } else {
+      emit(
+        SavedProjectsSuccessState(
+          projects: projects,
+          pendingProjects: pendingProjects,
+          errorMessage: errorMessage,
+        ),
+      );
     }
   }
 
   void clearError() {
     if (isClosed) return;
 
-    emit(state.copyWith(clearError: true));
+    errorMessage = null;
+
+    _emitSuccess();
   }
 
   @override
   Future<void> close() async {
-    _version++;
-    await _subscription?.cancel();
+    requestVersion++;
+
+    await subscription?.cancel();
+
     return super.close();
   }
 }

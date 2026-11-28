@@ -1,3 +1,4 @@
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -21,33 +22,48 @@ class SettingsToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(
+        bottom: screenHeight * 0.015,
+      ),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(screenWidth * 0.04),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: screenWidth * 0.04,
+          vertical: screenHeight * 0.005,
+        ),
         leading: Container(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(screenWidth * 0.025),
           decoration: BoxDecoration(
             color: colors.elevated,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
           ),
-          child: Icon(icon, color: colors.textSecondary, size: 22),
+          child: Icon(
+            icon,
+            color: colors.textSecondary,
+            size: screenWidth * 0.055,
+          ),
         ),
         title: Text(
           title,
           style: TextStyle(
             color: colors.textMain,
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: screenWidth * 0.0375,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(color: colors.textSecondary, fontSize: 12),
+          style: TextStyle(
+            color: colors.textSecondary,
+            fontSize: screenWidth * 0.03,
+          ),
         ),
         trailing: Switch(
           value: value,

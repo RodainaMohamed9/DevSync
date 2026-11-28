@@ -1,57 +1,41 @@
 
-import 'package:equatable/equatable.dart';
-
 import '../../data/models/request_model.dart';
 
-abstract class RequestsState extends Equatable {
-  const RequestsState();
+abstract class RequestsStates {}
 
-  @override
-  List<Object?> get props => [];
-}
+class RequestsInitialState extends RequestsStates {}
 
-class RequestsInitial extends RequestsState {}
+class RequestsLoadingState extends RequestsStates {}
 
-class RequestsLoading extends RequestsState {}
-
-class RequestsLoaded extends RequestsState {
+class RequestsSuccessState extends RequestsStates {
   final List<CollaborationRequest> incomingRequests;
   final List<CollaborationRequest> sentRequests;
-
   final Set<String> pendingOperations;
-
+  final bool incomingFailed;
+  final bool sentFailed;
   final String? operationMessage;
   final bool operationFailed;
 
-  const RequestsLoaded({
+  RequestsSuccessState({
     required this.incomingRequests,
     required this.sentRequests,
     this.pendingOperations = const {},
+    this.incomingFailed = false,
+    this.sentFailed = false,
     this.operationMessage,
     this.operationFailed = false,
   });
 
-  bool isProcessing(String requestId) {
-    return pendingOperations.contains(
-      'update:$requestId',
-    );
-  }
+  bool get isEmpty =>
+      incomingRequests.isEmpty && sentRequests.isEmpty;
 
-  @override
-  List<Object?> get props => [
-        incomingRequests,
-        sentRequests,
-        pendingOperations,
-        operationMessage,
-        operationFailed,
-      ];
+  bool isProcessing(String requestId) {
+    return pendingOperations.contains('update:$requestId');
+  }
 }
 
-class RequestsError extends RequestsState {
-  final String message;
+class RequestsErrorState extends RequestsStates {
+  final String errorMessage;
 
-  const RequestsError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  RequestsErrorState(this.errorMessage);
 }

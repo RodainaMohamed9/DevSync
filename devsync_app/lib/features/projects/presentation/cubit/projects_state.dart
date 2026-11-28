@@ -1,13 +1,50 @@
 
-import 'package:equatable/equatable.dart';
-
 import '../../data/models/project_model.dart';
 
-enum ProjectsStatus {
-  initial,
-  loading,
-  success,
-  failure,
+abstract class ProjectsStates {}
+
+class ProjectsInitialState extends ProjectsStates {}
+
+class ProjectsLoadingState extends ProjectsStates {}
+
+class ProjectsEmptyState extends ProjectsStates {
+  final ProjectOperationStatus operationStatus;
+  final String? operationMessage;
+  final String? createdProjectId;
+
+  ProjectsEmptyState({
+    this.operationStatus = ProjectOperationStatus.idle,
+    this.operationMessage,
+    this.createdProjectId,
+  });
+
+  bool get isOperating =>
+      operationStatus == ProjectOperationStatus.loading;
+}
+
+class ProjectsSuccessState extends ProjectsStates {
+  final List<ProjectModel> projects;
+  final ProjectOperationStatus operationStatus;
+  final String? operationMessage;
+  final String? createdProjectId;
+
+  ProjectsSuccessState({
+    required this.projects,
+    this.operationStatus = ProjectOperationStatus.idle,
+    this.operationMessage,
+    this.createdProjectId,
+  });
+
+  bool get isOperating =>
+      operationStatus == ProjectOperationStatus.loading;
+
+  bool get isEmpty => projects.isEmpty;
+}
+
+class ProjectsErrorState extends ProjectsStates {
+  final String errorMessage;
+
+  ProjectsErrorState(this.errorMessage);
 }
 
 enum ProjectOperationStatus {
@@ -15,71 +52,4 @@ enum ProjectOperationStatus {
   loading,
   success,
   failure,
-}
-
-class ProjectsState extends Equatable {
-  final ProjectsStatus status;
-  final ProjectOperationStatus operationStatus;
-
-  final List<ProjectModel> projects;
-
-  final String? errorMessage;
-  final String? operationMessage;
-  final String? createdProjectId;
-
-  const ProjectsState({
-    this.status = ProjectsStatus.initial,
-    this.operationStatus = ProjectOperationStatus.idle,
-    this.projects = const [],
-    this.errorMessage,
-    this.operationMessage,
-    this.createdProjectId,
-  });
-
-  bool get isLoading =>
-      status == ProjectsStatus.loading;
-
-  bool get isOperating =>
-      operationStatus == ProjectOperationStatus.loading;
-
-  bool get isEmpty =>
-      status == ProjectsStatus.success &&
-      projects.isEmpty;
-
-  ProjectsState copyWith({
-    ProjectsStatus? status,
-    ProjectOperationStatus? operationStatus,
-    List<ProjectModel>? projects,
-    String? errorMessage,
-    String? operationMessage,
-    String? createdProjectId,
-    bool clearError = false,
-    bool clearOperation = false,
-  }) {
-    return ProjectsState(
-      status: status ?? this.status,
-      operationStatus:
-          operationStatus ?? this.operationStatus,
-      projects: projects ?? this.projects,
-      errorMessage: clearError
-          ? null
-          : errorMessage ?? this.errorMessage,
-      operationMessage: clearOperation
-          ? null
-          : operationMessage ?? this.operationMessage,
-      createdProjectId: clearOperation
-          ? null
-          : createdProjectId ?? this.createdProjectId,
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-        status,
-        operationStatus,
-        projects,
-        errorMessage,
-        operationMessage,
-        createdProjectId,
-      ];
 }

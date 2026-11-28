@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -11,8 +10,7 @@ class DeveloperRepository {
   DeveloperRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _firestore =
-            firestore ?? FirebaseFirestore.instance,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
@@ -25,14 +23,11 @@ class DeveloperRepository {
     return user.uid;
   }
 
-  CollectionReference<Map<String, dynamic>>
-      get _profiles =>
-          _firestore.collection('publicProfiles');
+  CollectionReference<Map<String, dynamic>> get _profiles {
+    return _firestore.collection('publicProfiles');
+  }
 
-  String _string(
-    dynamic value,
-    int maxLength,
-  ) {
+  String _getString(dynamic value, int maxLength) {
     if (value is! String) return '';
 
     final text = value.trim();
@@ -42,8 +37,8 @@ class DeveloperRepository {
         : text;
   }
 
-  String _photoUrl(dynamic value) {
-    final url = _string(value, 1000);
+  String _getPhotoUrl(dynamic value) {
+    final url = _getString(value, 1000);
     final uri = Uri.tryParse(url);
 
     if (uri == null ||
@@ -54,6 +49,12 @@ class DeveloperRepository {
     }
 
     return url;
+  }
+
+  void _checkAuthentication(String uid) {
+    if (_auth.currentUser?.uid != uid) {
+      throw StateError('Authentication session changed.');
+    }
   }
 
   Future<void> publishMyProfile() async {
@@ -70,14 +71,12 @@ class DeveloperRepository {
       throw StateError('Profile not found.');
     }
 
-    if (_auth.currentUser?.uid != uid) {
-      throw StateError('Authentication session changed.');
-    }
+    _checkAuthentication(uid);
 
-    final name = _string(data['displayName'], 100);
-    final username = _string(data['username'], 30);
+    final displayName = _getString(data['displayName'], 100);
+    final username = _getString(data['username'], 30);
 
-    if (name.isEmpty || username.isEmpty) {
+    if (displayName.isEmpty || username.isEmpty) {
       throw StateError('Complete your profile first.');
     }
 
@@ -85,24 +84,23 @@ class DeveloperRepository {
 
     final skills = rawSkills is List
         ? rawSkills
-            .whereType<String>()
-            .map((skill) => _string(skill, 50))
-            .where((skill) => skill.isNotEmpty)
-            .toSet()
-            .take(50)
-            .toList()
+        .whereType<String>()
+        .map((skill) => _getString(skill, 50))
+        .where((skill) => skill.isNotEmpty)
+        .toSet()
+        .take(50)
+        .toList()
         : <String>[];
 
-    final level = _string(data['level'], 30);
+    final level = _getString(data['level'], 30);
 
     await _profiles.doc(uid).set({
       'uid': uid,
-      'displayName': name,
+      'displayName': displayName,
       'username': username,
-      'githubUsername':
-          _string(data['githubUsername'], 100),
-      'photoUrl': _photoUrl(data['photoUrl']),
-      'bio': _string(data['bio'], 1000),
+      'githubUsername': _getString(data['githubUsername'], 100),
+      'photoUrl': _getPhotoUrl(data['photoUrl']),
+      'bio': _getString(data['bio'], 1000),
       'level': level.isEmpty ? 'Unknown' : level,
       'skills': skills,
       'updatedAt': FieldValue.serverTimestamp(),
@@ -113,8 +111,7 @@ class DeveloperRepository {
     await _profiles.doc(_uid).delete();
   }
 
-  Future<List<PublicDeveloperModel>>
-      getDevelopers() async {
+  Future<List<PublicDeveloperModel>> getDevelopers() async {
     final uid = _uid;
 
     final snapshot = await _profiles
@@ -122,41 +119,30 @@ class DeveloperRepository {
         .limit(100)
         .get();
 
-    if (_auth.currentUser?.uid != uid) {
-      throw StateError('Authentication session changed.');
-    }
+    _checkAuthentication(uid);
 
     return snapshot.docs
         .where((doc) => doc.id != uid)
         .map(
           (doc) => PublicDeveloperModel.fromMap(
-            doc.id,
-            doc.data(),
-          ),
-        )
-        .where(
-          (developer) =>
-              developer.displayName.isNotEmpty,
-        )
+        doc.id,
+        doc.data(),
+      ),
+    )
+        .where((developer) => developer.displayName.isNotEmpty)
         .toList();
   }
 
-  Future<PublicDeveloperModel?> getDeveloper(
-    String developerId,
-  ) async {
+  Future<PublicDeveloperModel?> getDeveloper(String developerId) async {
     final uid = _uid;
 
-    if (developerId.isEmpty ||
-        developerId.contains('/')) {
+    if (developerId.isEmpty || developerId.contains('/')) {
       throw ArgumentError('Invalid developer ID.');
     }
 
-    final snapshot =
-        await _profiles.doc(developerId).get();
+    final snapshot = await _profiles.doc(developerId).get();
 
-    if (_auth.currentUser?.uid != uid) {
-      throw StateError('Authentication session changed.');
-    }
+    _checkAuthentication(uid);
 
     final data = snapshot.data();
 

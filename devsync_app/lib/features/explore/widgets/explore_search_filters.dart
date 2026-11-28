@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,7 +7,7 @@ import '../cubit/explore_cubit.dart';
 import '../cubit/explore_state.dart';
 
 class ExploreSearchFilters extends StatelessWidget {
-  final ExploreState state;
+  final ExploreSuccessState state;
 
   const ExploreSearchFilters({
     super.key,
@@ -42,7 +43,6 @@ class ExploreSearchFilters extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Rounded White Search Field
               Container(
                 decoration: BoxDecoration(
                   color: colors.surface,
@@ -79,23 +79,17 @@ class ExploreSearchFilters extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // Horizontal Filter Pills Row
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    // Clickable Filters Reset Pill
                     Tooltip(
                       message: activeFiltersCount > 0
                           ? 'Reset filters'
                           : 'Active filters',
                       child: InkWell(
                         onTap: activeFiltersCount > 0
-                            ? () {
-                                cubit.filterBySource(ExploreSourceFilter.all);
-                                cubit.filterByDifficulty(null);
-                              }
+                            ? cubit.clearFilters
                             : null,
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
@@ -160,10 +154,9 @@ class ExploreSearchFilters extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-
-                    // Source Filter Pills
                     ...ExploreSourceFilter.values.map((source) {
                       final selected = state.sourceFilter == source;
+
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: InkWell(
@@ -201,8 +194,6 @@ class ExploreSearchFilters extends StatelessWidget {
                         ),
                       );
                     }),
-
-                    // Difficulty Dropdown Pill
                     Container(
                       height: 35,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -242,19 +233,19 @@ class ExploreSearchFilters extends StatelessWidget {
                             'Intermediate',
                             'Advanced',
                             'Unknown',
-                          ]
-                              .map(
-                                (value) => DropdownMenuItem(
-                                  value: value,
-                                  child: Text(
-                                    value == 'All' ? 'Level: All' : value,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) => cubit.filterByDifficulty(
-                            value == 'All' ? null : value,
-                          ),
+                          ].map((value) {
+                            return DropdownMenuItem(
+                              value: value,
+                              child: Text(
+                                value == 'All' ? 'Level: All' : value,
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            cubit.filterByDifficulty(
+                              value == 'All' ? null : value,
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -262,51 +253,50 @@ class ExploreSearchFilters extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-
-              // Projects Count & Sort Label Row
-              if (state.status == ExploreStatus.success)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    RichText(
-                      text: TextSpan(
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: colors.textSecondary,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: '${state.filteredProjects.length} projects ',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: colors.textMain,
-                            ),
-                          ),
-                          const TextSpan(text: 'based on your filters'),
-                        ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: colors.textSecondary,
                       ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Best match',
+                        TextSpan(
+                          text: '${state.filteredProjects.length} projects ',
                           style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: accentBlue,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textMain,
                           ),
                         ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 16,
-                          color: accentBlue,
+                        const TextSpan(
+                          text: 'based on your filters',
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Best match',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: accentBlue,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: accentBlue,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         ),

@@ -1,14 +1,11 @@
 
-import 'package:equatable/equatable.dart';
-
 import '../../projects/data/models/discovery_project.dart';
 
-enum ExploreStatus {
-  initial,
-  loading,
-  success,
-  failure,
-}
+abstract class ExploreStates {}
+
+class ExploreInitialState extends ExploreStates {}
+
+class ExploreLoadingState extends ExploreStates {}
 
 enum ExploreSourceFilter {
   all,
@@ -16,29 +13,21 @@ enum ExploreSourceFilter {
   github,
 }
 
-class ExploreState extends Equatable {
-  final ExploreStatus status;
+class ExploreSuccessState extends ExploreStates {
   final List<DiscoveryProject> projects;
-
   final String query;
   final String? difficulty;
-
   final ExploreSourceFilter sourceFilter;
-
   final bool githubUnavailable;
   final bool devSyncUnavailable;
 
-  final String? errorMessage;
-
-  const ExploreState({
-    this.status = ExploreStatus.initial,
-    this.projects = const [],
-    this.query = '',
-    this.difficulty,
-    this.sourceFilter = ExploreSourceFilter.all,
-    this.githubUnavailable = false,
-    this.devSyncUnavailable = false,
-    this.errorMessage,
+  ExploreSuccessState({
+    required this.projects,
+    required this.query,
+    required this.difficulty,
+    required this.sourceFilter,
+    required this.githubUnavailable,
+    required this.devSyncUnavailable,
   });
 
   bool get hasPartialFailure =>
@@ -50,20 +39,13 @@ class ExploreState extends Equatable {
     return projects.where((project) {
       final matchesSource =
           sourceFilter == ExploreSourceFilter.all ||
-          (
-            sourceFilter ==
-                ExploreSourceFilter.devsync &&
-            project.source == ProjectSource.devsync
-          ) ||
-          (
-            sourceFilter ==
-                ExploreSourceFilter.github &&
-            project.source == ProjectSource.github
-          );
+              (sourceFilter == ExploreSourceFilter.devsync &&
+                  project.source == ProjectSource.devsync) ||
+              (sourceFilter == ExploreSourceFilter.github &&
+                  project.source == ProjectSource.github);
 
       final matchesDifficulty =
-          difficulty == null ||
-          project.difficulty == difficulty;
+          difficulty == null || project.difficulty == difficulty;
 
       final searchableText = [
         project.title,
@@ -74,53 +56,13 @@ class ExploreState extends Equatable {
 
       return matchesSource &&
           matchesDifficulty &&
-          (
-            search.isEmpty ||
-            searchableText.contains(search)
-          );
+          (search.isEmpty || searchableText.contains(search));
     }).toList();
   }
+}
 
-  ExploreState copyWith({
-    ExploreStatus? status,
-    List<DiscoveryProject>? projects,
-    String? query,
-    String? difficulty,
-    ExploreSourceFilter? sourceFilter,
-    bool? githubUnavailable,
-    bool? devSyncUnavailable,
-    String? errorMessage,
-    bool clearDifficulty = false,
-    bool clearError = false,
-  }) {
-    return ExploreState(
-      status: status ?? this.status,
-      projects: projects ?? this.projects,
-      query: query ?? this.query,
-      difficulty: clearDifficulty
-          ? null
-          : difficulty ?? this.difficulty,
-      sourceFilter:
-          sourceFilter ?? this.sourceFilter,
-      githubUnavailable:
-          githubUnavailable ?? this.githubUnavailable,
-      devSyncUnavailable:
-          devSyncUnavailable ?? this.devSyncUnavailable,
-      errorMessage: clearError
-          ? null
-          : errorMessage ?? this.errorMessage,
-    );
-  }
+class ExploreErrorState extends ExploreStates {
+  final String errorMessage;
 
-  @override
-  List<Object?> get props => [
-        status,
-        projects,
-        query,
-        difficulty,
-        sourceFilter,
-        githubUnavailable,
-        devSyncUnavailable,
-        errorMessage,
-      ];
+  ExploreErrorState(this.errorMessage);
 }

@@ -1,61 +1,61 @@
 
-import 'package:equatable/equatable.dart';
-
 import '../data/models/saved_project_model.dart';
 
-enum SavedProjectsStatus {
-  initial,
-  loading,
-  success,
-  failure,
+abstract class SavedProjectsStates {
+  bool isSaved(String uniqueKey) {
+    return false;
+  }
+
+  bool isPending(String uniqueKey) {
+    return false;
+  }
 }
 
-class SavedProjectsState extends Equatable {
-  final SavedProjectsStatus status;
+class SavedProjectsInitialState extends SavedProjectsStates {}
+
+class SavedProjectsLoadingState extends SavedProjectsStates {}
+
+class SavedProjectsEmptyState extends SavedProjectsStates {
+  final Set<String> pendingProjects;
+
+  SavedProjectsEmptyState({
+    this.pendingProjects = const {},
+  });
+
+  @override
+  bool isPending(String uniqueKey) {
+    return pendingProjects.contains(uniqueKey);
+  }
+}
+
+class SavedProjectsSuccessState extends SavedProjectsStates {
   final List<SavedProjectModel> projects;
   final Set<String> pendingProjects;
   final String? errorMessage;
 
-  const SavedProjectsState({
-    this.status = SavedProjectsStatus.initial,
-    this.projects = const [],
+  SavedProjectsSuccessState({
+    required this.projects,
     this.pendingProjects = const {},
     this.errorMessage,
   });
 
+  @override
   bool isSaved(String uniqueKey) {
     return projects.any(
-      (item) => item.project.uniqueKey == uniqueKey,
-    );
-  }
-
-  bool isPending(String uniqueKey) {
-    return pendingProjects.contains(uniqueKey);
-  }
-
-  SavedProjectsState copyWith({
-    SavedProjectsStatus? status,
-    List<SavedProjectModel>? projects,
-    Set<String>? pendingProjects,
-    String? errorMessage,
-    bool clearError = false,
-  }) {
-    return SavedProjectsState(
-      status: status ?? this.status,
-      projects: projects ?? this.projects,
-      pendingProjects:
-          pendingProjects ?? this.pendingProjects,
-      errorMessage: clearError
-          ? null
-          : errorMessage ?? this.errorMessage,
+          (item) => item.project.uniqueKey == uniqueKey,
     );
   }
 
   @override
-  List<Object?> get props => [
-        status,
-        projects,
-        pendingProjects,
-        errorMessage,
-      ];
+  bool isPending(String uniqueKey) {
+    return pendingProjects.contains(uniqueKey);
+  }
+}
+
+class SavedProjectsErrorState extends SavedProjectsStates {
+  final String message;
+
+  SavedProjectsErrorState({
+    required this.message,
+  });
 }

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -12,9 +11,9 @@ class ApiException implements Exception {
   final int? statusCode;
 
   const ApiException(
-    this.message, {
-    this.statusCode,
-  });
+      this.message, {
+        this.statusCode,
+      });
 
   @override
   String toString() => message;
@@ -22,12 +21,12 @@ class ApiException implements Exception {
 
 class ApiClient {
   static const Duration _timeout =
-      Duration(seconds: 40);
+  Duration(seconds: 15);
 
   Future<Map<String, dynamic>> post(
-    String path, {
-    required Map<String, dynamic> body,
-  }) async {
+      String path, {
+        required Map<String, dynamic> body,
+      }) async {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
@@ -57,20 +56,20 @@ class ApiClient {
     );
 
     final endpoint =
-        path.startsWith('/') ? path : '/$path';
+    path.startsWith('/') ? path : '/$path';
 
     late http.Response response;
 
     try {
       response = await http
           .post(
-            Uri.parse('$baseUrl$endpoint'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(body),
-          )
+        Uri.parse('$baseUrl$endpoint'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      )
           .timeout(_timeout);
     } on TimeoutException {
       throw const ApiException(
@@ -105,9 +104,9 @@ class ApiClient {
       throw ApiException(
         decoded is Map
             ? (decoded['error'] ??
-                    decoded['message'] ??
-                    'Request failed.')
-                .toString()
+            decoded['message'] ??
+            'Request failed.')
+            .toString()
             : 'Request failed.',
         statusCode: response.statusCode,
       );

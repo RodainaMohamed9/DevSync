@@ -1,24 +1,35 @@
 import 'package:devsync/features/developers/data/models/developer_match.dart';
-import 'package:equatable/equatable.dart';
-import '../../../recommendations/repositories/recommendation_repository.dart';
-abstract class HomeState extends Equatable {
- const HomeState();
- @override List<Object?> get props => [];
-}
-class HomeInitial extends HomeState {}
-class HomeLoading extends HomeState {}
-class HomeLoaded extends HomeState {
- final Map<String,dynamic> userData;
+import 'package:devsync/features/home/data/models/home_user_model.dart';
+import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
+
+abstract class HomeStates {}
+
+class HomeInitialState extends HomeStates {}
+
+class HomeLoadingState extends HomeStates {}
+
+class HomeEmptyState extends HomeStates {}
+
+class HomeSuccessState extends HomeStates {
+ final HomeUserModel user;
  final RecommendationBundle? bundle;
  final bool matchingFailed;
  final List<DeveloperMatch> developers;
  final bool developerFailed;
- const HomeLoaded(this.userData, this.bundle, {this.matchingFailed = false, this.developers = const [], this.developerFailed = false});
+
+ HomeSuccessState({
+  required this.user,
+  required this.bundle,
+  this.matchingFailed = false,
+  this.developers = const [],
+  this.developerFailed = false,
+ });
+
  List<MatchedProject> get matches => bundle?.matches ?? [];
- @override List<Object?> get props => [userData,bundle,matchingFailed,developers,developerFailed];
 }
-class HomeError extends HomeState {
- final String message;
- const HomeError(this.message);
- @override List<Object?> get props => [message];
+
+class HomeErrorState extends HomeStates {
+ final String errorMessage;
+
+ HomeErrorState(this.errorMessage);
 }

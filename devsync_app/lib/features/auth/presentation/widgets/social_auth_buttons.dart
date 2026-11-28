@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -17,27 +18,34 @@ class SocialAuthButtons extends StatelessWidget {
 
     final cubit = context.read<AuthCubit>();
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Column(
       children: [
         Row(
           children: [
             Expanded(child: Divider(color: colors.border)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+              ),
               child: Text(
                 'OR CONTINUE WITH',
                 style: TextStyle(
                   color: colors.textSecondary,
-                  fontSize: 11,
+                  fontSize: screenWidth * 0.03,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1,
+                  letterSpacing: screenWidth * 0.003,
                 ),
               ),
             ),
             Expanded(child: Divider(color: colors.border)),
           ],
         ),
-        const SizedBox(height: 24),
+
+        SizedBox(height: screenHeight * 0.03),
+
         Row(
           children: [
             Expanded(
@@ -47,7 +55,7 @@ class SocialAuthButtons extends StatelessWidget {
                 onPressed: isLoading ? null : () => cubit.signInWithGoogle(),
               ),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: screenWidth * 0.04),
             Expanded(
               child: _SocialButton(
                 label: 'GitHub',
@@ -77,17 +85,32 @@ class _SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: FaIcon(icon, size: 20, color: colors.textMain),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      icon: FaIcon(
+        icon,
+        size: screenWidth * 0.05,
+        color: colors.textMain,
+      ),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: screenWidth * 0.037,
+        ),
+      ),
       style: OutlinedButton.styleFrom(
         foregroundColor: colors.textMain,
         disabledForegroundColor: colors.textSecondary,
         backgroundColor: colors.surface,
-        minimumSize: const Size(0, 56),
+        minimumSize: Size(0, screenHeight * 0.068),
         side: BorderSide(color: colors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(screenWidth * 0.04),
+        ),
       ),
     );
   }

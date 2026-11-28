@@ -1,7 +1,8 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/core/widgets/skill_chip.dart';
-import 'package:devsync/features/profile/widgets/section_title.dart';
 import 'package:flutter/material.dart';
+
+import '../../features/profile/presentation/widgets/section_title.dart';
 
 
 class SkillsSection extends StatelessWidget {

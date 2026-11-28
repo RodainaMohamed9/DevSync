@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,7 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-
     super.dispose();
   }
 
@@ -66,9 +66,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      body: BlocConsumer<AuthCubit, AuthState>(
+      body: BlocConsumer<AuthCubit, AuthStates>(
         listener: (context, state) {
-          if (state is AuthError) {
+          if (state is AuthErrorState) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
@@ -78,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         builder: (context, state) {
-          final loading = state is AuthLoading;
+          final loading = state is AuthLoadingState;
 
           return SafeArea(
             child: GestureDetector(
@@ -93,7 +93,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Same DevSync logo as HomeHeader (larger size for LoginScreen)
                       Row(
                         children: [
                           Container(
@@ -121,9 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 60),
-
                       Text(
                         'Welcome back.',
                         style: TextStyle(
@@ -133,20 +130,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           letterSpacing: -1,
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
                       Text(
                         'Sign in to continue your '
-                        'developer journey.',
+                            'developer journey.',
                         style: TextStyle(
                           color: colors.textSecondary,
                           fontSize: 16,
                         ),
                       ),
-
                       const SizedBox(height: 48),
-
                       AuthTextField(
                         controller: _emailController,
                         label: 'EMAIL ADDRESS',
@@ -155,9 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         validator: _validateEmail,
                       ),
-
                       const SizedBox(height: 24),
-
                       AuthTextField(
                         controller: _passwordController,
                         label: 'PASSWORD',
@@ -186,21 +177,20 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
                       ),
-
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: loading
                               ? null
                               : () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const ForgotPasswordScreen(),
-                                    ),
-                                  );
-                                },
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                const ForgotPasswordScreen(),
+                              ),
+                            );
+                          },
                           child: Text(
                             'Forgot password?',
                             style: TextStyle(
@@ -210,9 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 32),
-
                       Container(
                         width: double.infinity,
                         height: 58,
@@ -236,29 +224,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           child: loading
                               ? const SizedBox(
-                                  height: 24,
-                                  width: 24,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
                               : const Text(
-                                  'Sign In',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                            'Sign In',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-
                       const SizedBox(height: 40),
-
                       SocialAuthButtons(isLoading: loading),
-
                       const SizedBox(height: 40),
-
                       Center(
                         child: Wrap(
                           alignment: WrapAlignment.center,
@@ -272,13 +256,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: loading
                                   ? null
                                   : () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => const SignUpScreen(),
-                                        ),
-                                      );
-                                    },
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                    const SignUpScreen(),
+                                  ),
+                                );
+                              },
                               child: Text(
                                 'Create an account',
                                 style: TextStyle(
