@@ -1,30 +1,27 @@
 import 'package:devsync/features/profile/presentation/widgets/profile_completion_card.dart';
 import 'package:devsync/features/profile/presentation/widgets/profile_header.dart';
-import 'package:devsync/features/profile/presentation/widgets/repository_card.dart';
-import 'package:devsync/features/profile/presentation/widgets/section_title.dart';
-import 'package:devsync/features/profile/presentation/widgets/settings_toggle.dart';
-import 'package:devsync/features/projects/presentation/screens/my_projects_screen.dart';
-import 'package:devsync/features/saved/saved_screen.dart';
-import 'package:devsync/features/saved/widgets/saved_navigation.dart';
 
 import 'dart:typed_data';
 
 import 'package:devsync/core/services/notification_service.dart';
-import 'package:devsync/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:devsync/features/recommendations/recommendations_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/cubit/theme_cubit.dart';
-import '../../../core/widgets/skills_section.dart';
 import 'cubit/profile_cubit.dart';
 import 'widgets/bio_section.dart';
-import 'widgets/discoverable_profile_tile.dart';
 import 'widgets/experience_level_section.dart';
-import 'widgets/github_connection_card.dart';
-import 'widgets/linked_accounts.dart';
+
+import 'widgets/profile_edit_button.dart';
+
+import 'widgets/profile_data_notice.dart';
+
+import 'widgets/profile_skills_editor.dart';
+import 'widgets/profile_repositories_section.dart';
+import 'widgets/profile_settings_section.dart';
+import 'widgets/profile_add_skill_dialog.dart';
 
 part 'profile_theme_dialog.dart';
 
@@ -216,78 +213,9 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   void _showAddSkillDialog() {
-    final controller = TextEditingController();
-
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        final colors = Theme.of(context).extension<DevSyncColors>()!;
-
-        return AlertDialog(
-          backgroundColor: colors.surface,
-          title: Text(
-            'Add New Skill',
-            style: TextStyle(
-              color: colors.textMain,
-              fontSize: screenWidth * 0.045,
-            ),
-          ),
-          content: TextField(
-            controller: controller,
-            style: TextStyle(
-              color: colors.textMain,
-              fontSize: screenWidth * 0.038,
-            ),
-            decoration: InputDecoration(
-              hintText: 'e.g. React, Python...',
-              hintStyle: TextStyle(
-                color: colors.textSecondary,
-                fontSize: screenWidth * 0.035,
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: screenWidth * 0.035,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (controller.text.trim().isNotEmpty) {
-                  setState(() {
-                    _skills.add(controller.text.trim());
-                  });
-                }
-
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.04,
-                  vertical: screenWidth * 0.025,
-                ),
-              ),
-              child: Text(
-                'Add',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: screenWidth * 0.035,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+    showProfileAddSkillDialog(context, (skill) {
+      if (mounted) setState(() => _skills.add(skill));
+    });
   }
 
   Future<void> _handleSave() async {
@@ -362,42 +290,10 @@ class _ProfileViewState extends State<ProfileView> {
         backgroundColor: colors.background,
         elevation: 0,
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: screenWidth * 0.04),
-            child: OutlinedButton.icon(
-              onPressed: _isSaving ? null : _handleSave,
-              icon: _isSaving
-                  ? SizedBox(
-                      height: screenWidth * 0.04,
-                      width: screenWidth * 0.04,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.primary,
-                      ),
-                    )
-                  : Icon(
-                      _isEditing ? Icons.check : Icons.edit_outlined,
-                      size: screenWidth * 0.04,
-                      color: colors.textSecondary,
-                    ),
-              label: Text(
-                _isSaving ? 'Saving...' : (_isEditing ? 'Save' : 'Edit'),
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: screenWidth * 0.033,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: colors.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.005,
-                ),
-              ),
-            ),
+          ProfileEditButton(
+            isSaving: _isSaving,
+            isEditing: _isEditing,
+            onSave: _handleSave,
           ),
         ],
       ),
@@ -430,33 +326,7 @@ class _ProfileViewState extends State<ProfileView> {
 
                 SizedBox(height: screenHeight * 0.02),
 
-                Container(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: colors.primary,
-                        size: screenWidth * 0.045,
-                      ),
-                      SizedBox(width: screenWidth * 0.025),
-                      Expanded(
-                        child: Text(
-                          'Profile details are separate from public GitHub data.',
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: screenWidth * 0.03,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const ProfileDataNotice(),
 
                 BioSection(isEditing: _isEditing, controller: _bioController),
 
@@ -468,328 +338,24 @@ class _ProfileViewState extends State<ProfileView> {
                   },
                 ),
 
-                if (_isEditing) ...[
-                  const SectionTitle(title: 'GitHub Username'),
-
-                  TextField(
-                    controller: _githubController,
-                    style: TextStyle(
-                      color: colors.textMain,
-                      fontSize: screenWidth * 0.035,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'e.g. torvalds',
-                      hintStyle: TextStyle(
-                        color: colors.textSecondary,
-                        fontSize: screenWidth * 0.035,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.code,
-                        color: colors.textSecondary,
-                        size: screenWidth * 0.055,
-                      ),
-                      filled: true,
-                      fillColor: Colors.transparent,
-                      contentPadding: EdgeInsets.all(screenWidth * 0.04),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                        borderSide: BorderSide(color: colors.primary, width: 1),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                        borderSide: BorderSide(color: colors.primary, width: 2),
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: screenHeight * 0.01),
-
-                  Text(
-                    'Saving a new username will fetch public GitHub data and merge your skills.',
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: screenWidth * 0.03,
-                    ),
-                  ),
-                ],
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Primary skills',
-                      style: TextStyle(
-                        color: colors.textMain,
-                        fontSize: screenWidth * 0.04,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'DECLARED',
-                      style: TextStyle(
-                        color: colors.textSecondary,
-                        fontSize: screenWidth * 0.025,
-                        letterSpacing: screenWidth * 0.003,
-                      ),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: screenHeight * 0.015),
-
-                SkillsSection(
+                ProfileSkillsEditor(
                   isEditing: _isEditing,
+                  githubController: _githubController,
                   skills: _skills,
                   onAddSkill: _showAddSkillDialog,
-                  onRemoveSkill: (skillToRemove) {
-                    setState(() {
-                      _skills.remove(skillToRemove);
-                    });
-                  },
+                  onRemoveSkill: (skill) =>
+                      setState(() => _skills.remove(skill)),
                 ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                Divider(color: colors.border),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Selected repositories',
-                      style: TextStyle(
-                        color: colors.textMain,
-                        fontSize: screenWidth * 0.04,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.code,
-                          size: screenWidth * 0.035,
-                          color: colors.textSecondary,
-                        ),
-                        SizedBox(width: screenWidth * 0.01),
-                        Text(
-                          'GITHUB',
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: screenWidth * 0.025,
-                            letterSpacing: screenWidth * 0.003,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                ProfileRepositoriesSection(repositories: repositories),
+                ProfileSettingsSection(
+                  updatingNotifications: _updatingNotifications,
+                  pushNotifications: _pushNotifications,
+                  onNotificationsChanged: _changePushNotifications,
+                  themeName: _getThemeName(context),
+                  onThemeTap: () => _showThemeDialog(context),
+                  github: github,
+                  isSaving: _isSaving,
                 ),
-
-                SizedBox(height: screenHeight * 0.015),
-
-                if (repositories.isEmpty)
-                  Text(
-                    'No public repositories found or GitHub not connected.',
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: screenWidth * 0.033,
-                    ),
-                  )
-                else
-                  ...repositories.map((repo) {
-                    return RepositoryCard(
-                      name: repo['name'] ?? 'Unknown',
-                      description: repo['description'] ?? 'No description',
-                      language: repo['language'] ?? 'Unknown',
-                    );
-                  }),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                Divider(color: colors.border),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                const LinkedAccounts(),
-
-                SizedBox(height: screenHeight * 0.03),
-
-                const SectionTitle(title: 'Settings'),
-
-                const DiscoverableProfileTile(),
-
-                const SectionTitle(title: 'Projects'),
-
-                ListTile(
-                  leading: Icon(
-                    Icons.folder_outlined,
-                    color: colors.primary,
-                    size: screenWidth * 0.06,
-                  ),
-                  title: Text(
-                    'My Projects',
-                    style: TextStyle(fontSize: screenWidth * 0.038),
-                  ),
-                  subtitle: Text(
-                    'Create and manage your projects',
-                    style: TextStyle(fontSize: screenWidth * 0.032),
-                  ),
-                  trailing: Icon(Icons.chevron_right, size: screenWidth * 0.06),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MyProjectsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                ListTile(
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.04,
-                    vertical: screenHeight * 0.005,
-                  ),
-                  leading: Icon(
-                    Icons.bookmark_border,
-                    size: screenWidth * 0.06,
-                  ),
-                  title: Text(
-                    'Saved Projects',
-                    style: TextStyle(fontSize: screenWidth * 0.038),
-                  ),
-                  onTap: () {
-                    pushWithSavedProjects(context, const SavedScreen());
-                  },
-                ),
-
-                SettingsToggle(
-                  icon: Icons.notifications_none,
-                  title: 'Push Notifications',
-                  subtitle: _updatingNotifications
-                      ? 'Updating settings...'
-                      : 'Collaboration requests and updates',
-                  value: _pushNotifications,
-                  onChanged: _changePushNotifications,
-                ),
-
-                Container(
-                  margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.04,
-                        vertical: screenHeight * 0.005,
-                      ),
-                      leading: Container(
-                        padding: EdgeInsets.all(screenWidth * 0.025),
-                        decoration: BoxDecoration(
-                          color: colors.elevated,
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.color_lens_outlined,
-                          color: colors.textSecondary,
-                          size: screenWidth * 0.055,
-                        ),
-                      ),
-                      title: Text(
-                        'Appearance',
-                        style: TextStyle(
-                          color: colors.textMain,
-                          fontWeight: FontWeight.w600,
-                          fontSize: screenWidth * 0.038,
-                        ),
-                      ),
-                      subtitle: Text(
-                        _getThemeName(context),
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize: screenWidth * 0.03,
-                        ),
-                      ),
-                      trailing: Icon(
-                        Icons.arrow_forward_ios,
-                        color: colors.textSecondary,
-                        size: screenWidth * 0.04,
-                      ),
-                      onTap: () {
-                        _showThemeDialog(context);
-                      },
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                GithubConnectionCard(
-                  githubUsername: github,
-                  isConnected: github.isNotEmpty,
-                ),
-
-                SizedBox(height: screenHeight * 0.03),
-
-                ElevatedButton.icon(
-                  onPressed: () {
-                    pushWithSavedProjects(
-                      context,
-                      const RecommendationsScreen(),
-                    );
-                  },
-                  icon: Icon(
-                    Icons.auto_awesome,
-                    color: Colors.white,
-                    size: screenWidth * 0.055,
-                  ),
-                  label: Text(
-                    'Get AI Recommendations',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: screenWidth * 0.037,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    minimumSize: Size(double.infinity, screenHeight * 0.068),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                Center(
-                  child: TextButton.icon(
-                    onPressed: _isSaving
-                        ? null
-                        : () => context.read<AuthCubit>().signOut(),
-                    icon: Icon(
-                      Icons.logout,
-                      color: colors.error,
-                      size: screenWidth * 0.05,
-                    ),
-                    label: Text(
-                      'Log Out',
-                      style: TextStyle(
-                        color: colors.error,
-                        fontSize: screenWidth * 0.04,
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.05),
               ],
             ),
           ),
