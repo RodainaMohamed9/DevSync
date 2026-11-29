@@ -13,7 +13,7 @@ const {
   cacheRecommendation,
 } = require("./recommendation_cache");
 
-const PROMPT_VERSION = "devsync-matching-v2";
+const PROMPT_VERSION = "devsync-matching-v3";
 const MAX_RECOMMENDATIONS = 5;
 const MAX_CANDIDATES = 30;
 
@@ -262,6 +262,8 @@ Rules:
 - Scores represent estimated compatibility,
   not a probability of acceptance.
 - Explain relevant skill matches and gaps.
+- For source github, explain learning and code exploration value only.
+- Never suggest DevSync collaboration requests or guaranteed maintainer access for GitHub projects.
 - Keep each reason concise.
 - Return only a JSON array.
 
