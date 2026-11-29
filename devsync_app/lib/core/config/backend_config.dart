@@ -1,24 +1,10 @@
-import 'package:flutter/foundation.dart';
-
 class BackendConfig {
   BackendConfig._();
 
-  static const String _configuredUrl =
-      String.fromEnvironment('BACKEND_URL');
+  static const String _configuredUrl = String.fromEnvironment('BACKEND_URL');
+  static const String productionUrl = 'https://devsync-backend-eight.vercel.app';
 
-  static String get baseUrl {
-    if (_configuredUrl.isNotEmpty) {
-      return _configuredUrl;
-    }
-
-    if (kIsWeb) {
-      return 'http://localhost:3000';
-    }
-
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:3000';
-    }
-
-    return 'http://localhost:3000';
-  }
+  static String get baseUrl => _configuredUrl.trim().isEmpty
+      ? productionUrl
+      : _configuredUrl.trim();
 }
