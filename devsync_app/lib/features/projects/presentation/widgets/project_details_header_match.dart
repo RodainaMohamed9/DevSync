@@ -1,4 +1,5 @@
 import '../../../recommendations/models/recommendation_model.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -29,7 +30,9 @@ class ProjectDetailsHeaderSection extends StatelessWidget {
             Text(
               project.isExternal
                   ? 'ACTIVELY LOOKING FOR CONTRIBUTORS'
-                  : (project.status == 'open' ? 'OPEN FOR COLLABORATION' : 'STATUS: ${project.status.toUpperCase()}'),
+                  : (project.status == 'open'
+                        ? 'OPEN FOR COLLABORATION'
+                        : 'STATUS: ${project.status.toUpperCase()}'),
               style: TextStyle(
                 color: c.success,
                 fontSize: 10.5,
@@ -153,7 +156,9 @@ class ProjectDetailsMatchCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Difficulty: ${project.difficulty} · Contribution: ${project.contributionType}',
+              project.isExternal
+                  ? 'GitHub learning resource · Difficulty not assessed'
+                  : 'Difficulty: ${project.difficulty} · Contribution: ${project.contributionType}',
               style: TextStyle(color: c.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 12),
@@ -171,7 +176,11 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                     children: [
                       Text(s, style: TextStyle(color: c.textMain)),
                       Text(
-                        recommendation?.matchedSkills.contains(s) == true ? 'Matched' : recommendation?.missingSkills.contains(s) == true ? 'Missing' : 'Not assessed',
+                        recommendation?.matchedSkills.contains(s) == true
+                            ? 'Matched'
+                            : recommendation?.missingSkills.contains(s) == true
+                            ? 'Missing'
+                            : 'Not assessed',
                         style: TextStyle(
                           color: c.textSecondary,
                           fontSize: 12.5,
@@ -261,7 +270,9 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  recommendation == null ? 'Match not calculated' : 'Personalized match',
+                  recommendation == null
+                      ? 'Match not calculated'
+                      : 'Personalized match',
                   style: TextStyle(
                     color: c.textMain,
                     fontSize: 16,
@@ -270,7 +281,8 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  recommendation?.reason ?? 'Explore recommendations for a personalized score.',
+                  recommendation?.reason ??
+                      'Explore recommendations for a personalized score.',
                   style: TextStyle(
                     color: c.textSecondary,
                     fontSize: 12.5,

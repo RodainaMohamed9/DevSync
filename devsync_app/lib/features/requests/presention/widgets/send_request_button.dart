@@ -1,7 +1,5 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -11,20 +9,14 @@ import '../../data/repositories/requests_repository.dart';
 class SendRequestButton extends StatefulWidget {
   final DiscoveryProject project;
 
-  const SendRequestButton({
-    super.key,
-    required this.project,
-  });
+  const SendRequestButton({super.key, required this.project});
 
   @override
-  State<SendRequestButton> createState() =>
-      _SendRequestButtonState();
+  State<SendRequestButton> createState() => _SendRequestButtonState();
 }
 
-class _SendRequestButtonState
-    extends State<SendRequestButton> {
-  final RequestsRepository _repository =
-      RequestsRepository();
+class _SendRequestButtonState extends State<SendRequestButton> {
+  final RequestsRepository _repository = RequestsRepository();
 
   bool _sending = false;
   bool _sent = false;
@@ -32,32 +24,18 @@ class _SendRequestButtonState
   Future<void> _send() async {
     if (_sending || _sent) return;
 
-    if (widget.project.isExternal) {
-      final uri = Uri.tryParse(widget.project.repositoryUrl.trim());
-      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        _showMessage(
-          'External GitHub project. Contribute directly through its repository.',
-        );
-      }
-      return;
-    }
+    if (!widget.project.canSendRequest) return;
 
     setState(() => _sending = true);
 
     try {
-      await _repository.sendRequest(
-        projectId: widget.project.projectId,
-      );
+      await _repository.sendRequest(projectId: widget.project.projectId);
 
       if (!mounted) return;
 
       setState(() => _sent = true);
 
-      _showMessage(
-        'Collaboration request sent successfully.',
-      );
+      _showMessage('Collaboration request sent successfully.');
     } on ApiException catch (error) {
       if (!mounted) return;
 
@@ -65,9 +43,7 @@ class _SendRequestButtonState
     } catch (_) {
       if (!mounted) return;
 
-      _showMessage(
-        'Unable to send collaboration request.',
-      );
+      _showMessage('Unable to send collaboration request.');
     } finally {
       if (mounted) {
         setState(() => _sending = false);
@@ -76,9 +52,8 @@ class _SendRequestButtonState
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -87,7 +62,9 @@ class _SendRequestButtonState
     final project = widget.project;
     final uid = FirebaseAuth.instance.currentUser?.uid;
 
-    if (!project.isExternal && project.ownerId == uid) {
+    if (project.isExternal) return const SizedBox.shrink();
+
+    if (project.ownerId == uid) {
       return Text(
         'This is your project.',
         style: TextStyle(color: colors.textSecondary),
@@ -102,9 +79,7 @@ class _SendRequestButtonState
     }
 
     if (!project.isExternal &&
-        (uid == null ||
-            project.ownerId == null ||
-            project.ownerId!.isEmpty)) {
+        (uid == null || project.ownerId == null || project.ownerId!.isEmpty)) {
       return const SizedBox.shrink();
     }
 
@@ -153,9 +128,7 @@ class _SendRequestButtonState
                 ),
               )
             : Text(
-                _sent
-                    ? 'Request Sent'
-                    : 'Send collaboration request',
+                _sent ? 'Request Sent' : 'Send collaboration request',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

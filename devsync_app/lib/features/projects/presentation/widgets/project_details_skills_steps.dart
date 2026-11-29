@@ -1,4 +1,5 @@
 import '../../../recommendations/models/recommendation_model.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -25,7 +26,9 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Where you could contribute',
+          project.isExternal
+              ? 'What you can learn'
+              : 'Where you could contribute',
           style: TextStyle(
             color: c.textMain,
             fontSize: 18,
@@ -34,7 +37,9 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'A suggested starting point based on the available project information—not a guaranteed assignment.',
+          project.isExternal
+              ? 'Explore the repository as a learning resource based on available metadata.'
+              : 'A suggested starting point based on the available project information—not a guaranteed assignment.',
           style: TextStyle(color: c.textSecondary, fontSize: 12, height: 1.4),
         ),
         const SizedBox(height: 12),
@@ -56,7 +61,9 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      project.contributionType,
+                      project.isExternal
+                          ? 'Explore real-world code'
+                          : project.contributionType,
                       style: TextStyle(
                         color: c.textMain,
                         fontSize: 14,
@@ -65,7 +72,9 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Contribute on ${project.difficulty.toLowerCase()} tasks and collaborate with the project maintainers.',
+                      project.isExternal
+                          ? 'Read the documentation and study the implementation to develop your skills.'
+                          : 'Contribute on ${project.difficulty.toLowerCase()} tasks and collaborate with the project maintainers.',
                       style: TextStyle(
                         color: c.textSecondary,
                         fontSize: 12.5,
@@ -95,9 +104,15 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
           )
         else
           ...List.generate(skills.length, (i) {
-            final strong = recommendation?.matchedSkills.contains(skills[i]) == true;
-            final missing = recommendation?.missingSkills.contains(skills[i]) == true;
-            final color = strong ? c.success : missing ? const Color(0xFFD97706) : c.textSecondary;
+            final strong =
+                recommendation?.matchedSkills.contains(skills[i]) == true;
+            final missing =
+                recommendation?.missingSkills.contains(skills[i]) == true;
+            final color = strong
+                ? c.success
+                : missing
+                ? const Color(0xFFD97706)
+                : c.textSecondary;
             return Column(
               children: [
                 Padding(
@@ -112,7 +127,11 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                           borderRadius: BorderRadius.circular(7),
                         ),
                         child: Icon(
-                          strong ? Icons.check : missing ? Icons.add : Icons.help_outline,
+                          strong
+                              ? Icons.check
+                              : missing
+                              ? Icons.add
+                              : Icons.help_outline,
                           size: 15,
                           color: color,
                         ),
@@ -129,7 +148,11 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        strong ? 'Matched' : missing ? 'Skill to develop' : 'Not assessed',
+                        strong
+                            ? 'Matched'
+                            : missing
+                            ? 'Skill to develop'
+                            : 'Not assessed',
                         style: TextStyle(
                           color: color,
                           fontSize: 12,
@@ -204,7 +227,9 @@ class ProjectDetailsStepsSection extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Review the project requirements and repository before sending a request.',
+                      project.isExternal
+                          ? 'Read the README and explore the source code at your own pace.'
+                          : 'Review the project requirements and repository before sending a request.',
                       style: TextStyle(
                         color: c.textSecondary,
                         fontSize: 12,
