@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -11,6 +10,7 @@ class ProfileHeader extends StatelessWidget {
   final String username;
   final String githubUsername;
   final String bio;
+  final String? level;
 
   final Uint8List? imageBytes;
   final String? dbPhotoBase64;
@@ -25,6 +25,7 @@ class ProfileHeader extends StatelessWidget {
     required this.username,
     required this.githubUsername,
     required this.bio,
+    this.level,
     this.imageBytes,
     this.dbPhotoBase64,
     this.photoUrl,
@@ -47,21 +48,14 @@ class ProfileHeader extends StatelessWidget {
         .join();
   }
 
-  Widget _fallbackAvatar(
-      DevSyncColors colors,
-      double screenWidth,
-      ) {
+  Widget _fallbackAvatar(DevSyncColors colors, double screenWidth) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [colors.primary, colors.secondary],
-        ),
-      ),
+      decoration: BoxDecoration(color: colors.elevated),
       alignment: Alignment.center,
       child: Text(
         _initials,
         style: TextStyle(
-          color: Colors.white,
+          color: colors.primary,
           fontSize: screenWidth * 0.065,
           fontWeight: FontWeight.bold,
         ),
@@ -69,17 +63,12 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _networkAvatar(
-      DevSyncColors colors,
-      double screenWidth,
-      ) {
+  Widget _networkAvatar(DevSyncColors colors, double screenWidth) {
     final url = photoUrl?.trim() ?? '';
 
     final uri = Uri.tryParse(url);
 
-    if (uri == null ||
-        uri.scheme != 'https' ||
-        uri.host.isEmpty) {
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       return _fallbackAvatar(colors, screenWidth);
     }
 
@@ -88,8 +77,7 @@ class ProfileHeader extends StatelessWidget {
       fit: BoxFit.cover,
       width: screenWidth * 0.18,
       height: screenWidth * 0.18,
-      errorBuilder: (_, _, _) =>
-          _fallbackAvatar(colors, screenWidth),
+      errorBuilder: (_, _, _) => _fallbackAvatar(colors, screenWidth),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
 
@@ -98,10 +86,7 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(
-      DevSyncColors colors,
-      double screenWidth,
-      ) {
+  Widget _buildAvatar(DevSyncColors colors, double screenWidth) {
     Uint8List? bytes = imageBytes;
 
     if (bytes == null || bytes.isEmpty) {
@@ -122,8 +107,7 @@ class ProfileHeader extends StatelessWidget {
         width: screenWidth * 0.18,
         height: screenWidth * 0.18,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) =>
-            _networkAvatar(colors, screenWidth),
+        errorBuilder: (_, _, _) => _networkAvatar(colors, screenWidth),
       );
     }
 
@@ -135,126 +119,128 @@ class ProfileHeader extends StatelessWidget {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: isEditing ? onImageTap : null,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      screenWidth * 0.045,
-                    ),
-                    child: SizedBox(
-                      width: screenWidth * 0.18,
-                      height: screenWidth * 0.18,
-                      child: _buildAvatar(colors, screenWidth),
-                    ),
-                  ),
-
-                  if (isEditing)
-                    Positioned(
-                      bottom: -screenWidth * 0.01,
-                      right: -screenWidth * 0.01,
-                      child: Container(
-                        padding: EdgeInsets.all(
-                          screenWidth * 0.015,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: isEditing ? onImageTap : null,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.primary),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: SizedBox(
+                          width: 60,
+                          height: 60,
+                          child: _buildAvatar(colors, screenWidth),
                         ),
-                        decoration: BoxDecoration(
-                          color: colors.elevated,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: colors.border,
+                      ),
+                    ),
+                    if (isEditing)
+                      Positioned(
+                        bottom: -3,
+                        right: -3,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: colors.elevated,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Icon(
+                            Icons.edit_outlined,
+                            size: 16,
+                            color: colors.textMain,
                           ),
                         ),
-                        child: Icon(
-                          Icons.edit,
-                          size: screenWidth * 0.035,
-                          color: colors.textMain,
-                        ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-
-            SizedBox(width: screenWidth * 0.04),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name.trim().isEmpty ? 'Developer' : name,
-                    style: TextStyle(
-                      fontSize: screenWidth * 0.055,
-                      fontWeight: FontWeight.bold,
-                      color: colors.textMain,
-                    ),
-                  ),
-
-                  if (username.trim().isNotEmpty) ...[
-                    SizedBox(height: screenHeight * 0.0025),
-
-                    Text(
-                      '@$username',
-                      style: TextStyle(
-                        fontSize: screenWidth * 0.0325,
-                        color: colors.textSecondary,
-                      ),
-                    ),
                   ],
-
-                  SizedBox(height: screenHeight * 0.005),
-
-                  Row(
-                    children: [
-                      FaIcon(
-                        FontAwesomeIcons.github,
-                        size: screenWidth * 0.035,
-                        color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.trim().isEmpty ? 'Developer' : name,
+                      style: TextStyle(
+                        color: colors.textMain,
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
                       ),
-
-                      SizedBox(width: screenWidth * 0.015),
-
-                      Expanded(
-                        child: Text(
-                          githubUsername.trim().isEmpty
-                              ? 'Not connected'
-                              : githubUsername,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: screenWidth * 0.0325,
-                            color: colors.textSecondary,
-                          ),
+                    ),
+                    if (username.trim().isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        '@$username${level == null ? '' : ' · $level'}',
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 13,
                         ),
                       ),
                     ],
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (bio.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              bio,
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: 14,
+                height: 1.55,
               ),
             ),
           ],
-        ),
-
-        SizedBox(height: screenHeight * 0.02),
-
-        Text(
-          bio.trim().isEmpty ? 'No bio added yet.' : bio,
-          style: TextStyle(
-            fontSize: screenWidth * 0.035,
-            color: colors.textSecondary,
-            height: 1.5,
+          const SizedBox(height: 10),
+          Divider(height: 1, color: colors.border),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              FaIcon(FontAwesomeIcons.github, size: 18, color: colors.textMain),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  githubUsername.trim().isEmpty
+                      ? 'Not connected'
+                      : githubUsername,
+                  style: TextStyle(
+                    color: colors.textMain,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Text(
+                'GitHub',
+                style: TextStyle(color: colors.textSecondary, fontSize: 12),
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
