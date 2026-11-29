@@ -268,7 +268,6 @@ class _ProfileViewState extends State<ProfileView> {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
 
     final name = widget.userData['displayName'] ?? 'Developer';
     final username = widget.userData['username']?.toString() ?? '';
@@ -309,7 +308,8 @@ class _ProfileViewState extends State<ProfileView> {
                   name: name,
                   username: username,
                   githubUsername: github.isNotEmpty ? github : 'Not Connected',
-                  bio: _bioController.text,
+                  bio: _isEditing ? '' : _bioController.text,
+                  level: _selectedLevel,
                   imageBytes: _pickedImageBytes,
                   dbPhotoBase64: dbPhotoBase64,
                   onImageTap: _pickImage,
@@ -317,26 +317,28 @@ class _ProfileViewState extends State<ProfileView> {
                   photoUrl: widget.userData['photoUrl']?.toString(),
                 ),
 
-                SizedBox(height: screenHeight * 0.03),
+                const SizedBox(height: 12),
 
                 ProfileCompletionCard(
                   percentage: _calculateCompletion(),
                   hintText: _generateHintText(),
                 ),
 
-                SizedBox(height: screenHeight * 0.02),
+                const SizedBox(height: 10),
 
-                const ProfileDataNotice(),
+                if (_isEditing) const ProfileDataNotice(),
 
-                BioSection(isEditing: _isEditing, controller: _bioController),
+                if (_isEditing)
+                  BioSection(isEditing: _isEditing, controller: _bioController),
 
-                ExperienceLevelSection(
-                  isEditing: _isEditing,
-                  selectedLevel: _selectedLevel,
-                  onChanged: (val) {
-                    setState(() => _selectedLevel = val!);
-                  },
-                ),
+                if (_isEditing)
+                  ExperienceLevelSection(
+                    isEditing: _isEditing,
+                    selectedLevel: _selectedLevel,
+                    onChanged: (val) {
+                      setState(() => _selectedLevel = val!);
+                    },
+                  ),
 
                 ProfileSkillsEditor(
                   isEditing: _isEditing,
