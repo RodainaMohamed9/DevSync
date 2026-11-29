@@ -49,6 +49,8 @@ class HomeScreen extends StatelessWidget {
                 matches: state.matches,
                 bundle: state.bundle,
                 matchingFailed: state.matchingFailed,
+                developers: state.developers,
+                developerFailed: state.developerFailed,
               );
             }
 

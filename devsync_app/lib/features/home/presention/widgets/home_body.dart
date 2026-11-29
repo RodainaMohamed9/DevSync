@@ -1,3 +1,7 @@
+import '../../../developers/data/models/developer_match.dart';
+import 'developer_card.dart';
+import '../../../explore/explore_screen.dart';
+import '../../../saved/widgets/saved_navigation.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/features/home/data/models/home_user_model.dart';
 import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
@@ -15,6 +19,8 @@ class HomeBody extends StatelessWidget {
   final List<MatchedProject> matches;
   final RecommendationBundle? bundle;
   final bool matchingFailed;
+  final List<DeveloperMatch> developers;
+  final bool developerFailed;
 
   const HomeBody({
     super.key,
@@ -22,6 +28,8 @@ class HomeBody extends StatelessWidget {
     required this.matches,
     required this.bundle,
     required this.matchingFailed,
+    required this.developers,
+    required this.developerFailed,
   });
 
   @override
@@ -66,10 +74,13 @@ class HomeBody extends StatelessWidget {
                     SizedBox(height: screenSize.height * 0.025),
                     ExploreBeyondCard(
                       onTap: () {
-                        AppRoutes.openRecommendations(context);
+                        pushWithSavedProjects(context, const ExploreScreen());
                       },
                     ),
                     SizedBox(height: screenSize.height * 0.025),
+                    Text('Developer matches', style: Theme.of(context).textTheme.titleLarge),
+                    if (developerFailed) const Text('Unable to load developer matches. Pull to refresh.'),
+                    for (final match in developers) DeveloperCard(match: match),
                     CollaborationActivitySection(
                       onViewRequestsPressed: () {
                         AppRoutes.openRequests(context);

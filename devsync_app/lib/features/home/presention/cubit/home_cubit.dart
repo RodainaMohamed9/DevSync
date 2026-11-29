@@ -81,10 +81,11 @@ class HomeCubit extends Cubit<HomeStates> {
 
  Future<void> getRecommendations(String uid, int version) async {
   try {
-   bundle = await recommendationRepository.getRecommendations();
+   final nextBundle = await recommendationRepository.getRecommendations();
 
    if (!_isActive(uid, version)) return;
 
+   bundle = nextBundle;
    matchingFailed = false;
 
    _emitSuccess();
@@ -103,12 +104,13 @@ class HomeCubit extends Cubit<HomeStates> {
      int version,
      ) async {
   try {
-   developers = await developerMatchingService.findMatches(
+   final nextDevelopers = await developerMatchingService.findMatches(
     mySkills: skills,
    );
 
    if (!_isActive(uid, version)) return;
 
+   developers = nextDevelopers;
    developerFailed = false;
 
    _emitSuccess();
