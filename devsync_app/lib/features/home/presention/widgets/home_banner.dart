@@ -4,143 +4,107 @@ import 'package:flutter/material.dart';
 class HomeBanner extends StatelessWidget {
   final int profileCompletion;
   final String? githubUsername;
-
+  final VoidCallback? onExplore;
   const HomeBanner({
     super.key,
     required this.profileCompletion,
     this.githubUsername,
+    this.onExplore,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final screenSize = MediaQuery.sizeOf(context);
-    final screenWidth = screenSize.width;
-    final textScale = screenWidth / 390;
-
-    final cleanUsername = (githubUsername ?? '').trim();
-    final isConnected = cleanUsername.isNotEmpty;
-    final progress = profileCompletion.clamp(0, 100) / 100;
-
-    final dividerColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.08);
-
+    final c = Theme.of(context).extension<DevSyncColors>()!;
+    final progress = profileCompletion.clamp(0, 100);
+    final username = (githubUsername ?? '').trim();
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * 0.04,
-        vertical: screenSize.height * 0.018,
-      ),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(screenWidth * 0.04),
-        border: Border.all(
-          color: dividerColor,
-        ),
-        boxShadow: isDark
-            ? null
-            : [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: screenWidth * 0.03,
-            offset: Offset(0, screenSize.height * 0.005),
-          ),
-        ],
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 3,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.code_rounded,
-                  color: colors.textMain,
-                  size: screenWidth * 0.056,
-                ),
-                SizedBox(width: screenWidth * 0.025),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        isConnected ? 'GitHub connected' : 'Connect GitHub',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.textMain,
-                          fontSize: 13 * textScale,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: screenSize.height * 0.003),
-                      Text(
-                        isConnected
-                            ? '@$cleanUsername • synced'
-                            : 'Link account in profile',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize: 11 * textScale,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: screenWidth * 0.0025,
-            height: screenSize.height * 0.065,
-            margin: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.03,
-            ),
-            color: dividerColor,
-          ),
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '$profileCompletion%',
-                    style: TextStyle(
-                      color: colors.primary,
-                      fontSize: 12 * textScale,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenSize.height * 0.005),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.01),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: screenSize.height * 0.005,
-                    backgroundColor:
-                    colors.primary.withValues(alpha: 0.15),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      colors.primary,
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenSize.height * 0.006),
-                Text(
-                  'Profile strength',
+          Row(
+            children: [
+              Icon(Icons.auto_awesome_outlined, color: c.primary, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'DEVSYNC INTELLIGENCE',
                   style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: 11 * textScale,
+                    color: c.primary,
+                    fontSize: 10,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Build what fits you.',
+            style: TextStyle(
+              color: c.textMain,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Discover projects matched to your skills.',
+            style: TextStyle(color: c.textSecondary, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          if (onExplore != null)
+            FilledButton.icon(
+              onPressed: onExplore,
+              icon: const Icon(Icons.arrow_outward_rounded, size: 18),
+              label: const Text('View recommendations'),
+              style: FilledButton.styleFrom(
+                backgroundColor: c.primary,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          const SizedBox(height: 16),
+          Divider(color: c.border, height: 1),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Profile strength',
+                  style: TextStyle(color: c.textSecondary, fontSize: 12),
+                ),
+              ),
+              Text(
+                '$progress%',
+                style: TextStyle(color: c.primary, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress / 100,
+              minHeight: 5,
+              backgroundColor: c.elevated,
+              color: c.primary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            username.isEmpty
+                ? 'Add your GitHub username in Profile'
+                : 'GitHub · @$username',
+            style: TextStyle(color: c.textSecondary, fontSize: 12),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
