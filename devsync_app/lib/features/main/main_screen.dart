@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/explore/explore_screen.dart';
 import 'package:devsync/features/home/presention/screens/home_screen.dart';
-import 'package:devsync/features/recommendations/recommendations_screen.dart';
+import 'package:devsync/features/main/matches_screen.dart';
 import 'package:devsync/features/requests/presention/screens/requests_screen.dart';
 
 import '../profile/presentation/profile_screen.dart';
@@ -67,6 +67,11 @@ class _MainScreenState extends State<MainScreen> {
     super.dispose();
   }
 
+  void _selectTab(int index) {
+    if (mounted && index != _currentIndex)
+      setState(() => _currentIndex = index);
+  }
+
   int _currentIndex = 0;
 
   final Set<int> _loadedTabs = {0};
@@ -74,11 +79,15 @@ class _MainScreenState extends State<MainScreen> {
   Widget _screenAt(int index) {
     switch (index) {
       case 0:
-        return const HomeScreen();
+        return HomeScreen(
+          onExplore: () => _selectTab(1),
+          onMatches: () => _selectTab(2),
+          onRequests: () => _selectTab(3),
+        );
       case 1:
         return const ExploreScreen();
       case 2:
-        return const RecommendationsScreen();
+        return const MatchesScreen();
       case 3:
         return const RequestsScreen();
       default:
@@ -109,9 +118,7 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Text(
               notification.title ?? 'DevSync',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(notification.body ?? ''),
@@ -134,53 +141,50 @@ class _MainScreenState extends State<MainScreen> {
   Widget _buildNavItem({
     required int index,
     required IconData icon,
-    required IconData activeIcon,
     required String label,
     required DevSyncColors colors,
   }) {
-    final isSelected = _currentIndex == index;
-
+    final selected = _currentIndex == index;
+    final color = selected ? colors.primary : colors.textSecondary;
     return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _currentIndex = index),
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              width: isSelected ? 28 : 0,
-              height: 3,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [colors.primary, colors.secondary],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          onTap: () => _selectTab(index),
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  width: 46,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? colors.primary.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 22),
                 ),
-                borderRadius: BorderRadius.circular(2),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            Icon(
-              isSelected ? activeIcon : icon,
-              size: 24,
-              color: isSelected ? colors.textMain : colors.textSecondary,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? colors.textMain : colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
+          ),
         ),
       ),
     );
@@ -199,17 +203,15 @@ class _MainScreenState extends State<MainScreen> {
           index: _currentIndex,
           children: List.generate(
             5,
-                (i) => _loadedTabs.contains(i)
+            (i) => _loadedTabs.contains(i)
                 ? _screenAt(i)
                 : const SizedBox.shrink(),
           ),
         ),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
-            color: colors.background,
-            border: Border(
-              top: BorderSide(color: colors.border, width: 1),
-            ),
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.border, width: 1)),
           ),
           child: SafeArea(
             top: false,
@@ -218,35 +220,30 @@ class _MainScreenState extends State<MainScreen> {
                 _buildNavItem(
                   index: 0,
                   icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
                   label: 'Home',
                   colors: colors,
                 ),
                 _buildNavItem(
                   index: 1,
-                  icon: Icons.search_rounded,
-                  activeIcon: Icons.search_rounded,
+                  icon: Icons.explore_outlined,
                   label: 'Explore',
                   colors: colors,
                 ),
                 _buildNavItem(
                   index: 2,
-                  icon: Icons.people_outline_rounded,
-                  activeIcon: Icons.people_rounded,
+                  icon: Icons.hub_outlined,
                   label: 'Matches',
                   colors: colors,
                 ),
                 _buildNavItem(
                   index: 3,
                   icon: Icons.handshake_outlined,
-                  activeIcon: Icons.handshake_rounded,
                   label: 'Requests',
                   colors: colors,
                 ),
                 _buildNavItem(
                   index: 4,
                   icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
                   label: 'Profile',
                   colors: colors,
                 ),
