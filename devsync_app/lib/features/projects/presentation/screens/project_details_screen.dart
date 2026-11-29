@@ -1,3 +1,4 @@
+import '../../../recommendations/models/recommendation_model.dart';
 import 'package:devsync/features/requests/presention/widgets/send_request_button.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,8 +11,9 @@ import '../widgets/project_details_skills_steps.dart';
 
 class ProjectDetailsScreen extends StatefulWidget {
   final DiscoveryProject project;
+  final Recommendation? recommendation;
 
-  const ProjectDetailsScreen({super.key, required this.project});
+  const ProjectDetailsScreen({super.key, required this.project, this.recommendation});
 
   @override
   State<ProjectDetailsScreen> createState() => _ProjectDetailsScreenState();
@@ -111,11 +113,13 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                         const SizedBox(height: 22),
                         ProjectDetailsMatchCard(
                           project: project,
+                          recommendation: widget.recommendation,
                           accentBlue: _figmaBlue,
                         ),
                         const SizedBox(height: 24),
                         ProjectDetailsContributionSkills(
                           project: project,
+                          recommendation: widget.recommendation,
                           accentPurple: _figmaPurple,
                         ),
                         const SizedBox(height: 18),

@@ -1,3 +1,4 @@
+import '../../../recommendations/models/recommendation_model.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -5,11 +6,13 @@ import '../../data/models/discovery_project.dart';
 
 class ProjectDetailsContributionSkills extends StatelessWidget {
   final DiscoveryProject project;
+  final Recommendation? recommendation;
   final Color accentPurple;
 
   const ProjectDetailsContributionSkills({
     super.key,
     required this.project,
+    this.recommendation,
     required this.accentPurple,
   });
 
@@ -92,8 +95,9 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
           )
         else
           ...List.generate(skills.length, (i) {
-            final strong = i < 2;
-            final color = strong ? c.success : const Color(0xFFD97706);
+            final strong = recommendation?.matchedSkills.contains(skills[i]) == true;
+            final missing = recommendation?.missingSkills.contains(skills[i]) == true;
+            final color = strong ? c.success : missing ? const Color(0xFFD97706) : c.textSecondary;
             return Column(
               children: [
                 Padding(
@@ -108,7 +112,7 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                           borderRadius: BorderRadius.circular(7),
                         ),
                         child: Icon(
-                          strong ? Icons.check : Icons.add,
+                          strong ? Icons.check : missing ? Icons.add : Icons.help_outline,
                           size: 15,
                           color: color,
                         ),
@@ -125,7 +129,7 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        strong ? 'Strong alignment' : 'Skill to develop',
+                        strong ? 'Matched' : missing ? 'Skill to develop' : 'Not assessed',
                         style: TextStyle(
                           color: color,
                           fontSize: 12,

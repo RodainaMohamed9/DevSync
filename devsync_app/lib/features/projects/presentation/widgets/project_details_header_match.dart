@@ -1,3 +1,4 @@
+import '../../../recommendations/models/recommendation_model.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -28,7 +29,7 @@ class ProjectDetailsHeaderSection extends StatelessWidget {
             Text(
               project.isExternal
                   ? 'ACTIVELY LOOKING FOR CONTRIBUTORS'
-                  : 'OPEN FOR COLLABORATION',
+                  : (project.status == 'open' ? 'OPEN FOR COLLABORATION' : 'STATUS: ${project.status.toUpperCase()}'),
               style: TextStyle(
                 color: c.success,
                 fontSize: 10.5,
@@ -119,11 +120,13 @@ class ProjectDetailsHeaderSection extends StatelessWidget {
 
 class ProjectDetailsMatchCard extends StatelessWidget {
   final DiscoveryProject project;
+  final Recommendation? recommendation;
   final Color accentBlue;
 
   const ProjectDetailsMatchCard({
     super.key,
     required this.project,
+    this.recommendation,
     required this.accentBlue,
   });
 
@@ -168,9 +171,9 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                     children: [
                       Text(s, style: TextStyle(color: c.textMain)),
                       Text(
-                        'Aligned',
+                        recommendation?.matchedSkills.contains(s) == true ? 'Matched' : recommendation?.missingSkills.contains(s) == true ? 'Missing' : 'Not assessed',
                         style: TextStyle(
-                          color: c.success,
+                          color: c.textSecondary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -209,7 +212,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                   width: 56,
                   height: 56,
                   child: CircularProgressIndicator(
-                    value: 0.92,
+                    value: (recommendation?.score ?? 0) / 100,
                     strokeWidth: 4.5,
                     strokeCap: StrokeCap.round,
                     color: accentBlue,
@@ -220,7 +223,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '92',
+                      recommendation?.score.toString() ?? '—',
                       style: TextStyle(
                         color: c.textMain,
                         fontSize: 13.5,
@@ -229,7 +232,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '%',
+                      recommendation == null ? '' : '%',
                       style: TextStyle(
                         color: c.textSecondary,
                         fontSize: 9.5,
@@ -248,7 +251,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'STRONG ALIGNMENT',
+                  'PROJECT MATCH',
                   style: TextStyle(
                     color: accentBlue,
                     fontSize: 10.5,
@@ -258,7 +261,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Built around your strengths',
+                  recommendation == null ? 'Match not calculated' : 'Personalized match',
                   style: TextStyle(
                     color: c.textMain,
                     fontSize: 16,
@@ -267,7 +270,7 @@ class ProjectDetailsMatchCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Your technical profile aligns with ${project.contributionType.toLowerCase()} in ${project.difficulty.toLowerCase()} scope.',
+                  recommendation?.reason ?? 'Explore recommendations for a personalized score.',
                   style: TextStyle(
                     color: c.textSecondary,
                     fontSize: 12.5,
