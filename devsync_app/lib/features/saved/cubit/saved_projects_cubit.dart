@@ -76,7 +76,8 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
       DiscoveryProject project,
       ) async {
     if (isClosed ||
-        state is! SavedProjectsSuccessState ||
+        (state is! SavedProjectsSuccessState &&
+            state is! SavedProjectsEmptyState) ||
         pendingProjects.contains(project.uniqueKey)) {
       return false;
     }

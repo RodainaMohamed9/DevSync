@@ -28,7 +28,8 @@ class SaveProjectButton extends StatelessWidget {
 
         final pending = state.isPending(project.uniqueKey);
 
-        final ready = state is SavedProjectsSuccessState;
+        final ready = state is SavedProjectsSuccessState ||
+            state is SavedProjectsEmptyState;
 
         return IconButton(
           padding: EdgeInsets.all(buttonPadding),
