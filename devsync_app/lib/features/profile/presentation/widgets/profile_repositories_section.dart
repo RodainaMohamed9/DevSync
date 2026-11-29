@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import 'profile_expandable_section.dart';
 import 'repository_card.dart';
 
 class ProfileRepositoriesSection extends StatelessWidget {
@@ -9,72 +9,24 @@ class ProfileRepositoriesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ProfileExpandableSection(
+      title: 'Repositories',
+      subtitle: '${repositories.length} selected public repositories',
+      icon: Icons.code,
       children: [
-        Divider(color: colors.border),
-
-        SizedBox(height: screenHeight * 0.02),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Selected repositories',
-              style: TextStyle(
-                color: colors.textMain,
-                fontSize: screenWidth * 0.04,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Row(
-              children: [
-                Icon(
-                  Icons.code,
-                  size: screenWidth * 0.035,
-                  color: colors.textSecondary,
-                ),
-                SizedBox(width: screenWidth * 0.01),
-                Text(
-                  'GITHUB',
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: screenWidth * 0.025,
-                    letterSpacing: screenWidth * 0.003,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        SizedBox(height: screenHeight * 0.015),
-
         if (repositories.isEmpty)
-          Text(
-            'No public repositories found or GitHub not connected.',
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: screenWidth * 0.033,
-            ),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('No public repositories found.'),
           )
         else
-          ...repositories.map((repo) {
-            return RepositoryCard(
+          ...repositories.map(
+            (repo) => RepositoryCard(
               name: repo['name'] ?? 'Unknown',
               description: repo['description'] ?? 'No description',
               language: repo['language'] ?? 'Unknown',
-            );
-          }),
-
-        SizedBox(height: screenHeight * 0.02),
-
-        Divider(color: colors.border),
-
-        SizedBox(height: screenHeight * 0.02),
+            ),
+          ),
       ],
     );
   }

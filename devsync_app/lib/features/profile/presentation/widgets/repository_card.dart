@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -18,17 +17,12 @@ class RepositoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Container(
-      margin: EdgeInsets.only(
-        bottom: screenHeight * 0.015,
-      ),
-      padding: EdgeInsets.all(screenWidth * 0.035),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.border),
       ),
       child: Column(
@@ -37,49 +31,49 @@ class RepositoryCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: screenWidth * 0.02,
-                height: screenWidth * 0.02,
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
+                  color: colors.elevated,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.folder_open_rounded,
                   color: colors.secondary,
-                  shape: BoxShape.circle,
+                  size: 20,
                 ),
               ),
-
-              SizedBox(width: screenWidth * 0.02),
-
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   name,
                   style: TextStyle(
                     color: colors.textMain,
-                    fontSize: screenWidth * 0.035,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
-              Text(
-                language,
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: screenWidth * 0.03,
-                ),
-              ),
             ],
           ),
-
-          SizedBox(height: screenHeight * 0.007),
-
-          Padding(
-            padding: EdgeInsets.only(
-              left: screenWidth * 0.04,
+          const SizedBox(height: 12),
+          Text(
+            description,
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: colors.elevated,
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              description,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: screenWidth * 0.03,
-              ),
+              language,
+              style: TextStyle(color: colors.textMain, fontSize: 12),
             ),
           ),
         ],
