@@ -1,32 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:devsync/core/config/backend_config.dart';
+import 'package:devsync/features/recommendations/models/recommendation_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp() as Widget);
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Backend URL defaults to HTTPS production unless overridden', () {
+    const override = String.fromEnvironment('BACKEND_URL');
+    expect(BackendConfig.baseUrl, override.trim().isEmpty
+        ? BackendConfig.productionUrl : override.trim());
+    expect(Uri.parse(BackendConfig.productionUrl).scheme, 'https');
   });
-}
 
-class MyApp {
-  const new();
+  test('Recommendation parses actual score and skill lists', () {
+    final result = Recommendation.fromJson({
+      'projectId': 'devsync:example', 'score': 73, 'reason': 'Shared skills',
+      'matchedSkills': ['Dart'], 'missingSkills': ['SQL'],
+    });
+    expect(result.score, 73);
+    expect(result.matchedSkills, ['Dart']);
+    expect(result.missingSkills, ['SQL']);
+  });
+
+  test('Recommendation model clamps out-of-range scores', () {
+    expect(Recommendation.fromJson({'score': 120}).score, 100);
+    expect(Recommendation.fromJson({'score': -1}).score, 0);
+  });
 }

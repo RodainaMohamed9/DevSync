@@ -18,7 +18,6 @@ class BioSection extends StatelessWidget {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
