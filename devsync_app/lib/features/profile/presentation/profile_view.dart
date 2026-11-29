@@ -1,4 +1,3 @@
-
 import 'package:devsync/features/profile/presentation/widgets/profile_completion_card.dart';
 import 'package:devsync/features/profile/presentation/widgets/profile_header.dart';
 import 'package:devsync/features/profile/presentation/widgets/repository_card.dart';
@@ -9,6 +8,7 @@ import 'package:devsync/features/saved/saved_screen.dart';
 import 'package:devsync/features/saved/widgets/saved_navigation.dart';
 
 import 'dart:typed_data';
+
 import 'package:devsync/core/services/notification_service.dart';
 import 'package:devsync/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
@@ -25,6 +25,8 @@ import 'widgets/discoverable_profile_tile.dart';
 import 'widgets/experience_level_section.dart';
 import 'widgets/github_connection_card.dart';
 import 'widgets/linked_accounts.dart';
+
+part 'profile_theme_dialog.dart';
 
 class ProfileView extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -49,8 +51,9 @@ class _ProfileViewState extends State<ProfileView> {
     setState(() => _updatingNotifications = true);
 
     try {
-      final registered =
-      await NotificationService.instance.setPushEnabled(enabled);
+      final registered = await NotificationService.instance.setPushEnabled(
+        enabled,
+      );
 
       if (!mounted) return;
 
@@ -59,8 +62,8 @@ class _ProfileViewState extends State<ProfileView> {
           content: Text(
             enabled
                 ? (registered
-                ? 'Push notifications enabled.'
-                : 'Preference saved. Check notification permissions or device setup.')
+                      ? 'Push notifications enabled.'
+                      : 'Preference saved. Check notification permissions or device setup.')
                 : 'Push notifications disabled.',
           ),
         ),
@@ -98,9 +101,7 @@ class _ProfileViewState extends State<ProfileView> {
   void initState() {
     super.initState();
 
-    _bioController = TextEditingController(
-      text: widget.userData['bio'] ?? '',
-    );
+    _bioController = TextEditingController(text: widget.userData['bio'] ?? '');
 
     _githubController = TextEditingController(
       text: widget.userData['githubUsername'] ?? '',
@@ -144,15 +145,13 @@ class _ProfileViewState extends State<ProfileView> {
 
   List<String> _missingProfileFields() => [
     if (!_hasValue('displayName')) 'name',
-    if (!_hasValue('photoBase64') && !_hasValue('photoUrl'))
-      'profile photo',
+    if (!_hasValue('photoBase64') && !_hasValue('photoUrl')) 'profile photo',
     if (!_hasValue('bio')) 'bio',
     if ((widget.userData['skills'] as List? ?? []).isEmpty) 'skills',
     if (!_hasValue('githubUsername')) 'GitHub username',
   ];
 
-  double _calculateCompletion() =>
-      (5 - _missingProfileFields().length) / 5;
+  double _calculateCompletion() => (5 - _missingProfileFields().length) / 5;
 
   String _generateHintText() {
     final missing = _missingProfileFields();
@@ -169,133 +168,6 @@ class _ProfileViewState extends State<ProfileView> {
     if (themeMode == ThemeMode.light) return 'Light';
 
     return 'Dark';
-  }
-
-  void _showThemeDialog(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor:
-      Theme.of(context).extension<DevSyncColors>()!.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(screenWidth * 0.05),
-        ),
-      ),
-      builder: (context) {
-        final colors = Theme.of(context).extension<DevSyncColors>()!;
-
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                child: Text(
-                  'Choose Theme',
-                  style: TextStyle(
-                    color: colors.textMain,
-                    fontSize: screenWidth * 0.045,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              const SectionTitle(title: 'Projects'),
-
-              ListTile(
-                leading: Icon(
-                  Icons.folder_outlined,
-                  color: colors.primary,
-                  size: screenWidth * 0.06,
-                ),
-                title: Text(
-                  'My Projects',
-                  style: TextStyle(fontSize: screenWidth * 0.038),
-                ),
-                subtitle: Text(
-                  'Create and manage your projects',
-                  style: TextStyle(fontSize: screenWidth * 0.032),
-                ),
-                trailing: Icon(
-                  Icons.chevron_right,
-                  size: screenWidth * 0.06,
-                ),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MyProjectsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              SizedBox(height: screenHeight * 0.02),
-
-              ListTile(
-                leading: Icon(
-                  Icons.settings_suggest,
-                  color: colors.textMain,
-                  size: screenWidth * 0.06,
-                ),
-                title: Text(
-                  'System Default',
-                  style: TextStyle(
-                    color: colors.textMain,
-                    fontSize: screenWidth * 0.038,
-                  ),
-                ),
-                onTap: () {
-                  context.read<ThemeCubit>().changeTheme(ThemeMode.system);
-                  Navigator.pop(context);
-                },
-              ),
-
-              ListTile(
-                leading: Icon(
-                  Icons.light_mode,
-                  color: colors.textMain,
-                  size: screenWidth * 0.06,
-                ),
-                title: Text(
-                  'Light',
-                  style: TextStyle(
-                    color: colors.textMain,
-                    fontSize: screenWidth * 0.038,
-                  ),
-                ),
-                onTap: () {
-                  context.read<ThemeCubit>().changeTheme(ThemeMode.light);
-                  Navigator.pop(context);
-                },
-              ),
-
-              ListTile(
-                leading: Icon(
-                  Icons.dark_mode,
-                  color: colors.textMain,
-                  size: screenWidth * 0.06,
-                ),
-                title: Text(
-                  'Dark',
-                  style: TextStyle(
-                    color: colors.textMain,
-                    fontSize: screenWidth * 0.038,
-                  ),
-                ),
-                onTap: () {
-                  context.read<ThemeCubit>().changeTheme(ThemeMode.dark);
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _pickImage() async {
@@ -339,9 +211,8 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   void _showSaveError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showAddSkillDialog() {
@@ -460,9 +331,7 @@ class _ProfileViewState extends State<ProfileView> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile updated successfully!'),
-      ),
+      const SnackBar(content: Text('Profile updated successfully!')),
     );
   }
 
@@ -499,18 +368,18 @@ class _ProfileViewState extends State<ProfileView> {
               onPressed: _isSaving ? null : _handleSave,
               icon: _isSaving
                   ? SizedBox(
-                height: screenWidth * 0.04,
-                width: screenWidth * 0.04,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colors.primary,
-                ),
-              )
+                      height: screenWidth * 0.04,
+                      width: screenWidth * 0.04,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colors.primary,
+                      ),
+                    )
                   : Icon(
-                _isEditing ? Icons.check : Icons.edit_outlined,
-                size: screenWidth * 0.04,
-                color: colors.textSecondary,
-              ),
+                      _isEditing ? Icons.check : Icons.edit_outlined,
+                      size: screenWidth * 0.04,
+                      color: colors.textSecondary,
+                    ),
               label: Text(
                 _isSaving ? 'Saving...' : (_isEditing ? 'Save' : 'Edit'),
                 style: TextStyle(
@@ -543,8 +412,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ProfileHeader(
                   name: name,
                   username: username,
-                  githubUsername:
-                  github.isNotEmpty ? github : 'Not Connected',
+                  githubUsername: github.isNotEmpty ? github : 'Not Connected',
                   bio: _bioController.text,
                   imageBytes: _pickedImageBytes,
                   dbPhotoBase64: dbPhotoBase64,
@@ -590,10 +458,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                 ),
 
-                BioSection(
-                  isEditing: _isEditing,
-                  controller: _bioController,
-                ),
+                BioSection(isEditing: _isEditing, controller: _bioController),
 
                 ExperienceLevelSection(
                   isEditing: _isEditing,
@@ -627,22 +492,12 @@ class _ProfileViewState extends State<ProfileView> {
                       fillColor: Colors.transparent,
                       contentPadding: EdgeInsets.all(screenWidth * 0.04),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.03,
-                        ),
-                        borderSide: BorderSide(
-                          color: colors.primary,
-                          width: 1,
-                        ),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                        borderSide: BorderSide(color: colors.primary, width: 1),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.03,
-                        ),
-                        borderSide: BorderSide(
-                          color: colors.primary,
-                          width: 2,
-                        ),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -764,6 +619,35 @@ class _ProfileViewState extends State<ProfileView> {
 
                 const DiscoverableProfileTile(),
 
+                const SectionTitle(title: 'Projects'),
+
+                ListTile(
+                  leading: Icon(
+                    Icons.folder_outlined,
+                    color: colors.primary,
+                    size: screenWidth * 0.06,
+                  ),
+                  title: Text(
+                    'My Projects',
+                    style: TextStyle(fontSize: screenWidth * 0.038),
+                  ),
+                  subtitle: Text(
+                    'Create and manage your projects',
+                    style: TextStyle(fontSize: screenWidth * 0.032),
+                  ),
+                  trailing: Icon(Icons.chevron_right, size: screenWidth * 0.06),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MyProjectsScreen(),
+                      ),
+                    );
+                  },
+                ),
+
+                SizedBox(height: screenHeight * 0.02),
+
                 ListTile(
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: screenWidth * 0.04,
@@ -793,9 +677,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
 
                 Container(
-                  margin: EdgeInsets.only(
-                    bottom: screenHeight * 0.015,
-                  ),
+                  margin: EdgeInsets.only(bottom: screenHeight * 0.015),
                   decoration: BoxDecoration(
                     color: colors.surface,
                     borderRadius: BorderRadius.circular(screenWidth * 0.04),
@@ -878,14 +760,9 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colors.primary,
-                    minimumSize: Size(
-                      double.infinity,
-                      screenHeight * 0.068,
-                    ),
+                    minimumSize: Size(double.infinity, screenHeight * 0.068),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        screenWidth * 0.03,
-                      ),
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
                     ),
                   ),
                 ),
