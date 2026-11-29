@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -11,22 +10,30 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: screenHeight * 0.015,
-        top: screenHeight * 0.03,
-      ),
-      child: Text(
-        title.toUpperCase(),
-        style: TextStyle(
-          color: colors.textSecondary,
-          fontSize: screenWidth * 0.03,
-          fontWeight: FontWeight.bold,
-          letterSpacing: screenWidth * 0.003,
-        ),
+      padding: const EdgeInsets.only(top: 26, bottom: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 3,
+            height: 18,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: colors.textMain,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

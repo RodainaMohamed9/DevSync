@@ -72,30 +72,6 @@ class ProfileSkillsEditor extends StatelessWidget {
           ),
         ],
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Primary skills',
-              style: TextStyle(
-                color: colors.textMain,
-                fontSize: screenWidth * 0.04,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              'DECLARED',
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: screenWidth * 0.025,
-                letterSpacing: screenWidth * 0.003,
-              ),
-            ),
-          ],
-        ),
-
-        SizedBox(height: screenHeight * 0.015),
-
         SkillsSection(
           isEditing: isEditing,
           skills: skills,
@@ -103,7 +79,7 @@ class ProfileSkillsEditor extends StatelessWidget {
           onRemoveSkill: onRemoveSkill,
         ),
 
-        SizedBox(height: screenHeight * 0.02),
+        const SizedBox(height: 8),
       ],
     );
   }
