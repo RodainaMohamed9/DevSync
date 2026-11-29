@@ -1,27 +1,22 @@
-import '../../../developers/data/models/developer_match.dart';
-import 'developer_card.dart';
-import '../../../explore/explore_screen.dart';
-import '../../../saved/widgets/saved_navigation.dart';
-import 'package:devsync/core/routes/app_routes.dart';
-import 'package:devsync/features/home/data/models/home_user_model.dart';
-import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
-import 'package:devsync/features/home/presention/widgets/collaboration_activity_section.dart';
-import 'package:devsync/features/home/presention/widgets/explore_beyond_card.dart';
-import 'package:devsync/features/home/presention/widgets/home_banner.dart';
-import 'package:devsync/features/home/presention/widgets/home_header.dart';
-import 'package:devsync/features/home/presention/widgets/picked_projects_section.dart';
-import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:devsync/core/theme/app_theme.dart';
+import 'package:devsync/features/home/data/models/home_user_model.dart';
+import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
+import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
+
+import '../../../developers/data/models/developer_match.dart';
+import '../../../growth/growth_screen.dart';
+import 'home_header.dart';
+import 'collaboration_activity_section.dart';
 
 class HomeBody extends StatelessWidget {
   final HomeUserModel user;
   final List<MatchedProject> matches;
   final RecommendationBundle? bundle;
-  final bool matchingFailed;
+  final bool matchingFailed, developerFailed;
   final List<DeveloperMatch> developers;
-  final bool developerFailed;
-
+  final VoidCallback? onExplore, onMatches, onRequests;
   const HomeBody({
     super.key,
     required this.user,
@@ -30,66 +25,144 @@ class HomeBody extends StatelessWidget {
     required this.matchingFailed,
     required this.developers,
     required this.developerFailed,
+    this.onExplore,
+    this.onMatches,
+    this.onRequests,
   });
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.sizeOf(context);
-    final screenWidth = screenSize.width;
-
-    final horizontalPadding = screenWidth * 0.05;
-    final verticalPadding = screenSize.height * 0.02;
-    final contentWidth = screenWidth - (horizontalPadding * 2);
-
+    final c = Theme.of(context).extension<DevSyncColors>()!;
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: context.read<HomeCubit>().loadUserData,
-        child: SingleChildScrollView(
+        child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Center(
-            child: SizedBox(
-              width: contentWidth,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: verticalPadding,
-                ),
+          padding: const EdgeInsets.all(20),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HomeHeader(user: user),
-                    SizedBox(height: screenSize.height * 0.025),
-                    HomeBanner(
-                      profileCompletion: user.profileCompletionPercent,
-                      githubUsername: user.githubUsername,
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        border: Border.all(color: c.border),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.insights_outlined,
+                            color: c.primary,
+                            size: 30,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Build your next skill.',
+                            style: TextStyle(
+                              color: c.textMain,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Find skill gaps in real projects and decide what to learn next.',
+                            style: TextStyle(
+                              color: c.textSecondary,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    GrowthScreen(skills: user.skills),
+                              ),
+                            ),
+                            icon: const Icon(Icons.arrow_outward),
+                            label: const Text('My growth plan'),
+                          ),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: screenSize.height * 0.035),
-                    PickedProjectsSection(
-                      matches: matches,
-                      bundle: bundle,
-                      matchingFailed: matchingFailed,
-                      onSeeAllPressed: () {
-                        AppRoutes.openRecommendations(context);
-                      },
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Shortcut(
+                            icon: Icons.explore_outlined,
+                            title: 'Explore',
+                            onTap: onExplore,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _Shortcut(
+                            icon: Icons.hub_outlined,
+                            title: 'Matches',
+                            onTap: onMatches,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: screenSize.height * 0.025),
-                    ExploreBeyondCard(
-                      onTap: () {
-                        pushWithSavedProjects(context, const ExploreScreen());
-                      },
-                    ),
-                    SizedBox(height: screenSize.height * 0.025),
-                    Text('Developer matches', style: Theme.of(context).textTheme.titleLarge),
-                    if (developerFailed) const Text('Unable to load developer matches. Pull to refresh.'),
-                    for (final match in developers) DeveloperCard(match: match),
+                    const SizedBox(height: 26),
                     CollaborationActivitySection(
-                      onViewRequestsPressed: () {
-                        AppRoutes.openRequests(context);
-                      },
+                      onViewRequestsPressed: onRequests ?? () {},
                     ),
                   ],
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Shortcut extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback? onTap;
+  const _Shortcut({required this.icon, required this.title, this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<DevSyncColors>()!;
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: c.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(icon, color: c.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: c.textMain,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: c.textSecondary, size: 16),
+            ],
           ),
         ),
       ),

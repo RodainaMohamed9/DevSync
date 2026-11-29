@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
 import 'package:devsync/features/home/presention/cubit/home_state.dart';
@@ -8,7 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onExplore, onMatches, onRequests;
+  const HomeScreen({
+    super.key,
+    this.onExplore,
+    this.onMatches,
+    this.onRequests,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +25,9 @@ class HomeScreen extends StatelessWidget {
         backgroundColor: colors.background,
         body: BlocBuilder<HomeCubit, HomeStates>(
           builder: (context, state) {
-            if (state is HomeInitialState ||
-                state is HomeLoadingState) {
+            if (state is HomeInitialState || state is HomeLoadingState) {
               return Center(
-                child: CircularProgressIndicator(
-                  color: colors.primary,
-                ),
+                child: CircularProgressIndicator(color: colors.primary),
               );
             }
 
@@ -46,6 +48,9 @@ class HomeScreen extends StatelessWidget {
             if (state is HomeSuccessState) {
               return HomeBody(
                 user: state.user,
+                onExplore: onExplore,
+                onMatches: onMatches,
+                onRequests: onRequests,
                 matches: state.matches,
                 bundle: state.bundle,
                 matchingFailed: state.matchingFailed,

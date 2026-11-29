@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:devsync/features/developers/services/developer_matching_service.dart';
 import 'package:devsync/features/home/data/models/home_user_model.dart';
@@ -11,139 +9,137 @@ import '../../../developers/data/models/developer_match.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeStates> {
- FirebaseFirestore firestore = FirebaseFirestore.instance;
- FirebaseAuth auth = FirebaseAuth.instance;
+  FirebaseFirestore firestore = FirebaseFirestore.instance;
+  FirebaseAuth auth = FirebaseAuth.instance;
 
- RecommendationRepository recommendationRepository =
-     RecommendationRepository.instance;
+  RecommendationRepository recommendationRepository =
+      RecommendationRepository.instance;
 
- DeveloperMatchingService developerMatchingService =
- DeveloperMatchingService();
+  DeveloperMatchingService developerMatchingService =
+      DeveloperMatchingService();
 
- HomeCubit() : super(HomeInitialState());
+  HomeCubit() : super(HomeInitialState());
 
- HomeUserModel? user;
- RecommendationBundle? bundle;
- List<DeveloperMatch> developers = [];
+  HomeUserModel? user;
+  RecommendationBundle? bundle;
+  List<DeveloperMatch> developers = [];
 
- bool matchingFailed = false;
- bool developerFailed = false;
+  bool matchingFailed = false;
+  bool developerFailed = false;
 
- int requestVersion = 0;
+  int requestVersion = 0;
 
- Future<void> loadUserData() async {
-  if (isClosed || state is HomeLoadingState) return;
+  Future<void> loadUserData() async {
+    if (isClosed || state is HomeLoadingState) return;
 
-  int version = ++requestVersion;
+    int version = ++requestVersion;
 
-  String? uid = auth.currentUser?.uid;
+    String? uid = auth.currentUser?.uid;
 
-  if (uid == null) {
-   emit(HomeErrorState('Sign in required.'));
-   return;
+    if (uid == null) {
+      emit(HomeErrorState('Sign in required.'));
+      return;
+    }
+
+    emit(HomeLoadingState());
+
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot = await firestore
+          .collection('users')
+          .doc(uid)
+          .get();
+
+      if (!_isActive(uid, version)) return;
+
+      Map<String, dynamic>? data = snapshot.data();
+
+      if (!snapshot.exists || data == null) {
+        emit(HomeEmptyState());
+        return;
+      }
+
+      user = HomeUserModel.fromMap(data);
+
+      bundle = null;
+      developers = [];
+      matchingFailed = false;
+      developerFailed = false;
+
+      emit(HomeSuccessState(user: user!, bundle: bundle));
+    } catch (e) {
+      if (_isActive(uid, version)) {
+        emit(HomeErrorState('Unable to load your profile.'));
+      }
+    }
   }
 
-  emit(HomeLoadingState());
+  Future<void> getRecommendations(String uid, int version) async {
+    try {
+      final nextBundle = await recommendationRepository.getRecommendations();
 
-  try {
-   DocumentSnapshot<Map<String, dynamic>> snapshot =
-   await firestore.collection('users').doc(uid).get();
+      if (!_isActive(uid, version)) return;
 
-   if (!_isActive(uid, version)) return;
+      bundle = nextBundle;
+      matchingFailed = false;
 
-   Map<String, dynamic>? data = snapshot.data();
+      _emitSuccess();
+    } catch (e) {
+      if (!_isActive(uid, version)) return;
 
-   if (!snapshot.exists || data == null) {
-    emit(HomeEmptyState());
-    return;
-   }
+      matchingFailed = true;
 
-   user = HomeUserModel.fromMap(data);
-
-   bundle = null;
-   developers = [];
-   matchingFailed = false;
-   developerFailed = false;
-
-   emit(HomeSuccessState(
-    user: user!,
-    bundle: bundle,
-   ));
-
-   unawaited(getRecommendations(uid, version));
-   unawaited(getDevelopers(uid, user!.skills, version));
-  } catch (e) {
-   if (_isActive(uid, version)) {
-    emit(HomeErrorState('Unable to load your profile.'));
-   }
+      _emitSuccess();
+    }
   }
- }
 
- Future<void> getRecommendations(String uid, int version) async {
-  try {
-   final nextBundle = await recommendationRepository.getRecommendations();
+  Future<void> getDevelopers(
+    String uid,
+    List<String> skills,
+    int version,
+  ) async {
+    try {
+      final nextDevelopers = await developerMatchingService.findMatches(
+        mySkills: skills,
+      );
 
-   if (!_isActive(uid, version)) return;
+      if (!_isActive(uid, version)) return;
 
-   bundle = nextBundle;
-   matchingFailed = false;
+      developers = nextDevelopers;
+      developerFailed = false;
 
-   _emitSuccess();
-  } catch (e) {
-   if (!_isActive(uid, version)) return;
+      _emitSuccess();
+    } catch (e) {
+      if (!_isActive(uid, version)) return;
 
-   matchingFailed = true;
+      developerFailed = true;
 
-   _emitSuccess();
+      _emitSuccess();
+    }
   }
- }
 
- Future<void> getDevelopers(
-     String uid,
-     List<String> skills,
-     int version,
-     ) async {
-  try {
-   final nextDevelopers = await developerMatchingService.findMatches(
-    mySkills: skills,
-   );
+  void _emitSuccess() {
+    if (user == null || isClosed) return;
 
-   if (!_isActive(uid, version)) return;
-
-   developers = nextDevelopers;
-   developerFailed = false;
-
-   _emitSuccess();
-  } catch (e) {
-   if (!_isActive(uid, version)) return;
-
-   developerFailed = true;
-
-   _emitSuccess();
+    emit(
+      HomeSuccessState(
+        user: user!,
+        bundle: bundle,
+        matchingFailed: matchingFailed,
+        developers: developers,
+        developerFailed: developerFailed,
+      ),
+    );
   }
- }
 
- void _emitSuccess() {
-  if (user == null || isClosed) return;
+  bool _isActive(String uid, int version) {
+    return !isClosed &&
+        requestVersion == version &&
+        auth.currentUser?.uid == uid;
+  }
 
-  emit(HomeSuccessState(
-   user: user!,
-   bundle: bundle,
-   matchingFailed: matchingFailed,
-   developers: developers,
-   developerFailed: developerFailed,
-  ));
- }
-
- bool _isActive(String uid, int version) {
-  return !isClosed &&
-      requestVersion == version &&
-      auth.currentUser?.uid == uid;
- }
-
- @override
- Future<void> close() {
-  requestVersion++;
-  return super.close();
- }
+  @override
+  Future<void> close() {
+    requestVersion++;
+    return super.close();
+  }
 }
