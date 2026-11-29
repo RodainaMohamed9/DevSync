@@ -70,6 +70,8 @@ app.use(
 // NOT FOUND
 // ========================================
 
+app.use("/api/growth", require("./routes/growth_routes"));
+
 app.use((req, res) => {
   res.status(404).json({
     error: "Route not found.",
