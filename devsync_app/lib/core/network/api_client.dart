@@ -21,7 +21,7 @@ class ApiException implements Exception {
 
 class ApiClient {
   static const Duration _timeout =
-  Duration(seconds: 15);
+  Duration(seconds: 45);
 
   Future<Map<String, dynamic>> post(
       String path, {
