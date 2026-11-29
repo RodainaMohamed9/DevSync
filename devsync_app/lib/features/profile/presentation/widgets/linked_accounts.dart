@@ -14,6 +14,7 @@ class LinkedAccounts extends StatefulWidget {
 class _LinkedAccountsState extends State<LinkedAccounts> {
   final _repository = AuthRepository();
 
+  final _userStream = FirebaseAuth.instance.userChanges();
   bool _busy = false;
 
   Future<void> _link(String provider) async {
@@ -40,10 +41,10 @@ class _LinkedAccountsState extends State<LinkedAccounts> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.userChanges(),
+      stream: _userStream,
       initialData: FirebaseAuth.instance.currentUser,
       builder: (context, snapshot) {
-        final providers = snapshot.data?.providerData
+        final providers = FirebaseAuth.instance.currentUser?.providerData
             .map((p) => p.providerId)
             .toSet() ??
             <String>{};

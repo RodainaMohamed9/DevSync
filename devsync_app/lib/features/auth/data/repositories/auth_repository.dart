@@ -202,11 +202,21 @@ class AuthRepository {
         return 'Unsupported provider.';
       }
       await user.reload();
+      final refreshed = _auth.currentUser;
+      if (refreshed?.uid != user.uid ||
+          !refreshed!.providerData.any((p) => p.providerId == providerId)) {
+        return 'Account linking could not be confirmed. Please try again.';
+      }
       return null;
     } on FirebaseAuthException catch (e) {
-      return _mapAuthError(e);
-    } catch (_) {
-      return 'Unable to link account. Please try again.';
+      debugPrint('Account linking ($providerId): FirebaseAuthException ${e.code}');
+      return '${_mapAuthError(e)} (${e.code})';
+    } on PlatformException catch (e) {
+      debugPrint('Account linking ($providerId): PlatformException ${e.code}');
+      return 'Unable to link account (${e.code}).';
+    } catch (e) {
+      debugPrint('Account linking ($providerId): ${e.runtimeType}');
+      return 'Unable to link account (${e.runtimeType}).';
     }
   }
 
