@@ -18,8 +18,7 @@ class PickedProjectsSection extends StatefulWidget {
   });
 
   @override
-  State<PickedProjectsSection> createState() =>
-      _PickedProjectsSectionState();
+  State<PickedProjectsSection> createState() => _PickedProjectsSectionState();
 }
 
 class _PickedProjectsSectionState extends State<PickedProjectsSection> {
@@ -60,7 +59,7 @@ class _PickedProjectsSectionState extends State<PickedProjectsSection> {
 
     final pageHeight = screenSize.height * 0.43;
 
-    const sectionColor = Color(0xFF0284C7);
+    final sectionColor = colors.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +86,7 @@ class _PickedProjectsSectionState extends State<PickedProjectsSection> {
                     style: TextStyle(
                       color: colors.textMain,
                       fontSize: 20 * textScale,
-                      fontWeight: FontWeight.w400,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -121,65 +120,62 @@ class _PickedProjectsSectionState extends State<PickedProjectsSection> {
             'Recommendations unavailable. Pull down to retry.',
           )
         else if (items.isEmpty)
-          _buildMessage(
-            context,
-            'No recommendations found.',
-          )
+          _buildMessage(context, 'No recommendations found.')
         else ...[
-            SizedBox(
-              height: pageHeight,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: items.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentIndex = index;
-                  });
-                },
-                itemBuilder: (context, index) {
-                  final match = items[index];
+          SizedBox(
+            height: pageHeight,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: items.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                final match = items[index];
 
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenSize.width * 0.005,
-                    ),
-                    child: RecommendationCard(
-                      project: match.project,
-                      result: widget.bundle?.result,
-                      recommendation: match.recommendation,
-                      projectData: match.project.toCardMap(),
-                    ),
-                  );
-                },
-              ),
+                return Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenSize.width * 0.005,
+                  ),
+                  child: RecommendationCard(
+                    project: match.project,
+                    result: widget.bundle?.result,
+                    recommendation: match.recommendation,
+                    projectData: match.project.toCardMap(),
+                  ),
+                );
+              },
             ),
-            if (items.length > 1) ...[
-              SizedBox(height: screenSize.height * 0.01),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(items.length, (index) {
-                  final isActive = index == _currentIndex;
+          ),
+          if (items.length > 1) ...[
+            SizedBox(height: screenSize.height * 0.01),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(items.length, (index) {
+                final isActive = index == _currentIndex;
 
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    margin: EdgeInsets.symmetric(
-                      horizontal: screenSize.width * 0.008,
-                    ),
-                    width: isActive
-                        ? screenSize.width * 0.046
-                        : screenSize.width * 0.015,
-                    height: screenSize.height * 0.007,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? colors.primary
-                          : colors.textSecondary.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  );
-                }),
-              ),
-            ],
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: screenSize.width * 0.008,
+                  ),
+                  width: isActive
+                      ? screenSize.width * 0.046
+                      : screenSize.width * 0.015,
+                  height: screenSize.height * 0.007,
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? colors.primary
+                        : colors.textSecondary.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                );
+              }),
+            ),
           ],
+        ],
       ],
     );
   }
