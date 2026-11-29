@@ -18,7 +18,14 @@ router.post("/", requireAuth, limit, async (req, res) => {
     const plan = await generateGrowth({skills, level}, goal);
     return res.json({source: "gemini", goal, ...plan});
   } catch (error) {
-    console.error("Growth generation failed:", error.response?.status || error.code || "unknown");
+    console.error("Growth generation failed:", {
+  status: error.response?.status ?? null,
+  code: error.code ?? null,
+  providerStatus: error.response?.data?.error?.status ?? null,
+  message: error.response?.data?.error?.message
+    ?? error.message
+    ?? "Unknown error"
+});
     return res.status(503).json({error: "Growth advisor is temporarily unavailable. Please try again later."});
   }
 });
