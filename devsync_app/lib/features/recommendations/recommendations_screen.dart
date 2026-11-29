@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_state.dart';
@@ -8,10 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RecommendationsScreen extends StatelessWidget {
   final Map<String, dynamic> userProfile;
+  final bool showAppBar;
 
   const RecommendationsScreen({
     super.key,
     this.userProfile = const {},
+    this.showAppBar = true,
   });
 
   @override
@@ -19,28 +20,27 @@ class RecommendationsScreen extends StatelessWidget {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     return BlocProvider(
-      create: (context) => RecommendationCubit()
-        ..fetchRecommendations(),
+      create: (context) => RecommendationCubit()..fetchRecommendations(),
       child: Scaffold(
         backgroundColor: colors.background,
-        appBar: AppBar(
-          title: const Text('Recommended Projects'),
-          backgroundColor: colors.background,
-          iconTheme: IconThemeData(color: colors.textMain),
-          titleTextStyle: TextStyle(
-            color: colors.textMain,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        appBar: !showAppBar
+            ? null
+            : AppBar(
+                title: const Text('Recommended Projects'),
+                backgroundColor: colors.background,
+                iconTheme: IconThemeData(color: colors.textMain),
+                titleTextStyle: TextStyle(
+                  color: colors.textMain,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
         body: BlocBuilder<RecommendationCubit, RecommendationStates>(
           builder: (context, state) {
             if (state is RecommendationLoadingState ||
                 state is RecommendationInitialState) {
               return Center(
-                child: CircularProgressIndicator(
-                  color: colors.primary,
-                ),
+                child: CircularProgressIndicator(color: colors.primary),
               );
             }
 
@@ -55,9 +55,7 @@ class RecommendationsScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     TextButton(
-                      onPressed: context
-                          .read<RecommendationCubit>()
-                          .retry,
+                      onPressed: context.read<RecommendationCubit>().retry,
                       child: const Text('Retry'),
                     ),
                   ],
@@ -76,9 +74,7 @@ class RecommendationsScreen extends StatelessWidget {
 
             if (state is RecommendationSuccessState) {
               return RefreshIndicator(
-                onRefresh: context
-                    .read<RecommendationCubit>()
-                    .retry,
+                onRefresh: context.read<RecommendationCubit>().retry,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
@@ -88,16 +84,12 @@ class RecommendationsScreen extends StatelessWidget {
                       style: TextStyle(color: colors.textMain),
                     ),
                     if (state.hasPartialFailure)
-                      const Text(
-                        'Some project sources are unavailable.',
-                      ),
+                      const Text('Some project sources are unavailable.'),
                     const SizedBox(height: 12),
                     ...state.matches.map(
-                          (match) => Center(
+                      (match) => Center(
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 600,
-                          ),
+                          constraints: const BoxConstraints(maxWidth: 600),
                           child: RecommendationCard(
                             project: match.project,
                             result: state.result,
