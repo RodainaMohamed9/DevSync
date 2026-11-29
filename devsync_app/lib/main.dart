@@ -28,8 +28,6 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  await FirebaseAuth.instance.signOut();
-
   try {
     await NotificationService.instance.initialize();
   } catch (_) {
