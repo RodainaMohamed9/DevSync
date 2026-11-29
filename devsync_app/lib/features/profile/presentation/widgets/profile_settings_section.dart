@@ -10,7 +10,7 @@ import 'package:devsync/features/saved/widgets/saved_navigation.dart';
 import 'package:devsync/features/recommendations/recommendations_screen.dart';
 
 import 'linked_accounts.dart';
-import 'section_title.dart';
+import 'profile_expandable_section.dart';
 import 'discoverable_profile_tile.dart';
 import 'settings_toggle.dart';
 import 'profile_appearance_tile.dart';
@@ -43,77 +43,87 @@ class ProfileSettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const LinkedAccounts(),
+        ProfileExpandableSection(
+          title: 'My workspace',
+          subtitle: 'My projects and saved projects',
+          icon: Icons.folder_outlined,
+          children: [
+            ListTile(
+              leading: Icon(
+                Icons.folder_outlined,
+                color: colors.primary,
+                size: screenWidth * 0.06,
+              ),
+              title: Text(
+                'My Projects',
+                style: TextStyle(fontSize: screenWidth * 0.038),
+              ),
+              subtitle: Text(
+                'Create and manage your projects',
+                style: TextStyle(fontSize: screenWidth * 0.032),
+              ),
+              trailing: Icon(Icons.chevron_right, size: screenWidth * 0.06),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyProjectsScreen()),
+                );
+              },
+            ),
 
-        SizedBox(height: screenHeight * 0.03),
+            const SizedBox(height: 6),
 
-        const SectionTitle(title: 'Settings'),
-
-        const DiscoverableProfileTile(),
-
-        const SectionTitle(title: 'Projects'),
-
-        ListTile(
-          leading: Icon(
-            Icons.folder_outlined,
-            color: colors.primary,
-            size: screenWidth * 0.06,
-          ),
-          title: Text(
-            'My Projects',
-            style: TextStyle(fontSize: screenWidth * 0.038),
-          ),
-          subtitle: Text(
-            'Create and manage your projects',
-            style: TextStyle(fontSize: screenWidth * 0.032),
-          ),
-          trailing: Icon(Icons.chevron_right, size: screenWidth * 0.06),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const MyProjectsScreen()),
-            );
-          },
+            ListTile(
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+                vertical: screenHeight * 0.005,
+              ),
+              leading: Icon(Icons.bookmark_border, size: screenWidth * 0.06),
+              title: Text(
+                'Saved Projects',
+                style: TextStyle(fontSize: screenWidth * 0.038),
+              ),
+              onTap: () {
+                pushWithSavedProjects(context, const SavedScreen());
+              },
+            ),
+          ],
         ),
+        ProfileExpandableSection(
+          title: 'Preferences',
+          subtitle: 'Appearance, visibility and notifications',
+          icon: Icons.settings_outlined,
+          children: [
+            const DiscoverableProfileTile(),
+            SettingsToggle(
+              icon: Icons.notifications_none,
+              title: 'Push Notifications',
+              subtitle: updatingNotifications
+                  ? 'Updating settings...'
+                  : 'Collaboration requests and updates',
+              value: pushNotifications,
+              onChanged: onNotificationsChanged,
+            ),
 
-        SizedBox(height: screenHeight * 0.02),
+            ProfileAppearanceTile(themeName: themeName, onTap: onThemeTap),
 
-        ListTile(
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.04,
-            vertical: screenHeight * 0.005,
-          ),
-          leading: Icon(Icons.bookmark_border, size: screenWidth * 0.06),
-          title: Text(
-            'Saved Projects',
-            style: TextStyle(fontSize: screenWidth * 0.038),
-          ),
-          onTap: () {
-            pushWithSavedProjects(context, const SavedScreen());
-          },
+            const SizedBox(height: 6),
+          ],
         ),
+        ProfileExpandableSection(
+          title: 'Connected accounts',
+          subtitle: 'Google and GitHub integrations',
+          icon: Icons.link,
+          children: [
+            const LinkedAccounts(),
+            GithubConnectionCard(
+              githubUsername: github,
+              isConnected: github.isNotEmpty,
+            ),
 
-        SettingsToggle(
-          icon: Icons.notifications_none,
-          title: 'Push Notifications',
-          subtitle: updatingNotifications
-              ? 'Updating settings...'
-              : 'Collaboration requests and updates',
-          value: pushNotifications,
-          onChanged: onNotificationsChanged,
+            const SizedBox(height: 8),
+          ],
         ),
-
-        ProfileAppearanceTile(themeName: themeName, onTap: onThemeTap),
-
-        SizedBox(height: screenHeight * 0.02),
-
-        GithubConnectionCard(
-          githubUsername: github,
-          isConnected: github.isNotEmpty,
-        ),
-
-        SizedBox(height: screenHeight * 0.03),
-
         ElevatedButton.icon(
           onPressed: () {
             pushWithSavedProjects(context, const RecommendationsScreen());
@@ -132,14 +142,14 @@ class ProfileSettingsSection extends StatelessWidget {
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: colors.primary,
-            minimumSize: Size(double.infinity, screenHeight * 0.068),
+            minimumSize: Size(double.infinity, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.03),
             ),
           ),
         ),
 
-        SizedBox(height: screenHeight * 0.02),
+        const SizedBox(height: 6),
 
         Center(
           child: TextButton.icon(
@@ -161,7 +171,7 @@ class ProfileSettingsSection extends StatelessWidget {
           ),
         ),
 
-        SizedBox(height: screenHeight * 0.05),
+        const SizedBox(height: 12),
       ],
     );
   }
