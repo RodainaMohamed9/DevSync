@@ -7,6 +7,8 @@ const router = express.Router();
 const limit = createRateLimiter({ maxRequests: 2 });
 router.post("/", requireAuth, limit, async (req, res) => {
   const goal = req.body?.goal;
+  const version = req.body?.schemaVersion ?? 1;
+  if (![1, 2].includes(version)) return res.status(400).json({error: "Unsupported roadmap version."});
   if (!goals.includes(goal)) return res.status(400).json({error: "Select a valid learning goal."});
   try {
     const snapshot = await db.collection("users").doc(req.user.uid).get();
@@ -15,7 +17,7 @@ router.post("/", requireAuth, limit, async (req, res) => {
     const skills = Array.isArray(user.skills) ? user.skills.filter(s => typeof s === "string" && s.trim()).slice(0, 30).map(s => s.trim().slice(0, 80)) : [];
     if (!skills.length) return res.status(400).json({error: "Add skills to your profile first."});
     const level = ["Beginner", "Intermediate", "Advanced"].includes(user.level) ? user.level : "Unknown";
-    const plan = await generateGrowth({skills, level}, goal);
+    const plan = await generateGrowth({skills, level}, goal, version);
     return res.json({source: "gemini", goal, ...plan});
   } catch (error) {
     console.error("Growth generation failed:", {
@@ -28,5 +30,52 @@ router.post("/", requireAuth, limit, async (req, res) => {
 });
     return res.status(503).json({error: "Growth advisor is temporarily unavailable. Please try again later."});
   }
+});
+const { randomUUID } = require("node:crypto");
+const { FieldValue } = require("../config/firebase_admin");
+const { validateGraph } = require("../services/growth_graph");
+const mutationLimit = createRateLimiter({ maxRequests: 30 });
+const graphDoc = uid => db.collection("users").doc(uid).collection("roadmaps").doc("activeGraph");
+class GraphConflict extends Error {}
+router.post("/graph/save", requireAuth, mutationLimit, async (req, res) => {
+  const { goal, plan, expectedRevision } = req.body || {};
+  if (!goals.includes(goal) || !(expectedRevision === null || typeof expectedRevision === "string")) return res.status(400).json({error: "Invalid graph request."});
+  let validated;
+  try { validated = validateGraph(plan); } catch (_) { return res.status(400).json({error: "Invalid skill graph."}); }
+  try {
+    const doc = graphDoc(req.user.uid);
+    await db.runTransaction(async tx => {
+      const old = await tx.get(doc);
+      if ((old.data()?.revision ?? null) !== expectedRevision) throw new GraphConflict("Roadmap changed. Refresh and try again.");
+      tx.set(doc, {goal, plan: validated, revision: randomUUID(), completed: {}, updatedAt: FieldValue.serverTimestamp()});
+    });
+    return res.json({ok: true});
+  } catch (e) { return res.status(e instanceof GraphConflict ? 409 : 503).json({error: e instanceof GraphConflict ? e.message : "Unable to save roadmap."}); }
+});
+router.post("/graph/progress", requireAuth, mutationLimit, async (req, res) => {
+  const {revision, nodeId, index, done} = req.body || {};
+  if (typeof revision !== "string" || typeof nodeId !== "string" || !Number.isInteger(index) || index < 0 || typeof done !== "boolean") return res.status(400).json({error: "Invalid progress request."});
+  try {
+    const doc = graphDoc(req.user.uid);
+    await db.runTransaction(async tx => {
+      const data = (await tx.get(doc)).data();
+      if (!data || data.revision !== revision) throw new GraphConflict("Roadmap changed. Refresh and try again.");
+      const nodes = validateGraph(data.plan).steps;
+      const node = nodes.find(n => n.id === nodeId);
+      if (!node || index >= node.objectives.length) throw new GraphConflict("Invalid objective.");
+      const completed = Object.assign(Object.create(null), data.completed);
+      const complete = n => n.objectives.every((_, i) => (completed[n.id] || []).includes(i));
+      if (done && !node.dependencies.every(id => complete(nodes.find(n => n.id === id)))) throw new GraphConflict("Complete prerequisites first.");
+      const values = new Set(completed[nodeId] || []);
+      if (done) values.add(index); else values.delete(index);
+      completed[nodeId] = [...values].sort((a,b) => a-b);
+      if (!done && !complete(node)) {
+        // Preserve downstream progress by rejecting a change that would invalidate it.
+        if (nodes.some(n => n.dependencies.includes(nodeId) && (completed[n.id] || []).length)) throw new GraphConflict("Clear dependent skill progress first.");
+      }
+      tx.update(doc, {completed: {...completed}, updatedAt: FieldValue.serverTimestamp()});
+    });
+    return res.json({ok: true});
+  } catch (e) { return res.status(e instanceof GraphConflict ? 409 : 503).json({error: e instanceof GraphConflict ? e.message : "Unable to update progress."}); }
 });
 module.exports = router;
