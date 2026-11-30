@@ -9,6 +9,7 @@ const {
 const { requireAuth } = require("../middleware/auth_middleware");
 
 const { createRateLimiter } = require("../middleware/rate_limit");
+const { createInboxEvent } = require("../services/notification_inbox");
 const router = express.Router();
 const rateLimit = createRateLimiter({ maxRequests: 10 });
 
@@ -146,7 +147,7 @@ router.post("/", requireAuth, rateLimit, async (req, res) => {
         );
       }
 
-      transaction.create(requestRef, {
+      const requestData = {
         senderId,
         senderName:
           sender.displayName ||
@@ -156,6 +157,11 @@ router.post("/", requireAuth, rateLimit, async (req, res) => {
         projectId,
         projectTitle: project.title,
         status: "pending",
+        createdAt: FieldValue.serverTimestamp(),
+      };
+      transaction.create(requestRef, requestData);
+      createInboxEvent(transaction, db, {
+        requestId, event: "created", request: requestData,
         createdAt: FieldValue.serverTimestamp(),
       });
     });
@@ -256,6 +262,10 @@ router.post("/:requestId/status", requireAuth, rateLimit, async (req, res) => {
       transaction.update(requestRef, {
         status,
         updatedAt: FieldValue.serverTimestamp(),
+      });
+      createInboxEvent(transaction, db, {
+        requestId, event: status, request,
+        createdAt: FieldValue.serverTimestamp(),
       });
     });
 
