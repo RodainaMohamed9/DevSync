@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 
 class DevSyncColors extends ThemeExtension<DevSyncColors> {
@@ -59,7 +60,10 @@ class DevSyncColors extends ThemeExtension<DevSyncColors> {
   }
 
   @override
-  ThemeExtension<DevSyncColors> lerp(ThemeExtension<DevSyncColors>? other, double t) {
+  ThemeExtension<DevSyncColors> lerp(
+    ThemeExtension<DevSyncColors>? other,
+    double t,
+  ) {
     if (other is! DevSyncColors) return this;
     return DevSyncColors(
       background: Color.lerp(background, other.background, t)!,
@@ -85,7 +89,7 @@ class AppTheme {
       brightness: Brightness.dark,
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      fontFamily: _fontFamily, 
+      fontFamily: _fontFamily,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryViolet,
         secondary: AppColors.electricBlue,
@@ -93,8 +97,14 @@ class AppTheme {
         error: AppColors.error,
       ),
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(color: AppColors.darkTextMain, fontWeight: FontWeight.bold),
-        headlineMedium: TextStyle(color: AppColors.darkTextMain, fontWeight: FontWeight.bold),
+        headlineLarge: TextStyle(
+          color: AppColors.darkTextMain,
+          fontWeight: FontWeight.bold,
+        ),
+        headlineMedium: TextStyle(
+          color: AppColors.darkTextMain,
+          fontWeight: FontWeight.bold,
+        ),
         bodyLarge: TextStyle(color: AppColors.darkTextMain, fontSize: 16),
         bodyMedium: TextStyle(color: AppColors.darkTextSecondary, fontSize: 14),
       ),
@@ -121,7 +131,7 @@ class AppTheme {
       brightness: Brightness.light,
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.lightBackground,
-      fontFamily: _fontFamily, 
+      fontFamily: _fontFamily,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryVioletLight,
         secondary: AppColors.electricBlueLight,
@@ -129,10 +139,19 @@ class AppTheme {
         error: AppColors.errorLight,
       ),
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(color: AppColors.lightTextMain, fontWeight: FontWeight.bold),
-        headlineMedium: TextStyle(color: AppColors.lightTextMain, fontWeight: FontWeight.bold),
+        headlineLarge: TextStyle(
+          color: AppColors.lightTextMain,
+          fontWeight: FontWeight.bold,
+        ),
+        headlineMedium: TextStyle(
+          color: AppColors.lightTextMain,
+          fontWeight: FontWeight.bold,
+        ),
         bodyLarge: TextStyle(color: AppColors.lightTextMain, fontSize: 16),
-        bodyMedium: TextStyle(color: AppColors.lightTextSecondary, fontSize: 14),
+        bodyMedium: TextStyle(
+          color: AppColors.lightTextSecondary,
+          fontSize: 14,
+        ),
       ),
       extensions: const [
         DevSyncColors(

@@ -1,16 +1,11 @@
 import 'api_client.dart';
 
-enum RequestNotificationEvent {
-  created,
-  accepted,
-  declined,
-}
+enum RequestNotificationEvent { created, accepted, declined }
 
 class NotificationApi {
   final ApiClient _client;
 
-  NotificationApi({ApiClient? client})
-      : _client = client ?? ApiClient();
+  NotificationApi({ApiClient? client}) : _client = client ?? ApiClient();
 
   Future<void> notifyRequestEvent({
     required String requestId,
@@ -18,10 +13,7 @@ class NotificationApi {
   }) async {
     await _client.post(
       '/api/notifications/request-event',
-      body: {
-        'requestId': requestId,
-        'event': event.name,
-      },
+      body: {'requestId': requestId, 'event': event.name},
     );
   }
 }

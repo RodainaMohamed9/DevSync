@@ -6,7 +6,7 @@ class AppColors {
   static const Color darkSurface = Color(0xFF11182A);
   static const Color darkElevated = Color(0xFF171F33);
   static const Color darkBorder = Color(0xFF28334A);
-  
+
   static const Color darkTextMain = Color(0xFFF8FAFC);
   static const Color darkTextSecondary = Color(0xFFA3AEC2);
 
@@ -15,7 +15,7 @@ class AppColors {
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightElevated = Color(0xFFEEF2FA);
   static const Color lightBorder = Color(0xFFE3E8F2);
-  
+
   static const Color lightTextMain = Color(0xFF101828);
   static const Color lightTextSecondary = Color(0xFF667085);
 

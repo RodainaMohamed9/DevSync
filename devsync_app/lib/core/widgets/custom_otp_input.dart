@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class CustomOtpInput extends StatefulWidget {
@@ -55,7 +56,11 @@ class _CustomOtpInputState extends State<CustomOtpInput> {
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
             maxLength: 1,
-            style: TextStyle(fontSize: 24, color: colors.textMain, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 24,
+              color: colors.textMain,
+              fontWeight: FontWeight.bold,
+            ),
             decoration: InputDecoration(
               counterText: "",
               filled: true,
@@ -77,10 +82,10 @@ class _CustomOtpInputState extends State<CustomOtpInput> {
               if (value.isEmpty && index > 0) {
                 _focusNodes[index - 1].requestFocus();
               }
-              
+
               final otp = _controllers.map((c) => c.text).join();
               widget.onChanged(otp);
-              
+
               if (otp.length == widget.length) {
                 widget.onCompleted(otp);
               }

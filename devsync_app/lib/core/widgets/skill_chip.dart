@@ -1,7 +1,6 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-
 class SkillChip extends StatelessWidget {
   final String label;
 
@@ -16,7 +15,9 @@ class SkillChip extends StatelessWidget {
       margin: const EdgeInsets.only(right: 8, bottom: 8),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(8), // Rounded rectangle instead of pill
+        borderRadius: BorderRadius.circular(
+          8,
+        ), // Rounded rectangle instead of pill
         border: Border.all(color: colors.border),
       ),
       child: Text(

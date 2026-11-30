@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import '../network/api_client.dart';
@@ -9,13 +8,10 @@ import '../../features/recommendations/models/recommendation_result.dart';
 class AIService {
   final ApiClient _client;
 
-  AIService({
-    ApiClient? client,
-  }) : _client = client ?? ApiClient();
+  AIService({ApiClient? client}) : _client = client ?? ApiClient();
 
   Future<RecommendationResult> getMatchingResult({
-    required List<Map<String, dynamic>>
-        candidateProjects,
+    required List<Map<String, dynamic>> candidateProjects,
   }) async {
     if (candidateProjects.isEmpty) {
       return const RecommendationResult(
@@ -27,20 +23,15 @@ class AIService {
 
     final response = await _client.post(
       '/api/recommend',
-      body: {
-        'candidateProjects': candidateProjects,
-      },
+      body: {'candidateProjects': candidateProjects},
     );
 
     final raw = response['recommendations'];
 
-    final dynamic parsed =
-        raw is String ? jsonDecode(raw) : raw;
+    final dynamic parsed = raw is String ? jsonDecode(raw) : raw;
 
     if (parsed is! List) {
-      throw const FormatException(
-        'Invalid recommendations response.',
-      );
+      throw const FormatException('Invalid recommendations response.');
     }
 
     final validIds = candidateProjects
@@ -72,46 +63,29 @@ class AIService {
         continue;
       }
 
-      recommendations.add(
-        Recommendation.fromJson(item),
-      );
+      recommendations.add(Recommendation.fromJson(item));
     }
 
-    if (parsed.isNotEmpty &&
-        recommendations.isEmpty) {
-      throw const FormatException(
-        'No valid recommendations received.',
-      );
+    if (parsed.isNotEmpty && recommendations.isEmpty) {
+      throw const FormatException('No valid recommendations received.');
     }
 
-    recommendations.sort(
-      (a, b) => b.score.compareTo(a.score),
-    );
+    recommendations.sort((a, b) => b.score.compareTo(a.score));
 
-    final source =
-        RecommendationResult.parseSource(
-      response['source'],
-    );
+    final source = RecommendationResult.parseSource(response['source']);
 
-    if (recommendations.isNotEmpty &&
-        source == RecommendationSource.none) {
-      throw const FormatException(
-        'Unknown recommendation source.',
-      );
+    if (recommendations.isNotEmpty && source == RecommendationSource.none) {
+      throw const FormatException('Unknown recommendation source.');
     }
 
     return RecommendationResult(
-      recommendations: List.unmodifiable(
-        recommendations.take(5),
-      ),
+      recommendations: List.unmodifiable(recommendations.take(5)),
 
       source: source,
 
-      promptVersion:
-          response['promptVersion']?.toString() ?? '',
+      promptVersion: response['promptVersion']?.toString() ?? '',
 
-      fallbackReason:
-          response['fallbackReason']?.toString(),
+      fallbackReason: response['fallbackReason']?.toString(),
 
       cached: response['cached'] == true,
     );
@@ -122,8 +96,7 @@ class AIService {
 
   Future<List<Recommendation>> getRecommendations({
     required Map<String, dynamic> developerProfile,
-    required List<Map<String, dynamic>>
-        candidateProjects,
+    required List<Map<String, dynamic>> candidateProjects,
   }) async {
     final result = await getMatchingResult(
       candidateProjects: candidateProjects,
