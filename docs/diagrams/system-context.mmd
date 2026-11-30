@@ -1,0 +1,12 @@
+flowchart LR
+  U[Flutter UI] --> C[Cubit and repositories]
+  C --> A[Firebase Auth]
+  C --> F[(Cloud Firestore)]
+  C --> B[Express API]
+  B --> V[Firebase Admin]
+  V --> F
+  B --> G[GitHub API]
+  B --> M[Gemini API]
+  V --> P[FCM]
+  P --> U
+  F --> U

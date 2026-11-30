@@ -1,0 +1,21 @@
+sequenceDiagram
+ participant S as Sender client
+ participant A as Express API
+ participant F as Firestore
+ participant R as Receiver client
+ participant P as FCM
+ S->>A: POST /api/requests
+ A->>F: Transaction: validate, create request and inbox
+ F-->>R: Live inbox and request snapshot
+ A-->>S: 201 pending
+ S->>A: POST /api/notifications/request-event
+ A->>F: Authorize and claim push event
+ A->>P: Send push (if enabled)
+ P-->>R: Device notification
+ R->>A: POST /api/requests/id/status
+ A->>F: Transaction: review and sender inbox
+ F-->>S: Status and inbox snapshot
+ A-->>R: Updated status
+ R->>A: Separate push event for response
+ A->>P: Send response push (if enabled)
+ P-->>S: Device notification

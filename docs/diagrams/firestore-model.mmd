@@ -1,0 +1,12 @@
+erDiagram
+  USER ||--o{ PROJECT : owns
+  USER ||--o{ REQUEST : sends
+  USER ||--o{ REQUEST : receives
+  PROJECT ||--o{ REQUEST : targets
+  USER ||--o{ SAVED_PROJECT : saves
+  USER ||--o{ NOTIFICATION : receives
+  USER ||--o{ DEVICE : registers
+  USER ||--o| PUBLIC_PROFILE : publishes
+  USER ||--o{ ROADMAP : owns
+  USER ||--o{ FEEDBACK : records
+  REQUEST ||--o{ NOTIFICATION_EVENT : tracks
