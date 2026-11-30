@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_logo.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -126,18 +127,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: (screenWidth * 0.16).clamp(54.0, 68.0),
-                          height: (screenWidth * 0.16).clamp(54.0, 68.0),
-                          decoration: BoxDecoration(
-                            gradient: brandGradient,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Icon(
-                            Icons.code,
-                            color: Colors.white,
-                            size: (screenWidth * 0.08).clamp(26.0, 34.0),
-                          ),
+                        DevSyncLogo(
+                          size: (screenWidth * 0.16)
+                              .clamp(54.0, 68.0)
+                              .toDouble(),
                         ),
                         SizedBox(height: verticalSpacing),
                         Text(
@@ -152,7 +145,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         SizedBox(height: verticalSpacing * 0.5),
                         Text(
                           'Join DevSync and find your '
-                              'next collaboration.',
+                          'next collaboration.',
                           style: TextStyle(
                             color: colors.textSecondary,
                             fontSize: (screenWidth * 0.04).clamp(14.0, 17.0),
@@ -262,7 +255,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             onPressed: () {
                               setState(() {
                                 _obscureConfirmPassword =
-                                !_obscureConfirmPassword;
+                                    !_obscureConfirmPassword;
                               });
                             },
                           ),
@@ -291,21 +284,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                             child: loading
                                 ? SizedBox(
-                              width: screenWidth * 0.06,
-                              height: screenWidth * 0.06,
-                              child: const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
+                                    width: screenWidth * 0.06,
+                                    height: screenWidth * 0.06,
+                                    child: const CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : Text(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: (screenWidth * 0.04)
-                                    .clamp(14.0, 18.0),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                                    'Create Account',
+                                    style: TextStyle(
+                                      fontSize: (screenWidth * 0.04).clamp(
+                                        14.0,
+                                        18.0,
+                                      ),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           ),
                         ),
                         SizedBox(height: verticalSpacing * 1.2),
@@ -320,8 +315,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               text: TextSpan(
                                 style: TextStyle(
                                   color: colors.textSecondary,
-                                  fontSize: (screenWidth * 0.035)
-                                      .clamp(12.0, 15.0),
+                                  fontSize: (screenWidth * 0.035).clamp(
+                                    12.0,
+                                    15.0,
+                                  ),
                                 ),
                                 children: [
                                   const TextSpan(

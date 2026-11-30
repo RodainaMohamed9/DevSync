@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
@@ -60,7 +59,7 @@ class AuthTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(
-              color: colors.textSecondary.withOpacity(0.4),
+              color: colors.textSecondary.withValues(alpha: 0.4),
               fontSize: screenWidth * 0.037,
             ),
             prefixIcon: Icon(

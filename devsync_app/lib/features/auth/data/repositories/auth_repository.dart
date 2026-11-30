@@ -209,7 +209,9 @@ class AuthRepository {
       }
       return null;
     } on FirebaseAuthException catch (e) {
-      debugPrint('Account linking ($providerId): FirebaseAuthException ${e.code}');
+      debugPrint(
+        'Account linking ($providerId): FirebaseAuthException ${e.code}',
+      );
       return '${_mapAuthError(e)} (${e.code})';
     } on PlatformException catch (e) {
       debugPrint('Account linking ($providerId): PlatformException ${e.code}');
@@ -479,20 +481,20 @@ class AuthRepository {
   // ==================================================
 
   Future<void> signOut() async {
-  try {
-    await NotificationService.instance.unregisterDevice();
-  } catch (_) {
-    debugPrint('Notification cleanup failed.');
-  }
-
-  try {
-    if (!kIsWeb) {
-      await _googleSignIn.signOut();
+    try {
+      await NotificationService.instance.unregisterDevice();
+    } catch (_) {
+      debugPrint('Notification cleanup failed.');
     }
-  } finally {
-    await _auth.signOut();
+
+    try {
+      if (!kIsWeb) {
+        await _googleSignIn.signOut();
+      }
+    } finally {
+      await _auth.signOut();
+    }
   }
-}
   // ==================================================
   // HELPERS
   // ==================================================

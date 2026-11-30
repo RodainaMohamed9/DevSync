@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -27,9 +26,7 @@ class SocialAuthButtons extends StatelessWidget {
           children: [
             Expanded(child: Divider(color: colors.border)),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.04,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
               child: Text(
                 'OR CONTINUE WITH',
                 style: TextStyle(
@@ -90,11 +87,7 @@ class _SocialButton extends StatelessWidget {
 
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: FaIcon(
-        icon,
-        size: screenWidth * 0.05,
-        color: colors.textMain,
-      ),
+      icon: FaIcon(icon, size: screenWidth * 0.05, color: colors.textMain),
       label: Text(
         label,
         style: TextStyle(

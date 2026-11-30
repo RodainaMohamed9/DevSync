@@ -24,9 +24,7 @@ import 'features/main/main_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   try {
     await NotificationService.instance.initialize();
@@ -161,7 +159,7 @@ class _AuthCheckWrapperState extends State<AuthCheckWrapper> {
 
               return const _AuthErrorScreen(
                 message:
-                'Your profile could not be found. '
+                    'Your profile could not be found. '
                     'Please sign in again.',
               );
             }

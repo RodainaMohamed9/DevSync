@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -35,9 +34,8 @@ class EmailVerificationScreen extends StatelessWidget {
                 ? state.message
                 : (state as AuthSuccessState).message;
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(message)));
           }
         },
         builder: (context, state) {
@@ -104,8 +102,8 @@ class EmailVerificationScreen extends StatelessWidget {
                           onPressed: loading
                               ? null
                               : () => context
-                              .read<AuthCubit>()
-                              .checkEmailVerification(),
+                                    .read<AuthCubit>()
+                                    .checkEmailVerification(),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: colors.primary,
                             foregroundColor: Colors.white,
@@ -115,21 +113,23 @@ class EmailVerificationScreen extends StatelessWidget {
                           ),
                           child: loading
                               ? SizedBox(
-                            width: screenWidth * 0.06,
-                            height: screenWidth * 0.06,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
+                                  width: screenWidth * 0.06,
+                                  height: screenWidth * 0.06,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
                               : Text(
-                            "I've verified my email",
-                            style: TextStyle(
-                              fontSize: (screenWidth * 0.04)
-                                  .clamp(14.0, 17.0),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                                  "I've verified my email",
+                                  style: TextStyle(
+                                    fontSize: (screenWidth * 0.04).clamp(
+                                      14.0,
+                                      17.0,
+                                    ),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
                       ),
                       SizedBox(height: isSmallScreen ? 8 : 16),
@@ -137,8 +137,8 @@ class EmailVerificationScreen extends StatelessWidget {
                         onPressed: loading
                             ? null
                             : () => context
-                            .read<AuthCubit>()
-                            .resendVerificationEmail(),
+                                  .read<AuthCubit>()
+                                  .resendVerificationEmail(),
                         child: Text(
                           'Resend verification email',
                           textAlign: TextAlign.center,

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -106,13 +105,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               gradient: LinearGradient(
                                 colors: _emailSent
                                     ? [
-                                  colors.success.withValues(alpha: 0.14),
-                                  colors.success.withValues(alpha: 0.08),
-                                ]
+                                        colors.success.withValues(alpha: 0.14),
+                                        colors.success.withValues(alpha: 0.08),
+                                      ]
                                     : [
-                                  colors.primary.withValues(alpha: 0.12),
-                                  colors.secondary.withValues(alpha: 0.12),
-                                ],
+                                        colors.primary.withValues(alpha: 0.12),
+                                        colors.secondary.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                      ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -143,10 +144,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         Text(
                           _emailSent
                               ? 'If an account exists with this '
-                              'email, you will receive a '
-                              'password reset link.'
+                                    'email, you will receive a '
+                                    'password reset link.'
                               : 'Enter your email address to '
-                              'receive a password reset link.',
+                                    'receive a password reset link.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: colors.textSecondary,
@@ -195,21 +196,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                               child: loading
                                   ? SizedBox(
-                                width: screenWidth * 0.06,
-                                height: screenWidth * 0.06,
-                                child: const CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
+                                      width: screenWidth * 0.06,
+                                      height: screenWidth * 0.06,
+                                      child: const CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
                                   : Text(
-                                'Send Reset Link',
-                                style: TextStyle(
-                                  fontSize: (screenWidth * 0.04)
-                                      .clamp(14.0, 18.0),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                                      'Send Reset Link',
+                                      style: TextStyle(
+                                        fontSize: (screenWidth * 0.04).clamp(
+                                          14.0,
+                                          18.0,
+                                        ),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                             ),
                           ),
                         ] else ...[
@@ -227,19 +230,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             onPressed: loading
                                 ? null
                                 : () {
-                              context
-                                  .read<AuthCubit>()
-                                  .sendPasswordResetEmail(
-                                _emailController.text.trim(),
-                              );
-                            },
+                                    context
+                                        .read<AuthCubit>()
+                                        .sendPasswordResetEmail(
+                                          _emailController.text.trim(),
+                                        );
+                                  },
                             child: Text(
                               'Resend link',
                               style: TextStyle(
                                 color: colors.secondary,
                                 fontWeight: FontWeight.w600,
-                                fontSize: (screenWidth * 0.037)
-                                    .clamp(13.0, 16.0),
+                                fontSize: (screenWidth * 0.037).clamp(
+                                  13.0,
+                                  16.0,
+                                ),
                               ),
                             ),
                           ),
@@ -247,17 +252,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             onPressed: loading
                                 ? null
                                 : () {
-                              setState(() {
-                                _emailSent = false;
-                              });
-                            },
+                                    setState(() {
+                                      _emailSent = false;
+                                    });
+                                  },
                             child: Text(
                               'Use another email',
                               style: TextStyle(
                                 color: colors.secondary,
                                 fontWeight: FontWeight.w600,
-                                fontSize: (screenWidth * 0.037)
-                                    .clamp(13.0, 16.0),
+                                fontSize: (screenWidth * 0.037).clamp(
+                                  13.0,
+                                  16.0,
+                                ),
                               ),
                             ),
                           ),
@@ -267,9 +274,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           onPressed: loading
                               ? null
                               : () {
-                            context.read<AuthCubit>().resetState();
-                            Navigator.pop(context);
-                          },
+                                  context.read<AuthCubit>().resetState();
+                                  Navigator.pop(context);
+                                },
                           child: Text(
                             'Back to sign in',
                             style: TextStyle(

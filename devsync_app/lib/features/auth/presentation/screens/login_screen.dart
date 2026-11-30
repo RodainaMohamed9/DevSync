@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_logo.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,19 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              gradient: brandGradient,
-                            ),
-                            child: const Icon(
-                              Icons.code,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
+                          const DevSyncLogo(size: 42),
                           const SizedBox(width: 12),
                           Text(
                             'DevSync',
@@ -133,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Sign in to continue your '
-                            'developer journey.',
+                        'developer journey.',
                         style: TextStyle(
                           color: colors.textSecondary,
                           fontSize: 16,
@@ -183,14 +172,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: loading
                               ? null
                               : () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                const ForgotPasswordScreen(),
-                              ),
-                            );
-                          },
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const ForgotPasswordScreen(),
+                                    ),
+                                  );
+                                },
                           child: Text(
                             'Forgot password?',
                             style: TextStyle(
@@ -224,20 +213,20 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           child: loading
                               ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
                               : const Text(
-                            'Sign In',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                                  'Sign In',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
                       ),
                       const SizedBox(height: 40),
@@ -256,14 +245,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: loading
                                   ? null
                                   : () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                    const SignUpScreen(),
-                                  ),
-                                );
-                              },
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => const SignUpScreen(),
+                                        ),
+                                      );
+                                    },
                               child: Text(
                                 'Create an account',
                                 style: TextStyle(

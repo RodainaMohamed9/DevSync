@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_logo.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -83,23 +84,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         elevation: 0,
         title: Row(
           children: [
-            Container(
-              width: screenWidth * 0.09,
-              height: screenWidth * 0.09,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                gradient: LinearGradient(
-                  colors: [colors.primary, colors.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Icon(
-                Icons.code,
-                color: Colors.white,
-                size: screenWidth * 0.05,
-              ),
-            ),
+            DevSyncLogo(size: screenWidth * 0.09),
             SizedBox(width: screenWidth * 0.03),
             Text(
               'Complete Profile',
@@ -181,7 +166,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         SizedBox(height: screenHeight * 0.012),
                         Text(
                           'Complete your profile to start '
-                              'your developer journey.',
+                          'your developer journey.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: colors.textSecondary,
@@ -213,8 +198,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                     style: TextStyle(
                                       color: colors.textMain,
                                       fontWeight: FontWeight.w500,
-                                      fontSize: (screenWidth * 0.037)
-                                          .clamp(13.0, 16.0),
+                                      fontSize: (screenWidth * 0.037).clamp(
+                                        13.0,
+                                        16.0,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -276,21 +263,23 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             ),
                             child: loading
                                 ? SizedBox(
-                              width: screenWidth * 0.06,
-                              height: screenWidth * 0.06,
-                              child: const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
+                                    width: screenWidth * 0.06,
+                                    height: screenWidth * 0.06,
+                                    child: const CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : Text(
-                              'Finish Setup',
-                              style: TextStyle(
-                                fontSize: (screenWidth * 0.04)
-                                    .clamp(14.0, 18.0),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                                    'Finish Setup',
+                                    style: TextStyle(
+                                      fontSize: (screenWidth * 0.04).clamp(
+                                        14.0,
+                                        18.0,
+                                      ),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           ),
                         ),
                         SizedBox(height: verticalSpacing * 0.7),
@@ -302,8 +291,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             'Back to sign in',
                             style: TextStyle(
                               color: colors.textSecondary,
-                              fontSize: (screenWidth * 0.037)
-                                  .clamp(13.0, 16.0),
+                              fontSize: (screenWidth * 0.037).clamp(13.0, 16.0),
                             ),
                           ),
                         ),

@@ -1,4 +1,3 @@
-
 import 'package:devsync/features/auth/data/models/user_model.dart';
 import 'package:devsync/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,8 +8,8 @@ class AuthCubit extends Cubit<AuthStates> {
   final AuthRepository repository;
 
   AuthCubit({AuthRepository? repository})
-      : repository = repository ?? AuthRepository(),
-        super(AuthInitialState());
+    : repository = repository ?? AuthRepository(),
+      super(AuthInitialState());
 
   int requestVersion = 0;
 
@@ -27,9 +26,9 @@ class AuthCubit extends Cubit<AuthStates> {
   }
 
   Future<void> _execute(
-      Future<String?> Function() action, {
-        Future<void> Function(int version)? onSuccess,
-      }) async {
+    Future<String?> Function() action, {
+    Future<void> Function(int version)? onSuccess,
+  }) async {
     if (isClosed || isLoading) return;
 
     int version = ++requestVersion;
@@ -54,9 +53,7 @@ class AuthCubit extends Cubit<AuthStates> {
     } catch (e) {
       if (!_isActive(version)) return;
 
-      _emitSafely(
-        AuthErrorState('Something went wrong. Please try again.'),
-      );
+      _emitSafely(AuthErrorState('Something went wrong. Please try again.'));
     }
   }
 
@@ -70,7 +67,7 @@ class AuthCubit extends Cubit<AuthStates> {
     required String githubUsername,
   }) async {
     await _execute(
-          () => repository.signUpWithEmail(
+      () => repository.signUpWithEmail(
         email: email,
         password: password,
         name: name,
@@ -96,10 +93,7 @@ class AuthCubit extends Cubit<AuthStates> {
 
   Future<void> signIn(String email, String password) async {
     await _execute(
-          () => repository.signInWithEmail(
-        email: email,
-        password: password,
-      ),
+      () => repository.signInWithEmail(email: email, password: password),
       onSuccess: _checkProfile,
     );
   }
@@ -107,19 +101,13 @@ class AuthCubit extends Cubit<AuthStates> {
   // GOOGLE
 
   Future<void> signInWithGoogle() async {
-    await _execute(
-      repository.signInWithGoogle,
-      onSuccess: _checkProfile,
-    );
+    await _execute(repository.signInWithGoogle, onSuccess: _checkProfile);
   }
 
   // GITHUB
 
   Future<void> signInWithGithub() async {
-    await _execute(
-      repository.signInWithGithub,
-      onSuccess: _checkProfile,
-    );
+    await _execute(repository.signInWithGithub, onSuccess: _checkProfile);
   }
 
   // PROFILE
@@ -151,15 +139,11 @@ class AuthCubit extends Cubit<AuthStates> {
     }
 
     if (!user.emailVerified) {
-      _emitSafely(
-        AuthVerificationRequiredState(user.email ?? ''),
-      );
+      _emitSafely(AuthVerificationRequiredState(user.email ?? ''));
       return;
     }
 
-    _emitSafely(
-      AuthSuccessState('Signed in successfully'),
-    );
+    _emitSafely(AuthSuccessState('Signed in successfully'));
   }
 
   Future<void> completeProfile({
@@ -168,7 +152,7 @@ class AuthCubit extends Cubit<AuthStates> {
     required String githubUsername,
   }) async {
     await _execute(
-          () => repository.completeProfile(
+      () => repository.completeProfile(
         name: name,
         username: username,
         githubUsername: githubUsername,
@@ -185,9 +169,7 @@ class AuthCubit extends Cubit<AuthStates> {
       onSuccess: (version) async {
         if (!_isActive(version)) return;
 
-        _emitSafely(
-          AuthSuccessState('Verification email sent.'),
-        );
+        _emitSafely(AuthSuccessState('Verification email sent.'));
       },
     );
   }
@@ -205,9 +187,7 @@ class AuthCubit extends Cubit<AuthStates> {
       if (!_isActive(version)) return;
 
       if (!verified) {
-        _emitSafely(
-          AuthErrorState('Your email is not verified yet.'),
-        );
+        _emitSafely(AuthErrorState('Your email is not verified yet.'));
         return;
       }
 
@@ -215,9 +195,7 @@ class AuthCubit extends Cubit<AuthStates> {
     } catch (e) {
       if (!_isActive(version)) return;
 
-      _emitSafely(
-        AuthErrorState('Unable to verify your email.'),
-      );
+      _emitSafely(AuthErrorState('Unable to verify your email.'));
     }
   }
 
@@ -225,13 +203,11 @@ class AuthCubit extends Cubit<AuthStates> {
 
   Future<void> sendPasswordResetEmail(String email) async {
     await _execute(
-          () => repository.sendPasswordResetEmail(email),
+      () => repository.sendPasswordResetEmail(email),
       onSuccess: (version) async {
         if (!_isActive(version)) return;
 
-        _emitSafely(
-          AuthPasswordResetSentState(email),
-        );
+        _emitSafely(AuthPasswordResetSentState(email));
       },
     );
   }
@@ -254,9 +230,7 @@ class AuthCubit extends Cubit<AuthStates> {
     } catch (e) {
       if (!_isActive(version)) return;
 
-      _emitSafely(
-        AuthErrorState('Unable to sign out.'),
-      );
+      _emitSafely(AuthErrorState('Unable to sign out.'));
     }
   }
 

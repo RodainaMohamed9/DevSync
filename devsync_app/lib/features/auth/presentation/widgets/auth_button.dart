@@ -31,21 +31,21 @@ class AuthButton extends StatelessWidget {
       ),
       child: isLoading
           ? SizedBox(
-        height: screenHeight * 0.03,
-        width: screenHeight * 0.03,
-        child: const CircularProgressIndicator(
-          color: Colors.white,
-          strokeWidth: 2,
-        ),
-      )
+              height: screenHeight * 0.03,
+              width: screenHeight * 0.03,
+              child: const CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
           : Text(
-        text,
-        style: TextStyle(
-          fontSize: screenWidth * 0.04,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      ),
+              text,
+              style: TextStyle(
+                fontSize: screenWidth * 0.04,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
     );
   }
 }
