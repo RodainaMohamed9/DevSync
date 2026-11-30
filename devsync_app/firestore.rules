@@ -1,12 +1,11 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // =====================================
+    // ========================================
     // AUTHENTICATION HELPERS
-    // =====================================
+    // ========================================
 
     function signedIn() {
       return request.auth != null;
@@ -66,13 +65,14 @@ service cloud.firestore {
         );
     }
 
-    // =====================================
+    // ========================================
     // PRIVATE USER PROFILES
-    // =====================================
+    // ========================================
 
     match /users/{uid} {
 
       allow get: if isOwner(uid);
+
       allow list: if false;
 
       allow create: if isOwner(uid)
@@ -116,9 +116,20 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // ===================================
-      // FCM DEVICES
-      // ===================================
+      // ======================================
+      // FCM NOTIFICATION DEVICES
+      // ======================================
+
+      // Persistent notification inbox. Only the server can create events.
+      match /notifications/{notificationId} {
+        allow get, list: if verifiedOwner(uid);
+        allow create, delete: if false;
+        allow update: if verifiedOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['read', 'readAt'])
+          && request.resource.data.read == true
+          && request.resource.data.readAt == request.time;
+      }
 
       match /devices/{deviceId} {
 
@@ -151,9 +162,9 @@ service cloud.firestore {
             == request.time;
       }
 
-      // ===================================
+      // ======================================
       // SAVED PROJECTS
-      // ===================================
+      // ======================================
 
       match /savedProjects/{savedId} {
 
@@ -201,9 +212,62 @@ service cloud.firestore {
         allow update: if false;
       }
 
-      // ===================================
-      // RECOMMENDATION FEEDBACK
-      // ===================================
+      // ======================================
+      // PERSONALIZED LEARNING ROADMAP
+      // ======================================
+
+      match /roadmaps/{roadmapId} {
+        function validStep(step) {
+          return step is map
+            && step.keys().hasAll(['skill', 'reason', 'task'])
+            && step.keys().hasOnly(['skill', 'reason', 'task'])
+            && nonEmptyString(step.skill, 200)
+            && validString(step.reason, 5000)
+            && validString(step.task, 5000);
+        }
+
+        function validRoadmap() {
+          let data = request.resource.data;
+          let steps = data.plan.steps;
+          let count = steps.size();
+          return data.keys().hasAll(['goal', 'plan', 'completed', 'updatedAt'])
+            && data.keys().hasOnly(['goal', 'plan', 'completed', 'updatedAt'])
+            && data.goal in [
+              'Mobile Development',
+              'Backend Development',
+              'Frontend Development',
+              'AI & Data Science',
+              'Explore my potential'
+            ]
+            && data.plan is map
+            && data.plan.keys().hasAll(['title', 'insight', 'steps'])
+            && data.plan.keys().hasOnly(['title', 'insight', 'steps'])
+            && nonEmptyString(data.plan.title, 200)
+            && validString(data.plan.insight, 5000)
+            && steps is list
+            && count >= 3 && count <= 5
+            && validStep(steps[0])
+            && validStep(steps[1])
+            && validStep(steps[2])
+            && (count < 4 || validStep(steps[3]))
+            && (count < 5 || validStep(steps[4]))
+            && data.completed is list
+            && data.completed.size() == data.completed.toSet().size()
+            && ((count == 3 && data.completed.hasOnly([0, 1, 2]))
+              || (count == 4 && data.completed.hasOnly([0, 1, 2, 3]))
+              || (count == 5 && data.completed.hasOnly([0, 1, 2, 3, 4])))
+            && data.updatedAt == request.time;
+        }
+
+        allow get: if verifiedOwner(uid) && roadmapId in ['active', 'activeGraph'];
+        allow create, update: if verifiedOwner(uid)
+          && roadmapId == 'active' && validRoadmap();
+        allow list, delete: if false;
+      }
+
+      // ======================================
+      // AI RECOMMENDATION FEEDBACK
+      // ======================================
 
       match /recommendationFeedback/{feedbackId} {
 
@@ -274,9 +338,9 @@ service cloud.firestore {
       }
     }
 
-    // =====================================
+    // ========================================
     // DEVSYNC PROJECTS
-    // =====================================
+    // ========================================
 
     match /projects/{projectId} {
 
@@ -358,9 +422,9 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // =====================================
+    // ========================================
     // PUBLIC DEVELOPER PROFILES
-    // =====================================
+    // ========================================
 
     match /publicProfiles/{uid} {
 
@@ -421,9 +485,9 @@ service cloud.firestore {
         if verifiedOwner(uid);
     }
 
-    // =====================================
+    // ========================================
     // COLLABORATION REQUESTS
-    // =====================================
+    // ========================================
 
     match /requests/{requestId} {
 
@@ -438,22 +502,24 @@ service cloud.firestore {
 
       allow create, update, delete: if false;
 
+      // Backend-only notification events.
+
       match /notificationEvents/{eventId} {
         allow read, write: if false;
       }
     }
 
-    // =====================================
+    // ========================================
     // SERVER-ONLY COLLECTIONS
-    // =====================================
+    // ========================================
 
     match /notificationEvents/{eventId} {
       allow read, write: if false;
     }
 
-    // =====================================
+    // ========================================
     // DEFAULT DENY
-    // =====================================
+    // ========================================
 
     match /{document=**} {
       allow read, write: if false;
