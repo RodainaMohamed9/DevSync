@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,11 +12,9 @@ class RequestsCubit extends Cubit<RequestsStates> {
   final RequestsRepository repository;
   final FirebaseAuth auth;
 
-  StreamSubscription<List<CollaborationRequest>>?
-  incomingSubscription;
+  StreamSubscription<List<CollaborationRequest>>? incomingSubscription;
 
-  StreamSubscription<List<CollaborationRequest>>?
-  sentSubscription;
+  StreamSubscription<List<CollaborationRequest>>? sentSubscription;
 
   List<CollaborationRequest> incomingRequests = [];
   List<CollaborationRequest> sentRequests = [];
@@ -33,12 +30,10 @@ class RequestsCubit extends Cubit<RequestsStates> {
   String? activeUid;
   int requestVersion = 0;
 
-  RequestsCubit({
-    RequestsRepository? repository,
-    FirebaseAuth? auth,
-  })  : repository = repository ?? RequestsRepository(),
-        auth = auth ?? FirebaseAuth.instance,
-        super(RequestsInitialState());
+  RequestsCubit({RequestsRepository? repository, FirebaseAuth? auth})
+    : repository = repository ?? RequestsRepository(),
+      auth = auth ?? FirebaseAuth.instance,
+      super(RequestsInitialState());
 
   Future<void> loadRequests() async {
     if (isClosed) return;
@@ -68,29 +63,28 @@ class RequestsCubit extends Cubit<RequestsStates> {
     _resetRequestData();
 
     try {
-      incomingSubscription =
-          repository.watchIncomingRequests().listen(
-                (requests) {
-              if (!_isActive(uid, version)) return;
+      incomingSubscription = repository.watchIncomingRequests().listen(
+        (requests) {
+          if (!_isActive(uid, version)) return;
 
-              incomingRequests = requests;
-              incomingLoaded = true;
-              incomingFailed = false;
+          incomingRequests = requests;
+          incomingLoaded = true;
+          incomingFailed = false;
 
-              _emitSuccess();
-            },
-            onError: (Object error) {
-              if (!_isActive(uid, version)) return;
+          _emitSuccess();
+        },
+        onError: (Object error) {
+          if (!_isActive(uid, version)) return;
 
-              incomingLoaded = true;
-              incomingFailed = true;
+          incomingLoaded = true;
+          incomingFailed = true;
 
-              _emitSuccess();
-            },
-          );
+          _emitSuccess();
+        },
+      );
 
       sentSubscription = repository.watchSentRequests().listen(
-            (requests) {
+        (requests) {
           if (!_isActive(uid, version)) return;
 
           sentRequests = requests;
@@ -111,9 +105,7 @@ class RequestsCubit extends Cubit<RequestsStates> {
     } catch (e) {
       if (!_isActive(uid, version)) return;
 
-      emit(RequestsErrorState(
-        'Unable to load collaboration requests.',
-      ));
+      emit(RequestsErrorState('Unable to load collaboration requests.'));
     }
   }
 
@@ -130,28 +122,25 @@ class RequestsCubit extends Cubit<RequestsStates> {
     sentFailed = false;
   }
 
-  void _emitSuccess({
-    String? message,
-    bool failed = false,
-  }) {
+  void _emitSuccess({String? message, bool failed = false}) {
     if (isClosed || !incomingLoaded || !sentLoaded) return;
 
     if (incomingFailed && sentFailed) {
-      emit(RequestsErrorState(
-        'Unable to load collaboration requests.',
-      ));
+      emit(RequestsErrorState('Unable to load collaboration requests.'));
       return;
     }
 
-    emit(RequestsSuccessState(
-      incomingRequests: List.unmodifiable(incomingRequests),
-      sentRequests: List.unmodifiable(sentRequests),
-      pendingOperations: Set.unmodifiable(pendingOperations),
-      incomingFailed: incomingFailed,
-      sentFailed: sentFailed,
-      operationMessage: message,
-      operationFailed: failed,
-    ));
+    emit(
+      RequestsSuccessState(
+        incomingRequests: List.unmodifiable(incomingRequests),
+        sentRequests: List.unmodifiable(sentRequests),
+        pendingOperations: Set.unmodifiable(pendingOperations),
+        incomingFailed: incomingFailed,
+        sentFailed: sentFailed,
+        operationMessage: message,
+        operationFailed: failed,
+      ),
+    );
   }
 
   bool _isActive(String uid, int version) {
@@ -180,9 +169,7 @@ class RequestsCubit extends Cubit<RequestsStates> {
     bool failed = false;
 
     try {
-      await repository.sendRequest(
-        projectId: projectId,
-      );
+      await repository.sendRequest(projectId: projectId);
 
       message = 'Collaboration request sent.';
 
@@ -201,18 +188,12 @@ class RequestsCubit extends Cubit<RequestsStates> {
       pendingOperations.remove(operationKey);
 
       if (!isClosed && auth.currentUser?.uid == uid) {
-        _emitSuccess(
-          message: message,
-          failed: failed,
-        );
+        _emitSuccess(message: message, failed: failed);
       }
     }
   }
 
-  Future<bool> updateRequestStatus(
-      String requestId,
-      String newStatus,
-      ) async {
+  Future<bool> updateRequestStatus(String requestId, String newStatus) async {
     String? uid = auth.currentUser?.uid;
 
     if (uid == null || isClosed) return false;
@@ -251,10 +232,7 @@ class RequestsCubit extends Cubit<RequestsStates> {
       pendingOperations.remove(operationKey);
 
       if (!isClosed && auth.currentUser?.uid == uid) {
-        _emitSuccess(
-          message: message,
-          failed: failed,
-        );
+        _emitSuccess(message: message, failed: failed);
       }
     }
   }

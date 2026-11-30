@@ -1,7 +1,9 @@
+import 'package:devsync/core/widgets/devsync_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:devsync/core/theme/app_theme.dart';
+
 import '../cubit/requests_cubit.dart';
 
 /// Top header and segmented tab bar for incoming and sent requests.
@@ -26,23 +28,7 @@ class RequestsHeaderAndTabs extends StatelessWidget {
               // Brand row matching Explore and Create Project
               Row(
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [colors.secondary, colors.primary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.code_rounded,
-                      color: Colors.white,
-                      size: 19,
-                    ),
-                  ),
+                  const DevSyncLogo(size: 34),
                   const SizedBox(width: 10),
                   Text(
                     'DevSync',

@@ -68,11 +68,23 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _selectTab(int index) {
-    if (mounted && index != _currentIndex)
+    if (mounted && index != _currentIndex) {
       setState(() => _currentIndex = index);
+    }
   }
 
   int _currentIndex = 0;
+  int _requestsTab = 0;
+  int _requestsNavigationVersion = 0;
+
+  void _openInboxRequest(bool incoming) {
+    if (!mounted) return;
+    setState(() {
+      _requestsTab = incoming ? 0 : 1;
+      _requestsNavigationVersion++;
+      _currentIndex = 3;
+    });
+  }
 
   final Set<int> _loadedTabs = {0};
 
@@ -83,13 +95,17 @@ class _MainScreenState extends State<MainScreen> {
           onExplore: () => _selectTab(1),
           onMatches: () => _selectTab(2),
           onRequests: () => _selectTab(3),
+          onNotificationRequest: _openInboxRequest,
         );
       case 1:
         return const ExploreScreen();
       case 2:
         return const MatchesScreen();
       case 3:
-        return const RequestsScreen();
+        return RequestsScreen(
+          key: ValueKey(_requestsNavigationVersion),
+          initialTab: _requestsTab,
+        );
       default:
         return const ProfileScreen();
     }

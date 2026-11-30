@@ -4,10 +4,7 @@ import 'package:flutter/material.dart';
 class ExploreBeyondCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const ExploreBeyondCard({
-    super.key,
-    required this.onTap,
-  });
+  const ExploreBeyondCard({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +15,11 @@ class ExploreBeyondCard extends StatelessWidget {
     final textScale = screenWidth / 390;
 
     final backgroundColors = isDark
-        ? [
-      colors.primary.withValues(alpha: 0.16),
-      colors.surface,
-    ]
+        ? [colors.primary.withValues(alpha: 0.16), colors.surface]
         : [
-      colors.primary.withValues(alpha: 0.08),
-      colors.primary.withValues(alpha: 0.04),
-    ];
+            colors.primary.withValues(alpha: 0.08),
+            colors.primary.withValues(alpha: 0.04),
+          ];
 
     return InkWell(
       onTap: onTap,
@@ -43,9 +37,7 @@ class ExploreBeyondCard extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(screenWidth * 0.05),
           border: Border.all(
-            color: colors.primary.withValues(
-              alpha: isDark ? 0.25 : 0.12,
-            ),
+            color: colors.primary.withValues(alpha: isDark ? 0.25 : 0.12),
           ),
         ),
         child: Row(
@@ -54,9 +46,7 @@ class ExploreBeyondCard extends StatelessWidget {
               width: screenWidth * 0.092,
               height: screenSize.height * 0.055,
               child: CustomPaint(
-                painter: _NodesGraphPainter(
-                  primaryColor: colors.primary,
-                ),
+                painter: _NodesGraphPainter(primaryColor: colors.primary),
               ),
             ),
             SizedBox(width: screenWidth * 0.035),
@@ -110,18 +100,13 @@ class ExploreBeyondCard extends StatelessWidget {
 class _NodesGraphPainter extends CustomPainter {
   final Color primaryColor;
 
-  _NodesGraphPainter({
-    required this.primaryColor,
-  });
+  _NodesGraphPainter({required this.primaryColor});
 
   @override
   void paint(Canvas canvas, Size size) {
     final leftPoint = Offset(6, size.height * 0.52);
     final topRightPoint = Offset(size.width - 6, 8);
-    final bottomRightPoint = Offset(
-      size.width - 6,
-      size.height - 8,
-    );
+    final bottomRightPoint = Offset(size.width - 6, size.height - 8);
 
     final linePaint = Paint()
       ..color = primaryColor.withValues(alpha: 0.18)

@@ -6,7 +6,7 @@ import 'package:devsync/features/home/presention/cubit/home_cubit.dart';
 import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 
 import '../../../developers/data/models/developer_match.dart';
-import '../../../growth/growth_screen.dart';
+import 'home_roadmap_card.dart';
 import 'home_header.dart';
 import 'collaboration_activity_section.dart';
 
@@ -17,6 +17,7 @@ class HomeBody extends StatelessWidget {
   final bool matchingFailed, developerFailed;
   final List<DeveloperMatch> developers;
   final VoidCallback? onExplore, onMatches, onRequests;
+  final ValueChanged<bool>? onNotificationRequest;
   const HomeBody({
     super.key,
     required this.user,
@@ -28,11 +29,11 @@ class HomeBody extends StatelessWidget {
     this.onExplore,
     this.onMatches,
     this.onRequests,
+    this.onNotificationRequest,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<DevSyncColors>()!;
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: context.read<HomeCubit>().loadUserData,
@@ -46,54 +47,12 @@ class HomeBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HomeHeader(user: user),
-                    const SizedBox(height: 24),
-                    Container(
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        color: c.surface,
-                        border: Border.all(color: c.border),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.insights_outlined,
-                            color: c.primary,
-                            size: 30,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Build your next skill.',
-                            style: TextStyle(
-                              color: c.textMain,
-                              fontSize: 25,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Find skill gaps in real projects and decide what to learn next.',
-                            style: TextStyle(
-                              color: c.textSecondary,
-                              height: 1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    GrowthScreen(skills: user.skills),
-                              ),
-                            ),
-                            icon: const Icon(Icons.arrow_outward),
-                            label: const Text('My growth plan'),
-                          ),
-                        ],
-                      ),
+                    HomeHeader(
+                      user: user,
+                      onNotificationRequest: onNotificationRequest,
                     ),
+                    const SizedBox(height: 24),
+                    HomeRoadmapCard(skills: user.skills),
                     const SizedBox(height: 18),
                     Row(
                       children: [

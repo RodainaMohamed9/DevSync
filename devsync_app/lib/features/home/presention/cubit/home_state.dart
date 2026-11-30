@@ -11,25 +11,25 @@ class HomeLoadingState extends HomeStates {}
 class HomeEmptyState extends HomeStates {}
 
 class HomeSuccessState extends HomeStates {
- final HomeUserModel user;
- final RecommendationBundle? bundle;
- final bool matchingFailed;
- final List<DeveloperMatch> developers;
- final bool developerFailed;
+  final HomeUserModel user;
+  final RecommendationBundle? bundle;
+  final bool matchingFailed;
+  final List<DeveloperMatch> developers;
+  final bool developerFailed;
 
- HomeSuccessState({
-  required this.user,
-  required this.bundle,
-  this.matchingFailed = false,
-  this.developers = const [],
-  this.developerFailed = false,
- });
+  HomeSuccessState({
+    required this.user,
+    required this.bundle,
+    this.matchingFailed = false,
+    this.developers = const [],
+    this.developerFailed = false,
+  });
 
- List<MatchedProject> get matches => bundle?.matches ?? [];
+  List<MatchedProject> get matches => bundle?.matches ?? [];
 }
 
 class HomeErrorState extends HomeStates {
- final String errorMessage;
+  final String errorMessage;
 
- HomeErrorState(this.errorMessage);
+  HomeErrorState(this.errorMessage);
 }

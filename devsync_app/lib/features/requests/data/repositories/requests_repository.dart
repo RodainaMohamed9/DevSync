@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:developer' as developer;
 
@@ -21,12 +20,10 @@ class RequestsRepository {
     FirebaseAuth? auth,
     ApiClient? apiClient,
     NotificationApi? notificationApi,
-  })  : _firestore =
-            firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _apiClient = apiClient ?? ApiClient(),
-        _notificationApi =
-            notificationApi ?? NotificationApi();
+  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+       _auth = auth ?? FirebaseAuth.instance,
+       _apiClient = apiClient ?? ApiClient(),
+       _notificationApi = notificationApi ?? NotificationApi();
 
   String get _uid {
     final user = _auth.currentUser;
@@ -38,12 +35,10 @@ class RequestsRepository {
     return user.uid;
   }
 
-  CollectionReference<Map<String, dynamic>>
-      get _requests =>
-          _firestore.collection('requests');
+  CollectionReference<Map<String, dynamic>> get _requests =>
+      _firestore.collection('requests');
 
-  Stream<List<CollaborationRequest>>
-      watchIncomingRequests() {
+  Stream<List<CollaborationRequest>> watchIncomingRequests() {
     final uid = _uid;
 
     return _requests
@@ -51,25 +46,17 @@ class RequestsRepository {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      if (_auth.currentUser?.uid != uid) {
-        throw StateError(
-          'Authentication session changed.',
-        );
-      }
+          if (_auth.currentUser?.uid != uid) {
+            throw StateError('Authentication session changed.');
+          }
 
-      return snapshot.docs
-          .map(
-            (doc) => CollaborationRequest.fromMap(
-              doc.data(),
-              doc.id,
-            ),
-          )
-          .toList();
-    });
+          return snapshot.docs
+              .map((doc) => CollaborationRequest.fromMap(doc.data(), doc.id))
+              .toList();
+        });
   }
 
-  Stream<List<CollaborationRequest>>
-      watchSentRequests() {
+  Stream<List<CollaborationRequest>> watchSentRequests() {
     final uid = _uid;
 
     return _requests
@@ -77,26 +64,17 @@ class RequestsRepository {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      if (_auth.currentUser?.uid != uid) {
-        throw StateError(
-          'Authentication session changed.',
-        );
-      }
+          if (_auth.currentUser?.uid != uid) {
+            throw StateError('Authentication session changed.');
+          }
 
-      return snapshot.docs
-          .map(
-            (doc) => CollaborationRequest.fromMap(
-              doc.data(),
-              doc.id,
-            ),
-          )
-          .toList();
-    });
+          return snapshot.docs
+              .map((doc) => CollaborationRequest.fromMap(doc.data(), doc.id))
+              .toList();
+        });
   }
 
-  Future<String> sendRequest({
-    required String projectId,
-  }) async {
+  Future<String> sendRequest({required String projectId}) async {
     final uid = _uid;
 
     if (projectId.trim().isEmpty ||
@@ -107,9 +85,7 @@ class RequestsRepository {
 
     final response = await _apiClient.post(
       '/api/requests',
-      body: {
-        'projectId': projectId,
-      },
+      body: {'projectId': projectId},
     );
 
     final requestId = response['requestId'];
@@ -117,18 +93,11 @@ class RequestsRepository {
     if (response['success'] != true ||
         requestId is! String ||
         requestId.isEmpty) {
-      throw StateError(
-        'Invalid request response.',
-      );
+      throw StateError('Invalid request response.');
     }
 
     if (_auth.currentUser?.uid == uid) {
-      unawaited(
-        _notify(
-          requestId,
-          RequestNotificationEvent.created,
-        ),
-      );
+      unawaited(_notify(requestId, RequestNotificationEvent.created));
     }
 
     return requestId;
@@ -140,8 +109,7 @@ class RequestsRepository {
   }) async {
     final uid = _uid;
 
-    if (requestId.trim().isEmpty ||
-        requestId.contains('/')) {
+    if (requestId.trim().isEmpty || requestId.contains('/')) {
       throw ArgumentError('Invalid request ID.');
     }
 
@@ -151,15 +119,11 @@ class RequestsRepository {
 
     final response = await _apiClient.post(
       '/api/requests/$requestId/status',
-      body: {
-        'status': status,
-      },
+      body: {'status': status},
     );
 
     if (response['success'] != true) {
-      throw StateError(
-        'Unable to update request.',
-      );
+      throw StateError('Unable to update request.');
     }
 
     if (_auth.currentUser?.uid == uid) {
@@ -174,10 +138,7 @@ class RequestsRepository {
     }
   }
 
-  Future<void> _notify(
-    String requestId,
-    RequestNotificationEvent event,
-  ) async {
+  Future<void> _notify(String requestId, RequestNotificationEvent event) async {
     try {
       await _notificationApi.notifyRequestEvent(
         requestId: requestId,

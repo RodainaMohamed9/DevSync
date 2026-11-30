@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:devsync/core/theme/app_theme.dart';
+
 import '../../data/models/request_model.dart';
 import '../cubit/requests_cubit.dart';
 import '../cubit/requests_state.dart';
@@ -10,13 +10,14 @@ import '../widgets/request_card.dart';
 import '../widgets/requests_header_tabs.dart';
 
 class RequestsScreen extends StatelessWidget {
-  const RequestsScreen({super.key});
+  final int initialTab;
+  const RequestsScreen({super.key, this.initialTab = 0});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => RequestsCubit()..loadRequests(),
-      child: const _RequestsBody(),
+      child: _RequestsBody(initialTab: initialTab),
     );
   }
 }
@@ -24,7 +25,8 @@ class RequestsScreen extends StatelessWidget {
 class _RequestsBody extends StatelessWidget {
   static const _accentBlue = Color(0xFF0284C7);
 
-  const _RequestsBody();
+  final int initialTab;
+  const _RequestsBody({required this.initialTab});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,7 @@ class _RequestsBody extends StatelessWidget {
 
     return DefaultTabController(
       length: 2,
+      initialIndex: initialTab,
       child: Scaffold(
         backgroundColor: colors.background,
         body: SafeArea(
@@ -64,9 +67,7 @@ class _RequestsBody extends StatelessWidget {
                     if (state is RequestsInitialState ||
                         state is RequestsLoadingState) {
                       return const Center(
-                        child: CircularProgressIndicator(
-                          color: _accentBlue,
-                        ),
+                        child: CircularProgressIndicator(color: _accentBlue),
                       );
                     }
 
@@ -75,18 +76,14 @@ class _RequestsBody extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: 420,
-                            ),
+                            constraints: const BoxConstraints(maxWidth: 420),
                             child: Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
                                 color: colors.surface,
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
-                                  color: colors.border.withValues(
-                                    alpha: 0.85,
-                                  ),
+                                  color: colors.border.withValues(alpha: 0.85),
                                 ),
                               ),
                               child: Column(
@@ -101,9 +98,7 @@ class _RequestsBody extends StatelessWidget {
                                   Text(
                                     state.errorMessage,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: colors.textMain,
-                                    ),
+                                    style: TextStyle(color: colors.textMain),
                                   ),
                                   const SizedBox(height: 8),
                                   TextButton(
@@ -174,10 +169,7 @@ class _RequestList extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 420),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 32,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               decoration: BoxDecoration(
                 color: colors.surface,
                 borderRadius: BorderRadius.circular(18),
@@ -247,9 +239,7 @@ class _RequestList extends StatelessWidget {
               key: ValueKey(request.requestId),
               request: request,
               incoming: incoming,
-              processing: state.pendingOperations.contains(
-                request.requestId,
-              ),
+              processing: state.pendingOperations.contains(request.requestId),
             ),
           ),
         );

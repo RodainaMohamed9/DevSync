@@ -47,16 +47,18 @@ class _DeveloperMatchesState extends State<_DeveloperMatches> {
         .collection('users')
         .doc(uid)
         .get();
-    if (FirebaseAuth.instance.currentUser?.uid != uid)
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('Session changed');
+    }
     final skills = (doc.data()?['skills'] as List? ?? [])
         .whereType<String>()
         .toList();
     final matches = await DeveloperMatchingService().findMatches(
       mySkills: skills,
     );
-    if (FirebaseAuth.instance.currentUser?.uid != uid)
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('Session changed');
+    }
     return matches;
   }
 
@@ -71,15 +73,17 @@ class _DeveloperMatchesState extends State<_DeveloperMatches> {
   Widget build(BuildContext context) => FutureBuilder<List<DeveloperMatch>>(
     future: _future,
     builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done)
+      if (snapshot.connectionState != ConnectionState.done) {
         return const Center(child: CircularProgressIndicator());
-      if (snapshot.hasError)
+      }
+      if (snapshot.hasError) {
         return Center(
           child: TextButton(
             onPressed: _refresh,
             child: const Text('Unable to load developers. Retry'),
           ),
         );
+      }
       final matches = snapshot.data ?? [];
       return RefreshIndicator(
         onRefresh: _refresh,

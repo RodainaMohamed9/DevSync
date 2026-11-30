@@ -1,4 +1,3 @@
-
 import '../../data/models/request_model.dart';
 
 abstract class RequestsStates {}
@@ -26,8 +25,7 @@ class RequestsSuccessState extends RequestsStates {
     this.operationFailed = false,
   });
 
-  bool get isEmpty =>
-      incomingRequests.isEmpty && sentRequests.isEmpty;
+  bool get isEmpty => incomingRequests.isEmpty && sentRequests.isEmpty;
 
   bool isProcessing(String requestId) {
     return pendingOperations.contains('update:$requestId');

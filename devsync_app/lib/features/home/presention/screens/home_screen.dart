@@ -8,11 +8,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onExplore, onMatches, onRequests;
+  final ValueChanged<bool>? onNotificationRequest;
   const HomeScreen({
     super.key,
     this.onExplore,
     this.onMatches,
     this.onRequests,
+    this.onNotificationRequest,
   });
 
   @override
@@ -51,6 +53,7 @@ class HomeScreen extends StatelessWidget {
                 onExplore: onExplore,
                 onMatches: onMatches,
                 onRequests: onRequests,
+                onNotificationRequest: onNotificationRequest,
                 matches: state.matches,
                 bundle: state.bundle,
                 matchingFailed: state.matchingFailed,

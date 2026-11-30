@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:devsync/core/theme/app_theme.dart';
+
 import '../../data/models/request_model.dart';
 import '../cubit/requests_cubit.dart';
 
@@ -20,10 +21,7 @@ class RequestCard extends StatelessWidget {
     required this.processing,
   });
 
-  Future<void> _confirm(
-    BuildContext context,
-    String status,
-  ) async {
+  Future<void> _confirm(BuildContext context, String status) async {
     final accepted = status == 'accepted';
 
     final confirmed = await showDialog<bool>(
@@ -52,9 +50,10 @@ class RequestCard extends StatelessWidget {
       return;
     }
 
-    await context
-        .read<RequestsCubit>()
-        .updateRequestStatus(request.requestId, status);
+    await context.read<RequestsCubit>().updateRequestStatus(
+      request.requestId,
+      status,
+    );
   }
 
   @override
@@ -73,9 +72,7 @@ class RequestCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.border.withValues(alpha: 0.85),
-        ),
+        border: Border.all(color: colors.border.withValues(alpha: 0.85)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,10 +125,7 @@ class RequestCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'From: ${request.senderName}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.textSecondary,
-                    ),
+                    style: TextStyle(fontSize: 13, color: colors.textSecondary),
                   ),
                 ),
               ],
@@ -140,13 +134,9 @@ class RequestCard extends StatelessWidget {
           if (request.createdAt != null) ...[
             const SizedBox(height: 8),
             Text(
-              MaterialLocalizations.of(context).formatMediumDate(
-                request.createdAt!.toLocal(),
-              ),
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: 12,
-              ),
+              MaterialLocalizations.of(context)
+                  .formatMediumDate(request.createdAt!.toLocal()),
+              style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
           ],
           if (incoming && request.status == 'pending') ...[

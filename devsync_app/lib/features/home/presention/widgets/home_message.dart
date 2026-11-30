@@ -31,10 +31,7 @@ class HomeMessage extends StatelessWidget {
               ),
             ),
             SizedBox(height: screenSize.height * 0.015),
-            TextButton(
-              onPressed: onPressed,
-              child: const Text('Retry'),
-            ),
+            TextButton(onPressed: onPressed, child: const Text('Retry')),
           ],
         ),
       ),

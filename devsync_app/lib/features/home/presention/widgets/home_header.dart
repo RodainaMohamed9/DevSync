@@ -1,11 +1,14 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/home/data/models/home_user_model.dart';
 import 'package:flutter/material.dart';
+import 'package:devsync/features/notifications/presentation/notification_bell.dart';
 
 class HomeHeader extends StatelessWidget {
   final HomeUserModel user;
 
-  const HomeHeader({super.key, required this.user});
+  final ValueChanged<bool>? onNotificationRequest;
+
+  const HomeHeader({super.key, required this.user, this.onNotificationRequest});
 
   String get _firstName {
     final fullName = user.displayName.trim();
@@ -78,7 +81,9 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
+        if (onNotificationRequest != null)
+          NotificationBell(onOpenRequests: onNotificationRequest!),
+        const SizedBox(width: 8),
         CircleAvatar(
           radius: 25,
           backgroundColor: c.elevated,
