@@ -7,11 +7,9 @@ class DeveloperRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  DeveloperRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  DeveloperRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final user = _auth.currentUser;
@@ -32,9 +30,7 @@ class DeveloperRepository {
 
     final text = value.trim();
 
-    return text.length > maxLength
-        ? text.substring(0, maxLength)
-        : text;
+    return text.length > maxLength ? text.substring(0, maxLength) : text;
   }
 
   String _getPhotoUrl(dynamic value) {
@@ -60,10 +56,7 @@ class DeveloperRepository {
   Future<void> publishMyProfile() async {
     final uid = _uid;
 
-    final snapshot = await _firestore
-        .collection('users')
-        .doc(uid)
-        .get();
+    final snapshot = await _firestore.collection('users').doc(uid).get();
 
     final data = snapshot.data();
 
@@ -84,12 +77,12 @@ class DeveloperRepository {
 
     final skills = rawSkills is List
         ? rawSkills
-        .whereType<String>()
-        .map((skill) => _getString(skill, 50))
-        .where((skill) => skill.isNotEmpty)
-        .toSet()
-        .take(50)
-        .toList()
+              .whereType<String>()
+              .map((skill) => _getString(skill, 50))
+              .where((skill) => skill.isNotEmpty)
+              .toSet()
+              .take(50)
+              .toList()
         : <String>[];
 
     final level = _getString(data['level'], 30);
@@ -123,12 +116,7 @@ class DeveloperRepository {
 
     return snapshot.docs
         .where((doc) => doc.id != uid)
-        .map(
-          (doc) => PublicDeveloperModel.fromMap(
-        doc.id,
-        doc.data(),
-      ),
-    )
+        .map((doc) => PublicDeveloperModel.fromMap(doc.id, doc.data()))
         .where((developer) => developer.displayName.isNotEmpty)
         .toList();
   }
@@ -148,9 +136,6 @@ class DeveloperRepository {
 
     if (data == null) return null;
 
-    return PublicDeveloperModel.fromMap(
-      snapshot.id,
-      data,
-    );
+    return PublicDeveloperModel.fromMap(snapshot.id, data);
   }
 }

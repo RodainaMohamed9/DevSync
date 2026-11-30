@@ -1,4 +1,3 @@
-
 class PublicDeveloperModel {
   final String uid;
   final String displayName;
@@ -20,28 +19,18 @@ class PublicDeveloperModel {
     required this.skills,
   });
 
-  factory PublicDeveloperModel.fromMap(
-    String uid,
-    Map<String, dynamic> data,
-  ) {
+  factory PublicDeveloperModel.fromMap(String uid, Map<String, dynamic> data) {
     final rawSkills = data['skills'];
 
     return PublicDeveloperModel(
       uid: uid,
-      displayName:
-          data['displayName']?.toString() ?? '',
-      username:
-          data['username']?.toString() ?? '',
-      githubUsername:
-          data['githubUsername']?.toString() ?? '',
-      photoUrl:
-          data['photoUrl']?.toString() ?? '',
+      displayName: data['displayName']?.toString() ?? '',
+      username: data['username']?.toString() ?? '',
+      githubUsername: data['githubUsername']?.toString() ?? '',
+      photoUrl: data['photoUrl']?.toString() ?? '',
       bio: data['bio']?.toString() ?? '',
-      level:
-          data['level']?.toString() ?? 'Unknown',
-      skills: rawSkills is List
-          ? rawSkills.whereType<String>().toList()
-          : [],
+      level: data['level']?.toString() ?? 'Unknown',
+      skills: rawSkills is List ? rawSkills.whereType<String>().toList() : [],
     );
   }
 }

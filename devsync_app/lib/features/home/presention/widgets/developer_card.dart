@@ -33,20 +33,50 @@ class DeveloperCard extends StatelessWidget {
               CircleAvatar(
                 radius: 25,
                 backgroundColor: colors.elevated,
-                child: Icon(Icons.person, color: colors.textSecondary, size: 30),
+                child: Icon(
+                  Icons.person,
+                  color: colors.textSecondary,
+                  size: 30,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: TextStyle(color: colors.textMain, fontSize: 16, fontWeight: FontWeight.bold)),
-                    Text(username, style: TextStyle(color: colors.textSecondary, fontSize: 13)),
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: colors.textMain,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      username,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: colors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-                      child: Text(level, style: TextStyle(color: colors.secondary, fontSize: 10, fontWeight: FontWeight.bold)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.secondary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        level,
+                        style: TextStyle(
+                          color: colors.secondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -55,7 +85,8 @@ class DeveloperCard extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   SizedBox(
-                    width: 45, height: 45,
+                    width: 45,
+                    height: 45,
                     child: CircularProgressIndicator(
                       value: matchScore / 100,
                       backgroundColor: colors.elevated,
@@ -63,49 +94,126 @@ class DeveloperCard extends StatelessWidget {
                       strokeWidth: 4,
                     ),
                   ),
-                  Text('$matchScore%', style: TextStyle(color: colors.success, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text(
+                    '$matchScore%',
+                    style: TextStyle(
+                      color: colors.success,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 16),
+          const Text('Shared skills'),
           Wrap(
-            spacing: 8, runSpacing: 8,
-            children: skills.map((s) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: colors.elevated, borderRadius: BorderRadius.circular(8)),
-              child: Text(s, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
-            )).toList(),
+            spacing: 8,
+            runSpacing: 8,
+            children: match.sharedSkills
+                .map(
+                  (s) => Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.elevated,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      s,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
           ),
           const SizedBox(height: 16),
-          Text(reason, style: TextStyle(color: colors.secondary, fontSize: 13, fontStyle: FontStyle.italic)),
+          if (match.additionalSkills.isNotEmpty) ...[
+            const Text('Complementary profile skills'),
+            Wrap(
+              spacing: 6,
+              children: match.additionalSkills
+                  .map((s) => Chip(label: Text(s)))
+                  .toList(),
+            ),
+          ],
+          Text(
+            'Skill overlap: $matchScore%. Based on shared skills divided by all distinct skills; not a prediction of teamwork.',
+            style: TextStyle(
+              color: colors.secondary,
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () async {
               try {
-                final profile = await DeveloperRepository().getDeveloper(match.developer.uid);
+                final profile = await DeveloperRepository().getDeveloper(
+                  match.developer.uid,
+                );
                 if (!context.mounted) return;
                 if (profile == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile no longer discoverable.')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Profile no longer discoverable.'),
+                    ),
+                  );
                   return;
                 }
-                await showDialog<void>(context: context, builder: (context) => AlertDialog(
-                  title: Text(profile.displayName),
-                  content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('@${profile.username}'), Text(profile.level), Text(profile.bio), Text(profile.skills.join(', ')), if (profile.githubUsername.isNotEmpty) SelectableText('GitHub: ${profile.githubUsername}')])),
-                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
-                ));
+                await showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text(profile.displayName),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('@${profile.username}'),
+                          Text(profile.level),
+                          Text(profile.bio),
+                          Text(profile.skills.join(', ')),
+                          if (profile.githubUsername.isNotEmpty)
+                            SelectableText('GitHub: ${profile.githubUsername}'),
+                        ],
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                );
               } catch (_) {
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Unable to load profile.')));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Unable to load profile.')),
+                  );
+                }
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: colors.primary.withOpacity(0.2),
+              backgroundColor: colors.primary.withValues(alpha: 0.2),
               foregroundColor: colors.primary,
               elevation: 0,
               minimumSize: const Size(double.infinity, 45),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: const Text('View Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'View Profile',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
