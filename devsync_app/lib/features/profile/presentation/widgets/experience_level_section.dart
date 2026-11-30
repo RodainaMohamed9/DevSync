@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/profile/presentation/widgets/section_title.dart';
 import 'package:flutter/material.dart';
@@ -57,10 +56,7 @@ class ExperienceLevelSection extends StatelessWidget {
               ),
             ),
             items: ['Beginner', 'Mid-level', 'Senior'].map((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
+              return DropdownMenuItem<String>(value: value, child: Text(value));
             }).toList(),
             onChanged: onChanged,
           )
@@ -71,7 +67,7 @@ class ExperienceLevelSection extends StatelessWidget {
               vertical: screenWidth * 0.015,
             ),
             decoration: BoxDecoration(
-              color: colors.secondary.withOpacity(0.15),
+              color: colors.secondary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(screenWidth * 0.05),
             ),
             child: Text(

@@ -1,4 +1,5 @@
 import 'recommendation_feedback.dart';
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/projects/data/models/discovery_project.dart';
 import 'package:devsync/features/projects/presentation/screens/project_details_screen.dart';
@@ -34,7 +35,10 @@ class RecommendationCard extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => BlocProvider.value(
           value: savedCubit,
-          child: ProjectDetailsScreen(project: selectedProject, recommendation: recommendation),
+          child: ProjectDetailsScreen(
+            project: selectedProject,
+            recommendation: recommendation,
+          ),
         ),
       ),
     );
@@ -44,8 +48,9 @@ class RecommendationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final difficulty =
-        (projectData['difficulty'] ?? 'Unknown').toString().toUpperCase();
+    final difficulty = (projectData['difficulty'] ?? 'Unknown')
+        .toString()
+        .toUpperCase();
     final unknown = difficulty == 'UNKNOWN';
     final skills = (projectData['skills'] as List? ?? [])
         .whereType<String>()
@@ -100,13 +105,19 @@ class RecommendationCard extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: unknown ? colors.textSecondary : colors.success,
+                              color: unknown
+                                  ? colors.textSecondary
+                                  : colors.success,
                               shape: BoxShape.circle,
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            unknown ? (project?.isExternal == true ? 'GITHUB PROJECT' : 'DIFFICULTY NOT SPECIFIED') : difficulty,
+                            unknown
+                                ? (project?.isExternal == true
+                                      ? 'GITHUB PROJECT'
+                                      : 'DIFFICULTY NOT SPECIFIED')
+                                : difficulty,
                             style: TextStyle(
                               color: colors.textSecondary,
                               fontSize: 11,
@@ -140,7 +151,8 @@ class RecommendationCard extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+                          color: const Color(0xFF0EA5E9)
+                              .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
@@ -295,8 +307,14 @@ class RecommendationCard extends StatelessWidget {
 
                   const SizedBox(height: 14),
 
-                  if (project != null && recommendation != null && result != null)
-                    RecommendationFeedback(project: project!, recommendation: recommendation!, result: result!),
+                  if (project != null &&
+                      recommendation != null &&
+                      result != null)
+                    RecommendationFeedback(
+                      project: project!,
+                      recommendation: recommendation!,
+                      result: result!,
+                    ),
                   // Bottom Action Link: Explore project ->
                   InkWell(
                     onTap: project == null ? null : () => _openDetails(context),

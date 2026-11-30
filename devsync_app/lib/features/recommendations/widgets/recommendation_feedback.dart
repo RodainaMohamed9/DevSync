@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../projects/data/models/discovery_project.dart';
@@ -20,14 +19,11 @@ class RecommendationFeedback extends StatefulWidget {
   });
 
   @override
-  State<RecommendationFeedback> createState() =>
-      _RecommendationFeedbackState();
+  State<RecommendationFeedback> createState() => _RecommendationFeedbackState();
 }
 
-class _RecommendationFeedbackState
-    extends State<RecommendationFeedback> {
-  final FeedbackRepository _repository =
-      FeedbackRepository();
+class _RecommendationFeedbackState extends State<RecommendationFeedback> {
+  final FeedbackRepository _repository = FeedbackRepository();
 
   late Stream<bool?> _feedbackStream;
 
@@ -47,25 +43,17 @@ class _RecommendationFeedbackState
   }
 
   @override
-  void didUpdateWidget(
-    covariant RecommendationFeedback oldWidget,
-  ) {
+  void didUpdateWidget(covariant RecommendationFeedback oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.project.uniqueKey !=
-            widget.project.uniqueKey ||
-        oldWidget.result.promptVersion !=
-            widget.result.promptVersion ||
-        oldWidget.result.source !=
-            widget.result.source) {
+    if (oldWidget.project.uniqueKey != widget.project.uniqueKey ||
+        oldWidget.result.promptVersion != widget.result.promptVersion ||
+        oldWidget.result.source != widget.result.source) {
       _initializeStream();
     }
   }
 
-  Future<void> _submit(
-    bool liked,
-    bool? currentFeedback,
-  ) async {
+  Future<void> _submit(bool liked, bool? currentFeedback) async {
     if (_busy) return;
 
     setState(() => _busy = true);
@@ -88,11 +76,7 @@ class _RecommendationFeedbackState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Unable to submit feedback.',
-          ),
-        ),
+        const SnackBar(content: Text('Unable to submit feedback.')),
       );
     } finally {
       if (mounted) {
@@ -107,16 +91,13 @@ class _RecommendationFeedbackState
       stream: _feedbackStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Text(
-            'Feedback temporarily unavailable.',
-          );
+          return const Text('Feedback temporarily unavailable.');
         }
 
         final current = snapshot.data;
 
-        final disabled = _busy ||
-            snapshot.connectionState ==
-                ConnectionState.waiting;
+        final disabled =
+            _busy || snapshot.connectionState == ConnectionState.waiting;
 
         return Row(
           children: [
@@ -128,24 +109,16 @@ class _RecommendationFeedbackState
             ),
             IconButton(
               tooltip: 'Helpful',
-              onPressed: disabled
-                  ? null
-                  : () => _submit(true, current),
+              onPressed: disabled ? null : () => _submit(true, current),
               icon: Icon(
-                current == true
-                    ? Icons.thumb_up
-                    : Icons.thumb_up_outlined,
+                current == true ? Icons.thumb_up : Icons.thumb_up_outlined,
               ),
             ),
             IconButton(
               tooltip: 'Not helpful',
-              onPressed: disabled
-                  ? null
-                  : () => _submit(false, current),
+              onPressed: disabled ? null : () => _submit(false, current),
               icon: Icon(
-                current == false
-                    ? Icons.thumb_down
-                    : Icons.thumb_down_outlined,
+                current == false ? Icons.thumb_down : Icons.thumb_down_outlined,
               ),
             ),
           ],

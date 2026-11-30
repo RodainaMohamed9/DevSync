@@ -1,4 +1,3 @@
-
 import '../../projects/data/models/discovery_project.dart';
 
 abstract class ExploreStates {}
@@ -7,11 +6,7 @@ class ExploreInitialState extends ExploreStates {}
 
 class ExploreLoadingState extends ExploreStates {}
 
-enum ExploreSourceFilter {
-  all,
-  devsync,
-  github,
-}
+enum ExploreSourceFilter { all, devsync, github }
 
 class ExploreSuccessState extends ExploreStates {
   final List<DiscoveryProject> projects;
@@ -30,8 +25,7 @@ class ExploreSuccessState extends ExploreStates {
     required this.devSyncUnavailable,
   });
 
-  bool get hasPartialFailure =>
-      githubUnavailable || devSyncUnavailable;
+  bool get hasPartialFailure => githubUnavailable || devSyncUnavailable;
 
   List<DiscoveryProject> get filteredProjects {
     final search = query.trim().toLowerCase();
@@ -39,10 +33,10 @@ class ExploreSuccessState extends ExploreStates {
     return projects.where((project) {
       final matchesSource =
           sourceFilter == ExploreSourceFilter.all ||
-              (sourceFilter == ExploreSourceFilter.devsync &&
-                  project.source == ProjectSource.devsync) ||
-              (sourceFilter == ExploreSourceFilter.github &&
-                  project.source == ProjectSource.github);
+          (sourceFilter == ExploreSourceFilter.devsync &&
+              project.source == ProjectSource.devsync) ||
+          (sourceFilter == ExploreSourceFilter.github &&
+              project.source == ProjectSource.github);
 
       final matchesDifficulty =
           difficulty == null || project.difficulty == difficulty;

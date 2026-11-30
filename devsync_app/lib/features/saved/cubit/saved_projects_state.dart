@@ -1,4 +1,3 @@
-
 import '../data/models/saved_project_model.dart';
 
 abstract class SavedProjectsStates {
@@ -18,9 +17,7 @@ class SavedProjectsLoadingState extends SavedProjectsStates {}
 class SavedProjectsEmptyState extends SavedProjectsStates {
   final Set<String> pendingProjects;
 
-  SavedProjectsEmptyState({
-    this.pendingProjects = const {},
-  });
+  SavedProjectsEmptyState({this.pendingProjects = const {}});
 
   @override
   bool isPending(String uniqueKey) {
@@ -41,9 +38,7 @@ class SavedProjectsSuccessState extends SavedProjectsStates {
 
   @override
   bool isSaved(String uniqueKey) {
-    return projects.any(
-          (item) => item.project.uniqueKey == uniqueKey,
-    );
+    return projects.any((item) => item.project.uniqueKey == uniqueKey);
   }
 
   @override
@@ -55,7 +50,5 @@ class SavedProjectsSuccessState extends SavedProjectsStates {
 class SavedProjectsErrorState extends SavedProjectsStates {
   final String message;
 
-  SavedProjectsErrorState({
-    required this.message,
-  });
+  SavedProjectsErrorState({required this.message});
 }

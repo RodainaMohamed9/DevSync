@@ -48,43 +48,43 @@ class ProfileCubit extends Cubit<ProfileStates> {
         .snapshots()
         .listen(
           (snapshot) {
-        if (!_isActive(uid)) return;
+            if (!_isActive(uid)) return;
 
-        final data = snapshot.data();
+            final data = snapshot.data();
 
-        if (data == null) {
-          emit(ProfileErrorState('User data not found'));
-          return;
-        }
+            if (data == null) {
+              emit(ProfileErrorState('User data not found'));
+              return;
+            }
 
-        emit(ProfileSuccessState(data));
+            emit(ProfileSuccessState(data));
 
-        final githubUsername =
-            data['githubUsername']?.toString().trim() ?? '';
+            final githubUsername =
+                data['githubUsername']?.toString().trim() ?? '';
 
-        final skills = _readSkills(data['skills']);
+            final skills = _readSkills(data['skills']);
 
-        final syncKey = '$uid:$githubUsername';
+            final syncKey = '$uid:$githubUsername';
 
-        if (githubUsername.isNotEmpty &&
-            skills.isEmpty &&
-            _attemptedGithubSyncs.add(syncKey)) {
-          unawaited(_syncGithub(uid, githubUsername));
-        }
-      },
-      onError: (Object error, StackTrace stackTrace) {
-        developer.log(
-          'Profile stream failed',
-          name: 'DevSync.Profile',
-          error: error,
-          stackTrace: stackTrace,
+            if (githubUsername.isNotEmpty &&
+                skills.isEmpty &&
+                _attemptedGithubSyncs.add(syncKey)) {
+              unawaited(_syncGithub(uid, githubUsername));
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            developer.log(
+              'Profile stream failed',
+              name: 'DevSync.Profile',
+              error: error,
+              stackTrace: stackTrace,
+            );
+
+            if (_isActive(uid)) {
+              emit(ProfileErrorState('Unable to load your profile.'));
+            }
+          },
         );
-
-        if (_isActive(uid)) {
-          emit(ProfileErrorState('Unable to load your profile.'));
-        }
-      },
-    );
   }
 
   List<String> _readSkills(dynamic value) {

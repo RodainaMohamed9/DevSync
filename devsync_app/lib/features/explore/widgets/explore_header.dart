@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_logo.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -6,10 +7,7 @@ import '../../projects/presentation/screens/create_project_screen.dart';
 class ExploreHeader extends StatelessWidget {
   final Future<void> Function() onProjectCreated;
 
-  const ExploreHeader({
-    super.key,
-    required this.onProjectCreated,
-  });
+  const ExploreHeader({super.key, required this.onProjectCreated});
 
   @override
   Widget build(BuildContext context) {
@@ -26,23 +24,7 @@ class ExploreHeader extends StatelessWidget {
               // Brand Header
               Row(
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [colors.secondary, colors.primary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.code_rounded,
-                      color: Colors.white,
-                      size: 19,
-                    ),
-                  ),
+                  const DevSyncLogo(size: 34),
                   const SizedBox(width: 10),
                   Text(
                     'DevSync',

@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -26,9 +25,7 @@ class SettingsToggle extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
-      margin: EdgeInsets.only(
-        bottom: screenHeight * 0.015,
-      ),
+      margin: EdgeInsets.only(bottom: screenHeight * 0.015),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(screenWidth * 0.04),

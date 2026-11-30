@@ -19,12 +19,9 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: colors.background,
         body: BlocBuilder<ProfileCubit, ProfileStates>(
           builder: (context, state) {
-            if (state is ProfileInitialState ||
-                state is ProfileLoadingState) {
+            if (state is ProfileInitialState || state is ProfileLoadingState) {
               return Center(
-                child: CircularProgressIndicator(
-                  color: colors.primary,
-                ),
+                child: CircularProgressIndicator(color: colors.primary),
               );
             }
 

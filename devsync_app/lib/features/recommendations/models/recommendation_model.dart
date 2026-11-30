@@ -1,4 +1,3 @@
-
 class Recommendation {
   final String projectId;
   final int score;
@@ -15,39 +14,27 @@ class Recommendation {
     this.missingSkills = const [],
   });
 
-  factory Recommendation.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory Recommendation.fromJson(Map<String, dynamic> json) {
     final score = json['score'];
 
     return Recommendation(
-      projectId: json['projectId'] is String
-          ? json['projectId'] as String
-          : '',
+      projectId: json['projectId'] is String ? json['projectId'] as String : '',
 
       score: score is num && score.isFinite
           ? score.round().clamp(0, 100).toInt()
           : 0,
 
-      reason: json['reason'] is String
-          ? json['reason'] as String
-          : '',
+      reason: json['reason'] is String ? json['reason'] as String : '',
 
-      matchedSkills: _parseSkills(
-        json['matchedSkills'],
-      ),
+      matchedSkills: _parseSkills(json['matchedSkills']),
 
-      missingSkills: _parseSkills(
-        json['missingSkills'],
-      ),
+      missingSkills: _parseSkills(json['missingSkills']),
     );
   }
 
   static List<String> _parseSkills(dynamic value) {
     return value is List
-        ? List.unmodifiable(
-            value.whereType<String>(),
-          )
+        ? List.unmodifiable(value.whereType<String>())
         : const [];
   }
 

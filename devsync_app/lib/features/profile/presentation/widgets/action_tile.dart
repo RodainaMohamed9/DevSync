@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -24,9 +23,7 @@ class ActionTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(
-          bottom: screenHeight * 0.02,
-        ),
+        margin: EdgeInsets.only(bottom: screenHeight * 0.02),
         padding: EdgeInsets.symmetric(
           horizontal: screenWidth * 0.04,
           vertical: screenHeight * 0.018,

@@ -1,4 +1,3 @@
-
 import 'dart:developer' as developer;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,19 +8,15 @@ import 'recommendation_state.dart';
 class RecommendationCubit extends Cubit<RecommendationStates> {
   final RecommendationRepository repository;
 
-  RecommendationCubit({
-    RecommendationRepository? repository,
-  })  : repository =
-      repository ?? RecommendationRepository.instance,
-        super(RecommendationInitialState());
+  RecommendationCubit({RecommendationRepository? repository})
+    : repository = repository ?? RecommendationRepository.instance,
+      super(RecommendationInitialState());
 
   RecommendationBundle? bundle;
 
   int requestVersion = 0;
 
-  Future<void> fetchRecommendations([
-    Map<String, dynamic>? userProfile,
-  ]) async {
+  Future<void> fetchRecommendations([Map<String, dynamic>? userProfile]) async {
     if (isClosed || state is RecommendationLoadingState) return;
 
     int version = ++requestVersion;
@@ -38,9 +33,7 @@ class RecommendationCubit extends Cubit<RecommendationStates> {
         return;
       }
 
-      emit(RecommendationSuccessState(
-        bundle: bundle!,
-      ));
+      emit(RecommendationSuccessState(bundle: bundle!));
     } catch (error, stackTrace) {
       developer.log(
         'Failed to load recommendations.',
@@ -53,9 +46,11 @@ class RecommendationCubit extends Cubit<RecommendationStates> {
 
       bundle = null;
 
-      emit(RecommendationErrorState(
-        'Unable to load recommendations. Please try again.',
-      ));
+      emit(
+        RecommendationErrorState(
+          'Unable to load recommendations. Please try again.',
+        ),
+      );
     }
   }
 

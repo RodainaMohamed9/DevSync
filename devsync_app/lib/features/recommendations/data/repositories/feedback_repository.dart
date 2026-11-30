@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -11,12 +10,9 @@ class FeedbackRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  FeedbackRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore =
-            firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  FeedbackRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final user = _auth.currentUser;
@@ -34,9 +30,7 @@ class FeedbackRepository {
     required String promptVersion,
     required RecommendationSource source,
   }) {
-    final id = Uri.encodeComponent(
-      '$uniqueKey|$promptVersion|${source.name}',
-    );
+    final id = Uri.encodeComponent('$uniqueKey|$promptVersion|${source.name}');
 
     return _firestore
         .collection('users')

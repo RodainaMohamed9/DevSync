@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,10 +8,7 @@ import '../cubit/saved_projects_state.dart';
 class SaveProjectButton extends StatelessWidget {
   final DiscoveryProject project;
 
-  const SaveProjectButton({
-    super.key,
-    required this.project,
-  });
+  const SaveProjectButton({super.key, required this.project});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +24,8 @@ class SaveProjectButton extends StatelessWidget {
 
         final pending = state.isPending(project.uniqueKey);
 
-        final ready = state is SavedProjectsSuccessState ||
+        final ready =
+            state is SavedProjectsSuccessState ||
             state is SavedProjectsEmptyState;
 
         return IconButton(
@@ -41,39 +38,35 @@ class SaveProjectButton extends StatelessWidget {
           onPressed: !ready || pending
               ? null
               : () async {
-            final success = await context
-                .read<SavedProjectsCubit>()
-                .toggleProject(project);
+                  final success = await context
+                      .read<SavedProjectsCubit>()
+                      .toggleProject(project);
 
-            if (!context.mounted) return;
+                  if (!context.mounted) return;
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  !success
-                      ? 'Unable to update saved projects.'
-                      : saved
-                      ? 'Project removed.'
-                      : 'Project saved.',
-                ),
-              ),
-            );
-          },
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        !success
+                            ? 'Unable to update saved projects.'
+                            : saved
+                            ? 'Project removed.'
+                            : 'Project saved.',
+                      ),
+                    ),
+                  );
+                },
           icon: pending
               ? SizedBox(
-            width: progressSize,
-            height: progressSize,
-            child: const CircularProgressIndicator(
-              strokeWidth: 2,
-            ),
-          )
+                  width: progressSize,
+                  height: progressSize,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
+                )
               : Icon(
-            saved ? Icons.bookmark : Icons.bookmark_border,
-            size: iconSize,
-            color: saved
-                ? Theme.of(context).colorScheme.primary
-                : null,
-          ),
+                  saved ? Icons.bookmark : Icons.bookmark_border,
+                  size: iconSize,
+                  color: saved ? Theme.of(context).colorScheme.primary : null,
+                ),
         );
       },
     );

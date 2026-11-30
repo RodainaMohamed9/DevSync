@@ -11,10 +11,7 @@ class MatchedProject {
   final DiscoveryProject project;
   final Recommendation recommendation;
 
-  const MatchedProject({
-    required this.project,
-    required this.recommendation,
-  });
+  const MatchedProject({required this.project, required this.recommendation});
 }
 
 class RecommendationBundle {
@@ -35,8 +32,7 @@ class RecommendationRepository {
   final DiscoveryRepository _discoveryRepository;
   final AIService _aiService;
 
-  static final RecommendationRepository instance =
-  RecommendationRepository();
+  static final RecommendationRepository instance = RecommendationRepository();
 
   final Map<String, Future<RecommendationBundle>> _pending = {};
 
@@ -45,27 +41,21 @@ class RecommendationRepository {
     FirebaseFirestore? firestore,
     DiscoveryRepository? discoveryRepository,
     AIService? aiService,
-  })  : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance,
-        _discoveryRepository =
-            discoveryRepository ?? DiscoveryRepository(),
-        _aiService = aiService ?? AIService();
+  }) : _auth = auth ?? FirebaseAuth.instance,
+       _firestore = firestore ?? FirebaseFirestore.instance,
+       _discoveryRepository = discoveryRepository ?? DiscoveryRepository(),
+       _aiService = aiService ?? AIService();
 
   Future<RecommendationBundle> getRecommendations() {
     final user = _auth.currentUser;
 
     if (user == null || !user.emailVerified) {
-      return Future.error(
-        StateError('Verified account required.'),
-      );
+      return Future.error(StateError('Verified account required.'));
     }
 
     final uid = user.uid;
 
-    return _pending.putIfAbsent(
-      uid,
-          () => _loadAndClearPending(uid),
-    );
+    return _pending.putIfAbsent(uid, () => _loadAndClearPending(uid));
   }
 
   Future<RecommendationBundle> _loadAndClearPending(String uid) async {
@@ -77,10 +67,7 @@ class RecommendationRepository {
   }
 
   Future<RecommendationBundle> _loadRecommendations(String uid) async {
-    final snapshot = await _firestore
-        .collection('users')
-        .doc(uid)
-        .get();
+    final snapshot = await _firestore.collection('users').doc(uid).get();
 
     final data = snapshot.data();
 
@@ -99,9 +86,7 @@ class RecommendationRepository {
     _checkAuthentication(uid);
 
     if (discovery.allSourcesUnavailable) {
-      throw StateError(
-        'Project sources are temporarily unavailable.',
-      );
+      throw StateError('Project sources are temporarily unavailable.');
     }
 
     final result = await _getRecommendationResult(
@@ -134,10 +119,7 @@ class RecommendationRepository {
             .toList(),
       );
     } catch (_) {
-      return _buildLocalRecommendations(
-        skills: skills,
-        projects: projects,
-      );
+      return _buildLocalRecommendations(skills: skills, projects: projects);
     }
   }
 
@@ -157,10 +139,7 @@ class RecommendationRepository {
       if (project == null) continue;
 
       matches.add(
-        MatchedProject(
-          project: project,
-          recommendation: recommendation,
-        ),
+        MatchedProject(project: project, recommendation: recommendation),
       );
     }
 
@@ -186,9 +165,7 @@ class RecommendationRepository {
           .intersection(developerSkills)
           .toList();
 
-      final missingSkills = requiredSkills
-          .difference(developerSkills)
-          .toList();
+      final missingSkills = requiredSkills.difference(developerSkills).toList();
 
       final score = requiredSkills.isEmpty
           ? 0

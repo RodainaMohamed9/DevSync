@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,10 +20,9 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
 
   String? errorMessage;
 
-  SavedProjectsCubit({
-    SavedProjectsRepository? repository,
-  })  : _repository = repository ?? SavedProjectsRepository(),
-        super(SavedProjectsInitialState());
+  SavedProjectsCubit({SavedProjectsRepository? repository})
+    : _repository = repository ?? SavedProjectsRepository(),
+      super(SavedProjectsInitialState());
 
   Future<void> loadSavedProjects() async {
     if (isClosed || state is SavedProjectsLoadingState) return;
@@ -39,7 +37,7 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
       if (isClosed || version != requestVersion) return;
 
       subscription = _repository.watchSavedProjects().listen(
-            (savedProjects) {
+        (savedProjects) {
           if (isClosed || version != requestVersion) return;
 
           projects = List.unmodifiable(savedProjects);
@@ -52,11 +50,7 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
 
           errorMessage = 'Unable to load saved projects.';
 
-          emit(
-            SavedProjectsErrorState(
-              message: errorMessage!,
-            ),
-          );
+          emit(SavedProjectsErrorState(message: errorMessage!));
         },
       );
     } catch (_) {
@@ -64,17 +58,11 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
 
       errorMessage = 'Unable to load saved projects.';
 
-      emit(
-        SavedProjectsErrorState(
-          message: errorMessage!,
-        ),
-      );
+      emit(SavedProjectsErrorState(message: errorMessage!));
     }
   }
 
-  Future<bool> toggleProject(
-      DiscoveryProject project,
-      ) async {
+  Future<bool> toggleProject(DiscoveryProject project) async {
     if (isClosed ||
         (state is! SavedProjectsSuccessState &&
             state is! SavedProjectsEmptyState) ||
@@ -83,14 +71,9 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
     }
 
     final key = project.uniqueKey;
-    final wasSaved = projects.any(
-          (item) => item.project.uniqueKey == key,
-    );
+    final wasSaved = projects.any((item) => item.project.uniqueKey == key);
 
-    pendingProjects = {
-      ...pendingProjects,
-      key,
-    };
+    pendingProjects = {...pendingProjects, key};
 
     errorMessage = null;
 
@@ -114,9 +97,7 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
       return false;
     } finally {
       if (!isClosed) {
-        pendingProjects = {
-          ...pendingProjects,
-        }..remove(key);
+        pendingProjects = {...pendingProjects}..remove(key);
 
         _emitSuccess();
       }
@@ -127,11 +108,7 @@ class SavedProjectsCubit extends Cubit<SavedProjectsStates> {
     if (isClosed) return;
 
     if (projects.isEmpty) {
-      emit(
-        SavedProjectsEmptyState(
-          pendingProjects: pendingProjects,
-        ),
-      );
+      emit(SavedProjectsEmptyState(pendingProjects: pendingProjects));
     } else {
       emit(
         SavedProjectsSuccessState(

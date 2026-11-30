@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,10 +8,7 @@ import '../cubit/explore_state.dart';
 class ExploreSearchFilters extends StatelessWidget {
   final ExploreSuccessState state;
 
-  const ExploreSearchFilters({
-    super.key,
-    required this.state,
-  });
+  const ExploreSearchFilters({super.key, required this.state});
 
   String _sourceLabel(ExploreSourceFilter source) {
     switch (source) {
@@ -33,7 +29,7 @@ class ExploreSearchFilters extends StatelessWidget {
 
     final activeFiltersCount =
         (state.sourceFilter != ExploreSourceFilter.all ? 1 : 0) +
-            (state.difficulty != null ? 1 : 0);
+        (state.difficulty != null ? 1 : 0);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -53,10 +49,7 @@ class ExploreSearchFilters extends StatelessWidget {
                 ),
                 child: TextField(
                   onChanged: cubit.search,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colors.textMain,
-                  ),
+                  style: TextStyle(fontSize: 14, color: colors.textMain),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -227,20 +220,21 @@ class ExploreSearchFilters extends StatelessWidget {
                                 ? accentBlue
                                 : colors.textSecondary,
                           ),
-                          items: [
-                            'All',
-                            'Beginner',
-                            'Intermediate',
-                            'Advanced',
-                            'Unknown',
-                          ].map((value) {
-                            return DropdownMenuItem(
-                              value: value,
-                              child: Text(
-                                value == 'All' ? 'Level: All' : value,
-                              ),
-                            );
-                          }).toList(),
+                          items:
+                              [
+                                'All',
+                                'Beginner',
+                                'Intermediate',
+                                'Advanced',
+                                'Unknown',
+                              ].map((value) {
+                                return DropdownMenuItem(
+                                  value: value,
+                                  child: Text(
+                                    value == 'All' ? 'Level: All' : value,
+                                  ),
+                                );
+                              }).toList(),
                           onChanged: (value) {
                             cubit.filterByDifficulty(
                               value == 'All' ? null : value,
@@ -270,9 +264,7 @@ class ExploreSearchFilters extends StatelessWidget {
                             color: colors.textMain,
                           ),
                         ),
-                        const TextSpan(
-                          text: 'based on your filters',
-                        ),
+                        const TextSpan(text: 'based on your filters'),
                       ],
                     ),
                   ),

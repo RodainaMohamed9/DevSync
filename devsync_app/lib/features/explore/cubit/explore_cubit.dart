@@ -1,4 +1,3 @@
-
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,9 +15,8 @@ class ExploreCubit extends Cubit<ExploreStates> {
 
   FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-  ExploreCubit({
-    DiscoveryRepository? repository,
-  }) : super(ExploreInitialState()) {
+  ExploreCubit({DiscoveryRepository? repository})
+    : super(ExploreInitialState()) {
     if (repository != null) {
       this.repository = repository;
     }
@@ -56,10 +54,7 @@ class ExploreCubit extends Cubit<ExploreStates> {
 
       final uid = user.uid;
 
-      final snapshot = await firestore
-          .collection('users')
-          .doc(uid)
-          .get();
+      final snapshot = await firestore.collection('users').doc(uid).get();
 
       if (!_isActive(uid, version)) return;
 
@@ -75,9 +70,7 @@ class ExploreCubit extends Cubit<ExploreStates> {
           ? rawSkills.whereType<String>().toList()
           : <String>[];
 
-      final result = await repository.discoverProjects(
-        skills: skills,
-      );
+      final result = await repository.discoverProjects(skills: skills);
 
       if (!_isActive(uid, version)) return;
 
@@ -86,9 +79,7 @@ class ExploreCubit extends Cubit<ExploreStates> {
         devSyncUnavailable = true;
         hasLoadedData = false;
 
-        emit(
-          ExploreErrorState('Project sources are unavailable.'),
-        );
+        emit(ExploreErrorState('Project sources are unavailable.'));
 
         return;
       }
@@ -112,11 +103,7 @@ class ExploreCubit extends Cubit<ExploreStates> {
 
       if (isClosed || version != requestVersion) return;
 
-      emit(
-        ExploreErrorState(
-          'Unable to load projects. Please try again.',
-        ),
-      );
+      emit(ExploreErrorState('Unable to load projects. Please try again.'));
     }
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -21,9 +20,7 @@ class GithubConnectionCard extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
-      margin: EdgeInsets.only(
-        bottom: screenHeight * 0.02,
-      ),
+      margin: EdgeInsets.only(bottom: screenHeight * 0.02),
       padding: EdgeInsets.symmetric(
         horizontal: screenWidth * 0.04,
         vertical: screenHeight * 0.018,
@@ -68,9 +65,7 @@ class GithubConnectionCard extends StatelessWidget {
                 Text(
                   isConnected ? '@$githubUsername' : 'Not connected yet',
                   style: TextStyle(
-                    color: isConnected
-                        ? colors.success
-                        : colors.textSecondary,
+                    color: isConnected ? colors.success : colors.textSecondary,
                     fontSize: screenWidth * 0.0325,
                   ),
                 ),

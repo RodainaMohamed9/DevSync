@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../projects/data/models/discovery_project.dart';
@@ -18,10 +17,7 @@ class SavedProjectModel {
     return Uri.encodeComponent(uniqueKey);
   }
 
-  factory SavedProjectModel.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory SavedProjectModel.fromMap(String id, Map<String, dynamic> data) {
     final source = data['source'] == 'github'
         ? ProjectSource.github
         : ProjectSource.devsync;
@@ -31,9 +27,7 @@ class SavedProjectModel {
 
     return SavedProjectModel(
       id: id,
-      savedAt: timestamp is Timestamp
-          ? timestamp.toDate()
-          : null,
+      savedAt: timestamp is Timestamp ? timestamp.toDate() : null,
       project: DiscoveryProject(
         projectId: data['projectId'] as String,
         source: source,
@@ -42,32 +36,24 @@ class SavedProjectModel {
             : null,
         ownerName: data['ownerName']?.toString() ?? '',
         title: data['title']?.toString() ?? '',
-        description:
-            data['description']?.toString() ?? '',
+        description: data['description']?.toString() ?? '',
         requiredSkills: rawSkills is List
             ? rawSkills.whereType<String>().toList()
             : [],
-        difficulty:
-            data['difficulty']?.toString() ?? 'Unknown',
-        contributionType:
-            data['contributionType']?.toString() ??
-                'General',
-        repositoryUrl:
-            data['repositoryUrl']?.toString() ?? '',
+        difficulty: data['difficulty']?.toString() ?? 'Unknown',
+        contributionType: data['contributionType']?.toString() ?? 'General',
+        repositoryUrl: data['repositoryUrl']?.toString() ?? '',
         issuesUrl: data['issuesUrl'] as String?,
         status: 'saved',
         stars: (data['stars'] as num?)?.toInt(),
         forks: (data['forks'] as num?)?.toInt(),
-        openIssues:
-            (data['openIssues'] as num?)?.toInt(),
+        openIssues: (data['openIssues'] as num?)?.toInt(),
         license: data['license'] as String?,
       ),
     );
   }
 
-  static Map<String, dynamic> toMap(
-    DiscoveryProject project,
-  ) {
+  static Map<String, dynamic> toMap(DiscoveryProject project) {
     return {
       'projectId': project.projectId,
       'source': project.source.name,

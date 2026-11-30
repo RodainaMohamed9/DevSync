@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/profile/presentation/widgets/section_title.dart';
 import 'package:flutter/material.dart';
@@ -54,9 +53,7 @@ class BioSection extends StatelessWidget {
           )
         else
           Text(
-            controller.text.isEmpty
-                ? 'No bio added yet.'
-                : controller.text,
+            controller.text.isEmpty ? 'No bio added yet.' : controller.text,
             style: TextStyle(
               color: colors.textMain,
               fontSize: screenWidth * 0.035,

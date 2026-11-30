@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -9,12 +8,9 @@ class SavedProjectsRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  SavedProjectsRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore =
-            firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  SavedProjectsRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final user = _auth.currentUser;
@@ -26,12 +22,8 @@ class SavedProjectsRepository {
     return user.uid;
   }
 
-  CollectionReference<Map<String, dynamic>>
-      _collection(String uid) {
-    return _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('savedProjects');
+  CollectionReference<Map<String, dynamic>> _collection(String uid) {
+    return _firestore.collection('users').doc(uid).collection('savedProjects');
   }
 
   Stream<List<SavedProjectModel>> watchSavedProjects() {
@@ -41,34 +33,22 @@ class SavedProjectsRepository {
         .orderBy('savedAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      if (_auth.currentUser?.uid != uid) {
-        throw StateError('Authentication session changed.');
-      }
+          if (_auth.currentUser?.uid != uid) {
+            throw StateError('Authentication session changed.');
+          }
 
-      return snapshot.docs
-          .map(
-            (doc) => SavedProjectModel.fromMap(
-              doc.id,
-              doc.data(),
-            ),
-          )
-          .toList();
-    });
+          return snapshot.docs
+              .map((doc) => SavedProjectModel.fromMap(doc.id, doc.data()))
+              .toList();
+        });
   }
 
-  Stream<bool> watchIsSaved(
-    DiscoveryProject project,
-  ) {
+  Stream<bool> watchIsSaved(DiscoveryProject project) {
     final uid = _uid;
 
-    final id = SavedProjectModel.documentId(
-      project.uniqueKey,
-    );
+    final id = SavedProjectModel.documentId(project.uniqueKey);
 
-    return _collection(uid)
-        .doc(id)
-        .snapshots()
-        .map((snapshot) {
+    return _collection(uid).doc(id).snapshots().map((snapshot) {
       if (_auth.currentUser?.uid != uid) {
         throw StateError('Authentication session changed.');
       }
@@ -77,9 +57,7 @@ class SavedProjectsRepository {
     });
   }
 
-  Future<void> saveProject(
-    DiscoveryProject project,
-  ) async {
+  Future<void> saveProject(DiscoveryProject project) async {
     final uid = _uid;
 
     if (project.projectId.trim().isEmpty ||
@@ -88,9 +66,7 @@ class SavedProjectsRepository {
       throw ArgumentError('Invalid project.');
     }
 
-    final id = SavedProjectModel.documentId(
-      project.uniqueKey,
-    );
+    final id = SavedProjectModel.documentId(project.uniqueKey);
 
     final ref = _collection(uid).doc(id);
 
@@ -102,22 +78,15 @@ class SavedProjectsRepository {
       }
 
       if (!snapshot.exists) {
-        transaction.set(
-          ref,
-          SavedProjectModel.toMap(project),
-        );
+        transaction.set(ref, SavedProjectModel.toMap(project));
       }
     });
   }
 
-  Future<void> removeProject(
-    String uniqueKey,
-  ) async {
+  Future<void> removeProject(String uniqueKey) async {
     final uid = _uid;
 
-    final id = SavedProjectModel.documentId(
-      uniqueKey,
-    );
+    final id = SavedProjectModel.documentId(uniqueKey);
 
     await _collection(uid).doc(id).delete();
   }

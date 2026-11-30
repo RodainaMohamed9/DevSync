@@ -5,15 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('Backend URL defaults to HTTPS production unless overridden', () {
     const override = String.fromEnvironment('BACKEND_URL');
-    expect(BackendConfig.baseUrl, override.trim().isEmpty
-        ? BackendConfig.productionUrl : override.trim());
+    expect(
+      BackendConfig.baseUrl,
+      override.trim().isEmpty ? BackendConfig.productionUrl : override.trim(),
+    );
     expect(Uri.parse(BackendConfig.productionUrl).scheme, 'https');
   });
 
   test('Recommendation parses actual score and skill lists', () {
     final result = Recommendation.fromJson({
-      'projectId': 'devsync:example', 'score': 73, 'reason': 'Shared skills',
-      'matchedSkills': ['Dart'], 'missingSkills': ['SQL'],
+      'projectId': 'devsync:example',
+      'score': 73,
+      'reason': 'Shared skills',
+      'matchedSkills': ['Dart'],
+      'missingSkills': ['SQL'],
     });
     expect(result.score, 73);
     expect(result.matchedSkills, ['Dart']);

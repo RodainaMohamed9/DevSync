@@ -1,11 +1,6 @@
-
 import 'recommendation_model.dart';
 
-enum RecommendationSource {
-  gemini,
-  ruleBased,
-  none,
-}
+enum RecommendationSource { gemini, ruleBased, none }
 
 class RecommendationResult {
   final List<Recommendation> recommendations;
@@ -25,11 +20,9 @@ class RecommendationResult {
     this.cached = false,
   });
 
-  bool get isAiPowered =>
-      source == RecommendationSource.gemini;
+  bool get isAiPowered => source == RecommendationSource.gemini;
 
-  bool get isFallback =>
-      source == RecommendationSource.ruleBased;
+  bool get isFallback => source == RecommendationSource.ruleBased;
 
   String get sourceLabel {
     switch (source) {
@@ -44,9 +37,7 @@ class RecommendationResult {
     }
   }
 
-  static RecommendationSource parseSource(
-    dynamic value,
-  ) {
+  static RecommendationSource parseSource(dynamic value) {
     switch (value) {
       case 'gemini':
         return RecommendationSource.gemini;
