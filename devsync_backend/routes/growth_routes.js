@@ -17,7 +17,8 @@ router.post("/", requireAuth, limit, async (req, res) => {
     const skills = Array.isArray(user.skills) ? user.skills.filter(s => typeof s === "string" && s.trim()).slice(0, 30).map(s => s.trim().slice(0, 80)) : [];
     if (!skills.length) return res.status(400).json({error: "Add skills to your profile first."});
     const level = ["Beginner", "Intermediate", "Advanced"].includes(user.level) ? user.level : "Unknown";
-    const plan = await generateGrowth({skills, level}, goal, version);
+    const focusSkills = Array.isArray(req.body?.focusSkills) ? req.body.focusSkills.filter(s => typeof s === "string" && s.trim()).slice(0, 20).map(s => s.trim().slice(0, 80)) : [];
+    const plan = await generateGrowth({skills, level, focusSkills}, goal, version);
     return res.json({source: "gemini", goal, ...plan});
   } catch (error) {
     console.error("Growth generation failed:", {
@@ -77,5 +78,18 @@ router.post("/graph/progress", requireAuth, mutationLimit, async (req, res) => {
     });
     return res.json({ok: true});
   } catch (e) { return res.status(e instanceof GraphConflict ? 409 : 503).json({error: e instanceof GraphConflict ? e.message : "Unable to update progress."}); }
+});
+router.post("/graph/delete", requireAuth, mutationLimit, async (req, res) => {
+  const revision = req.body?.revision;
+  if (typeof revision !== "string" || !revision) return res.status(400).json({error: "Invalid revision."});
+  try {
+    const doc = graphDoc(req.user.uid);
+    await db.runTransaction(async tx => {
+      const old = await tx.get(doc);
+      if (!old.exists || old.data().revision !== revision) throw new GraphConflict("Roadmap changed. Refresh and try again.");
+      tx.delete(doc);
+    });
+    return res.json({ok: true});
+  } catch (e) { return res.status(e instanceof GraphConflict ? 409 : 503).json({error: e instanceof GraphConflict ? e.message : "Unable to delete roadmap."}); }
 });
 module.exports = router;
