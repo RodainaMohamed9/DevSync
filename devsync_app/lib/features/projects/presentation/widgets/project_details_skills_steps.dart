@@ -87,86 +87,88 @@ class ProjectDetailsContributionSkills extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 22),
-        Text(
-          'Skill alignment',
-          style: TextStyle(
-            color: c.textMain,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (skills.isEmpty)
+        if (project.isExternal) ...[
+          const SizedBox(height: 22),
           Text(
-            'No skills listed.',
-            style: TextStyle(color: c.textSecondary, fontSize: 13),
-          )
-        else
-          ...List.generate(skills.length, (i) {
-            final strong =
-                recommendation?.matchedSkills.contains(skills[i]) == true;
-            final missing =
-                recommendation?.missingSkills.contains(skills[i]) == true;
-            final color = strong
-                ? c.success
-                : missing
-                ? const Color(0xFFD97706)
-                : c.textSecondary;
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(7),
+            'Skill alignment',
+            style: TextStyle(
+              color: c.textMain,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (skills.isEmpty)
+            Text(
+              'No skills listed.',
+              style: TextStyle(color: c.textSecondary, fontSize: 13),
+            )
+          else
+            ...List.generate(skills.length, (i) {
+              final strong =
+                  recommendation?.matchedSkills.contains(skills[i]) == true;
+              final missing =
+                  recommendation?.missingSkills.contains(skills[i]) == true;
+              final color = strong
+                  ? c.success
+                  : missing
+                  ? const Color(0xFFD97706)
+                  : c.textSecondary;
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Icon(
+                            strong
+                                ? Icons.check
+                                : missing
+                                ? Icons.add
+                                : Icons.help_outline,
+                            size: 15,
+                            color: color,
+                          ),
                         ),
-                        child: Icon(
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            skills[i],
+                            style: TextStyle(
+                              color: c.textMain,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Text(
                           strong
-                              ? Icons.check
+                              ? 'Matched'
                               : missing
-                              ? Icons.add
-                              : Icons.help_outline,
-                          size: 15,
-                          color: color,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          skills[i],
+                              ? 'Skill to develop'
+                              : 'Not assessed',
                           style: TextStyle(
-                            color: c.textMain,
-                            fontSize: 14,
+                            color: color,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                      ),
-                      Text(
-                        strong
-                            ? 'Matched'
-                            : missing
-                            ? 'Skill to develop'
-                            : 'Not assessed',
-                        style: TextStyle(
-                          color: color,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                if (i < skills.length - 1)
-                  Divider(height: 1, color: c.border.withValues(alpha: 0.7)),
-              ],
-            );
-          }),
+                  if (i < skills.length - 1)
+                    Divider(height: 1, color: c.border.withValues(alpha: 0.7)),
+                ],
+              );
+            }),
+        ],
       ],
     );
   }
@@ -176,16 +178,12 @@ class ProjectDetailsStepsSection extends StatelessWidget {
   final DiscoveryProject project;
   final Color accentBlue;
   final Color accentPurple;
-  final bool isStepDone;
-  final VoidCallback onToggleStep;
 
   const ProjectDetailsStepsSection({
     super.key,
     required this.project,
     required this.accentBlue,
     required this.accentPurple,
-    required this.isStepDone,
-    required this.onToggleStep,
   });
 
   @override
@@ -237,17 +235,6 @@ class ProjectDetailsStepsSection extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              TextButton(
-                onPressed: onToggleStep,
-                child: Text(
-                  isStepDone ? 'Done' : 'Mark done',
-                  style: TextStyle(
-                    color: isStepDone ? c.success : accentBlue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
             ],

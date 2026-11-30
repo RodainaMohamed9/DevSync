@@ -257,7 +257,9 @@ class _ProjectFormState extends State<_ProjectForm> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 10),
+                          const DevSyncLogo(size: 42),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:developer' as developer;
 
@@ -9,10 +8,7 @@ import '../../data/models/project_model.dart';
 import '../../data/repositories/project_repository.dart';
 import 'projects_state.dart';
 
-enum ProjectsMode {
-  explore,
-  myProjects,
-}
+enum ProjectsMode { explore, myProjects }
 
 class ProjectsCubit extends Cubit<ProjectsStates> {
   final ProjectRepository repository;
@@ -23,18 +19,16 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
 
   List<ProjectModel> projects = [];
 
-  ProjectOperationStatus operationStatus =
-      ProjectOperationStatus.idle;
+  ProjectOperationStatus operationStatus = ProjectOperationStatus.idle;
 
   String? operationMessage;
   String? createdProjectId;
 
   int requestVersion = 0;
 
-  ProjectsCubit({
-    ProjectRepository? repository,
-  })  : repository = repository ?? ProjectRepository(),
-        super(ProjectsInitialState());
+  ProjectsCubit({ProjectRepository? repository})
+    : repository = repository ?? ProjectRepository(),
+      super(ProjectsInitialState());
 
   Future<void> loadOpenProjects() {
     return _subscribe(ProjectsMode.explore);
@@ -69,7 +63,7 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
           : repository.watchMyProjects();
 
       subscription = stream.listen(
-            (newProjects) {
+        (newProjects) {
           if (!_isActive(version)) return;
 
           projects = newProjects;
@@ -97,20 +91,24 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
     if (isClosed) return;
 
     if (projects.isEmpty) {
-      emit(ProjectsEmptyState(
-        operationStatus: operationStatus,
-        operationMessage: operationMessage,
-        createdProjectId: createdProjectId,
-      ));
+      emit(
+        ProjectsEmptyState(
+          operationStatus: operationStatus,
+          operationMessage: operationMessage,
+          createdProjectId: createdProjectId,
+        ),
+      );
       return;
     }
 
-    emit(ProjectsSuccessState(
-      projects: List.unmodifiable(projects),
-      operationStatus: operationStatus,
-      operationMessage: operationMessage,
-      createdProjectId: createdProjectId,
-    ));
+    emit(
+      ProjectsSuccessState(
+        projects: List.unmodifiable(projects),
+        operationStatus: operationStatus,
+        operationMessage: operationMessage,
+        createdProjectId: createdProjectId,
+      ),
+    );
   }
 
   Future<void> retry() {
@@ -182,26 +180,19 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
 
   Future<bool> closeProject(String projectId) {
     return _executeOperation(
-      action: () => repository.updateProjectStatus(
-        projectId,
-        'closed',
-      ),
+      action: () => repository.updateProjectStatus(projectId, 'closed'),
       successMessage: 'Project closed successfully.',
     );
   }
 
   Future<bool> reopenProject(String projectId) {
     return _executeOperation(
-      action: () => repository.updateProjectStatus(
-        projectId,
-        'open',
-      ),
+      action: () => repository.updateProjectStatus(projectId, 'open'),
       successMessage: 'Project reopened successfully.',
     );
   }
 
-  bool get _isOperating =>
-      operationStatus == ProjectOperationStatus.loading;
+  bool get _isOperating => operationStatus == ProjectOperationStatus.loading;
 
   void _startOperation() {
     operationStatus = ProjectOperationStatus.loading;
@@ -249,10 +240,7 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
     _emitSuccess();
   }
 
-  void _handleLoadError(
-      Object error,
-      StackTrace stackTrace,
-      ) {
+  void _handleLoadError(Object error, StackTrace stackTrace) {
     developer.log(
       'Failed to load projects.',
       name: 'ProjectsCubit',
@@ -263,10 +251,7 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
     emit(ProjectsErrorState(_mapError(error)));
   }
 
-  void _handleOperationError(
-      Object error,
-      StackTrace stackTrace,
-      ) {
+  void _handleOperationError(Object error, StackTrace stackTrace) {
     developer.log(
       'Project operation failed.',
       name: 'ProjectsCubit',
@@ -283,8 +268,7 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
 
   String _mapError(Object error) {
     if (error is ArgumentError) {
-      return error.message?.toString() ??
-          'Invalid project information.';
+      return error.message?.toString() ?? 'Invalid project information.';
     }
 
     if (error is StateError) {

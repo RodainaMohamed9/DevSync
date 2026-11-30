@@ -9,6 +9,7 @@ import '../../../saved/widgets/save_project_button.dart';
 import '../../data/models/discovery_project.dart';
 import '../widgets/project_details_header_match.dart';
 import '../widgets/project_details_skills_steps.dart';
+import '../widgets/project_readiness.dart';
 
 class ProjectDetailsScreen extends StatefulWidget {
   final DiscoveryProject project;
@@ -25,11 +26,6 @@ class ProjectDetailsScreen extends StatefulWidget {
 }
 
 class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
-  static const _figmaBlue = Color(0xFF0284C7);
-  static const _figmaPurple = Color(0xFF635BFF);
-
-  bool _isStepDone = false;
-
   DiscoveryProject get project => widget.project;
 
   Future<void> _openRepo(BuildContext context) async {
@@ -110,28 +106,30 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                       children: [
                         ProjectDetailsHeaderSection(
                           project: project,
-                          accentBlue: _figmaBlue,
+                          accentBlue: c.primary,
                         ),
                         const SizedBox(height: 22),
                         ProjectDetailsMatchCard(
                           project: project,
                           recommendation: widget.recommendation,
-                          accentBlue: _figmaBlue,
+                          accentBlue: c.primary,
                         ),
                         const SizedBox(height: 24),
+                        if (!project.isExternal)
+                          ProjectReadiness(
+                            requiredSkills: project.requiredSkills,
+                          ),
+                        const SizedBox(height: 18),
                         ProjectDetailsContributionSkills(
                           project: project,
                           recommendation: widget.recommendation,
-                          accentPurple: _figmaPurple,
+                          accentPurple: c.primary,
                         ),
                         const SizedBox(height: 18),
                         ProjectDetailsStepsSection(
                           project: project,
-                          accentBlue: _figmaBlue,
-                          accentPurple: _figmaPurple,
-                          isStepDone: _isStepDone,
-                          onToggleStep: () =>
-                              setState(() => _isStepDone = !_isStepDone),
+                          accentBlue: c.primary,
+                          accentPurple: c.primary,
                         ),
                       ],
                     ),

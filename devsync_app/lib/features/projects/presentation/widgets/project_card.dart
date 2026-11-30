@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -21,13 +20,11 @@ class ProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors =
-        Theme.of(context).extension<DevSyncColors>()!;
+    final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     final isOpen = project.status == 'open';
 
-    final statusColor =
-        isOpen ? colors.success : colors.textSecondary;
+    final statusColor = isOpen ? colors.success : colors.textSecondary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -58,9 +55,8 @@ class ProjectCard extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.1),
-                  borderRadius:
-                      BorderRadius.circular(8),
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   project.status.toUpperCase(),
@@ -78,31 +74,21 @@ class ProjectCard extends StatelessWidget {
             project.description,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colors.textSecondary,
-              height: 1.4,
-            ),
+            style: TextStyle(color: colors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: project.requiredSkills
-                .map(
-                  (skill) => Chip(
-                    label: Text(skill),
-                  ),
-                )
+                .map((skill) => Chip(label: Text(skill)))
                 .toList(),
           ),
           const SizedBox(height: 8),
           Text(
             '${project.difficulty} · '
             '${project.contributionType}',
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: colors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 16),
           Row(
@@ -110,27 +96,19 @@ class ProjectCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: busy ? null : onEdit,
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
                   label: const Text('Edit'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed:
-                      busy ? null : onChangeStatus,
+                  onPressed: busy ? null : onChangeStatus,
                   icon: Icon(
-                    isOpen
-                        ? Icons.lock_outline
-                        : Icons.lock_open_outlined,
+                    isOpen ? Icons.lock_outline : Icons.lock_open_outlined,
                     size: 18,
                   ),
-                  label: Text(
-                    isOpen ? 'Close' : 'Reopen',
-                  ),
+                  label: Text(isOpen ? 'Close' : 'Reopen'),
                 ),
               ),
             ],

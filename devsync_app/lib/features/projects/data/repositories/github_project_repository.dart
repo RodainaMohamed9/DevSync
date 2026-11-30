@@ -1,4 +1,3 @@
-
 import '../../../../core/network/api_client.dart';
 
 import '../models/github_project_model.dart';
@@ -6,9 +5,8 @@ import '../models/github_project_model.dart';
 class GithubProjectRepository {
   final ApiClient _client;
 
-  GithubProjectRepository({
-    ApiClient? client,
-  }) : _client = client ?? ApiClient();
+  GithubProjectRepository({ApiClient? client})
+    : _client = client ?? ApiClient();
 
   Future<List<GithubProjectModel>> discoverProjects({
     required List<String> skills,
@@ -16,29 +14,20 @@ class GithubProjectRepository {
   }) async {
     final normalizedSkills = skills
         .map((skill) => skill.trim().toLowerCase())
-        .where(
-          (skill) =>
-              skill.isNotEmpty &&
-              skill.length <= 50,
-        )
+        .where((skill) => skill.isNotEmpty && skill.length <= 50)
         .toSet()
         .take(20)
         .toList();
 
     final response = await _client.post(
       '/api/github/discover',
-      body: {
-        'skills': normalizedSkills,
-        'limit': limit.clamp(1, 30).toInt(),
-      },
+      body: {'skills': normalizedSkills, 'limit': limit.clamp(1, 30).toInt()},
     );
 
     final rawProjects = response['projects'];
 
     if (rawProjects is! List) {
-      throw const FormatException(
-        'Invalid GitHub projects response.',
-      );
+      throw const FormatException('Invalid GitHub projects response.');
     }
 
     final projects = <GithubProjectModel>[];
@@ -51,8 +40,7 @@ class GithubProjectRepository {
 
       final project = GithubProjectModel.fromJson(item);
 
-      if (!project.isValid ||
-          !seenIds.add(project.projectId)) {
+      if (!project.isValid || !seenIds.add(project.projectId)) {
         continue;
       }
 
@@ -60,9 +48,7 @@ class GithubProjectRepository {
     }
 
     if (rawProjects.isNotEmpty && projects.isEmpty) {
-      throw const FormatException(
-        'No valid GitHub projects received.',
-      );
+      throw const FormatException('No valid GitHub projects received.');
     }
 
     return List.unmodifiable(projects);

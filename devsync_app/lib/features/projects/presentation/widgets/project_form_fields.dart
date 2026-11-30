@@ -32,10 +32,7 @@ class ProjectFieldLabel extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '(optional)',
-              style: TextStyle(
-                fontSize: 12,
-                color: colors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: colors.textSecondary),
             ),
           ],
         ],

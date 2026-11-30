@@ -1,31 +1,77 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
+
 import '../../models/growth_plan.dart';
+import '../../data/roadmap_repository.dart';
+import '../screens/roadmap_screen.dart';
+import '../../../../core/theme/app_theme.dart';
+
 class GrowthRoadmap extends StatelessWidget {
   final GrowthPlan plan;
-  const GrowthRoadmap({super.key, required this.plan});
+  final String goal;
+  final RoadmapRepository repository;
+  final VoidCallback? onHome;
+  const GrowthRoadmap({
+    super.key,
+    required this.plan,
+    this.goal = '',
+    required this.repository,
+    this.onHome,
+  });
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(plan.title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.textMain)),
-      const SizedBox(height: 8), Text(plan.insight, style: TextStyle(color: c.textSecondary, height: 1.5)),
-      const SizedBox(height: 24),
-      Text('YOUR LEARNING PATH', style: TextStyle(color: c.textSecondary, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 12),
-      for (var i = 0; i < plan.steps.length; i++) Padding(padding: const EdgeInsets.only(bottom: 12), child: Container(
-        padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.border)),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CircleAvatar(radius: 17, backgroundColor: c.primary.withValues(alpha: .12), child: Text('${i+1}', style: TextStyle(color: c.primary, fontWeight: FontWeight.bold))),
-          const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(plan.steps[i].skill, style: TextStyle(color: c.textMain, fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 6), Text(plan.steps[i].reason, style: TextStyle(color: c.textSecondary, height: 1.4)),
-            const SizedBox(height: 12), Text('PRACTICE', style: TextStyle(color: c.primary, fontSize: 11, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4), Text(plan.steps[i].task, style: TextStyle(color: c.textMain, height: 1.4)),
-          ])),
-        ]),
-      )),
-      Text('AI-generated guidance based on your declared skills, not a proficiency assessment.', style: TextStyle(color: c.textSecondary, fontSize: 12)),
-    ]);
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.route_outlined, color: c.primary, size: 36),
+          const SizedBox(height: 16),
+          Text(
+            plan.title,
+            style: TextStyle(
+              color: c.textMain,
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            plan.insight,
+            style: TextStyle(color: c.textSecondary, height: 1.5),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            '${plan.steps.length} learning milestones',
+            style: TextStyle(color: c.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: plan.steps.isEmpty
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RoadmapScreen(
+                          plan: plan,
+                          repository: repository,
+                          onHome: onHome,
+                        ),
+                      ),
+                    ),
+              icon: const Icon(Icons.route_outlined),
+              label: const Text('Continue my journey'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

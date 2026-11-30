@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -8,17 +7,11 @@ class ProjectRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  ProjectRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  ProjectRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
-  static const difficulties = [
-    'Beginner',
-    'Intermediate',
-    'Advanced',
-  ];
+  static const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
 
   static const contributionTypes = [
     'General',
@@ -45,11 +38,8 @@ class ProjectRepository {
 
   String get _uid => _verifiedUser.uid;
 
-  DocumentReference<Map<String, dynamic>> _projectRef(
-    String projectId,
-  ) {
-    if (projectId.trim().isEmpty ||
-        projectId.contains('/')) {
+  DocumentReference<Map<String, dynamic>> _projectRef(String projectId) {
+    if (projectId.trim().isEmpty || projectId.contains('/')) {
       throw ArgumentError('Invalid project ID.');
     }
 
@@ -60,12 +50,7 @@ class ProjectRepository {
     QuerySnapshot<Map<String, dynamic>> snapshot,
   ) {
     return snapshot.docs
-        .map(
-          (doc) => ProjectModel.fromMap(
-            doc.data(),
-            doc.id,
-          ),
-        )
+        .map((doc) => ProjectModel.fromMap(doc.data(), doc.id))
         .toList();
   }
 
@@ -91,30 +76,21 @@ class ProjectRepository {
       final value = skill.trim();
 
       if (value.isNotEmpty) {
-        uniqueSkills.putIfAbsent(
-          value.toLowerCase(),
-          () => value,
-        );
+        uniqueSkills.putIfAbsent(value.toLowerCase(), () => value);
       }
     }
 
     final skills = uniqueSkills.values.toList();
 
-    if (cleanTitle.isEmpty ||
-        cleanDescription.isEmpty ||
-        skills.isEmpty) {
-      throw ArgumentError(
-        'Please complete all required fields.',
-      );
+    if (cleanTitle.isEmpty || cleanDescription.isEmpty || skills.isEmpty) {
+      throw ArgumentError('Please complete all required fields.');
     }
 
     if (cleanTitle.length > 100 ||
         cleanDescription.length > 2000 ||
         skills.length > 20 ||
         skills.any((skill) => skill.length > 50)) {
-      throw ArgumentError(
-        'Project information is too long.',
-      );
+      throw ArgumentError('Project information is too long.');
     }
 
     if (!difficulties.contains(difficulty)) {
@@ -138,15 +114,12 @@ class ProjectRepository {
           uri.hasFragment ||
           uri.pathSegments.length != 2 ||
           uri.pathSegments.any(
-            (segment) => !RegExp(
-              r'^[a-zA-Z0-9_.-]+$',
-            ).hasMatch(segment) ||
+            (segment) =>
+                !RegExp(r'^[a-zA-Z0-9_.-]+$').hasMatch(segment) ||
                 segment == '.' ||
                 segment == '..',
           )) {
-        throw ArgumentError(
-          'Enter a valid GitHub repository URL.',
-        );
+        throw ArgumentError('Enter a valid GitHub repository URL.');
       }
     }
 
@@ -199,9 +172,7 @@ class ProjectRepository {
   // GET PROJECT BY ID
   // ========================================
 
-  Future<ProjectModel?> getProjectById(
-    String projectId,
-  ) async {
+  Future<ProjectModel?> getProjectById(String projectId) async {
     final uid = _uid;
 
     final snapshot = await _projectRef(projectId).get();
@@ -223,28 +194,22 @@ class ProjectRepository {
   // WATCH PROJECT DETAILS
   // ========================================
 
-  Stream<ProjectModel?> watchProject(
-    String projectId,
-  ) {
+  Stream<ProjectModel?> watchProject(String projectId) {
     final uid = _uid;
 
-    return _projectRef(projectId).snapshots().map(
-      (snapshot) {
-        if (_auth.currentUser?.uid != uid) {
-          throw StateError(
-            'Authentication session changed.',
-          );
-        }
+    return _projectRef(projectId).snapshots().map((snapshot) {
+      if (_auth.currentUser?.uid != uid) {
+        throw StateError('Authentication session changed.');
+      }
 
-        final data = snapshot.data();
+      final data = snapshot.data();
 
-        if (!snapshot.exists || data == null) {
-          return null;
-        }
+      if (!snapshot.exists || data == null) {
+        return null;
+      }
 
-        return ProjectModel.fromMap(data, snapshot.id);
-      },
-    );
+      return ProjectModel.fromMap(data, snapshot.id);
+    });
   }
 
   // ========================================
@@ -261,19 +226,15 @@ class ProjectRepository {
   Stream<List<ProjectModel>> watchOpenProjects() {
     final uid = _uid;
 
-    return _openProjectsQuery().snapshots().map(
-      (snapshot) {
-        if (_auth.currentUser?.uid != uid) {
-          throw StateError(
-            'Authentication session changed.',
-          );
-        }
+    return _openProjectsQuery().snapshots().map((snapshot) {
+      if (_auth.currentUser?.uid != uid) {
+        throw StateError('Authentication session changed.');
+      }
 
-        return _parseProjects(snapshot)
-            .where((project) => project.ownerId != uid)
-            .toList();
-      },
-    );
+      return _parseProjects(snapshot)
+          .where((project) => project.ownerId != uid)
+          .toList();
+    });
   }
 
   // ========================================
@@ -306,14 +267,12 @@ class ProjectRepository {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      if (_auth.currentUser?.uid != uid) {
-        throw StateError(
-          'Authentication session changed.',
-        );
-      }
+          if (_auth.currentUser?.uid != uid) {
+            throw StateError('Authentication session changed.');
+          }
 
-      return _parseProjects(snapshot);
-    });
+          return _parseProjects(snapshot);
+        });
   }
 
   // ========================================
@@ -345,18 +304,12 @@ class ProjectRepository {
   // UPDATE PROJECT STATUS
   // ========================================
 
-  Future<void> updateProjectStatus(
-    String projectId,
-    String status,
-  ) async {
+  Future<void> updateProjectStatus(String projectId, String status) async {
     if (!['open', 'closed'].contains(status)) {
       throw ArgumentError('Invalid project status.');
     }
 
-    await _updateOwnedProject(
-      projectId,
-      {'status': status},
-    );
+    await _updateOwnedProject(projectId, {'status': status});
   }
 
   // ========================================
@@ -370,21 +323,19 @@ class ProjectRepository {
     final uid = _uid;
     final reference = _projectRef(projectId);
 
-    await _firestore.runTransaction(
-      (transaction) async {
-        final snapshot = await transaction.get(reference);
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
 
-        if (_auth.currentUser?.uid != uid ||
-            !snapshot.exists ||
-            snapshot.data()?['ownerId'] != uid) {
-          throw StateError('Unauthorized operation.');
-        }
+      if (_auth.currentUser?.uid != uid ||
+          !snapshot.exists ||
+          snapshot.data()?['ownerId'] != uid) {
+        throw StateError('Unauthorized operation.');
+      }
 
-        transaction.update(reference, {
-          ...data,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      },
-    );
+      transaction.update(reference, {
+        ...data,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
   }
 }

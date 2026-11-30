@@ -1,11 +1,7 @@
-
 import 'github_project_model.dart';
 import 'project_model.dart';
 
-enum ProjectSource {
-  devsync,
-  github,
-}
+enum ProjectSource { devsync, github }
 
 class DiscoveryProject {
   final String projectId;
@@ -56,8 +52,7 @@ class DiscoveryProject {
     this.updatedAt,
   });
 
-  bool get isExternal =>
-      source == ProjectSource.github;
+  bool get isExternal => source == ProjectSource.github;
 
   bool get canSendRequest =>
       source == ProjectSource.devsync &&
@@ -65,15 +60,11 @@ class DiscoveryProject {
       ownerId != null &&
       ownerId!.isNotEmpty;
 
-  bool get hasRepository =>
-      repositoryUrl.isNotEmpty;
+  bool get hasRepository => repositoryUrl.isNotEmpty;
 
-  String get uniqueKey =>
-      '${source.name}:$projectId';
+  String get uniqueKey => '${source.name}:$projectId';
 
-  factory DiscoveryProject.fromDevSync(
-    ProjectModel project,
-  ) {
+  factory DiscoveryProject.fromDevSync(ProjectModel project) {
     return DiscoveryProject(
       projectId: project.projectId,
       source: ProjectSource.devsync,
@@ -81,21 +72,16 @@ class DiscoveryProject {
       ownerName: project.ownerName,
       title: project.title,
       description: project.description,
-      requiredSkills: List.unmodifiable(
-        project.requiredSkills,
-      ),
+      requiredSkills: List.unmodifiable(project.requiredSkills),
       difficulty: project.difficulty,
       contributionType: project.contributionType,
       repositoryUrl: project.repositoryUrl,
       status: project.status,
-      updatedAt:
-          project.updatedAt ?? project.createdAt,
+      updatedAt: project.updatedAt ?? project.createdAt,
     );
   }
 
-  factory DiscoveryProject.fromGithub(
-    GithubProjectModel project,
-  ) {
+  factory DiscoveryProject.fromGithub(GithubProjectModel project) {
     return DiscoveryProject(
       projectId: project.projectId,
       source: ProjectSource.github,

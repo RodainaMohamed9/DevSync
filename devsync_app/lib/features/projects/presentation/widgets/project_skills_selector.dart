@@ -59,10 +59,7 @@ class ProjectSkillsSelector extends StatelessWidget {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: accentBlue,
-                      width: 1.5,
-                    ),
+                    borderSide: const BorderSide(color: accentBlue, width: 1.5),
                   ),
                 ),
               ),
@@ -77,9 +74,7 @@ class ProjectSkillsSelector extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: accentBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: accentBlue.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: accentBlue.withValues(alpha: 0.3)),
                 ),
                 child: const Icon(
                   Icons.add_rounded,

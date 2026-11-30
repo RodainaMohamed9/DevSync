@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProjectModel {
@@ -36,10 +35,7 @@ class ProjectModel {
     return value is Timestamp ? value.toDate() : null;
   }
 
-  factory ProjectModel.fromMap(
-    Map<String, dynamic> map,
-    String id,
-  ) {
+  factory ProjectModel.fromMap(Map<String, dynamic> map, String id) {
     final skills = map['requiredSkills'];
 
     return ProjectModel(
@@ -48,14 +44,10 @@ class ProjectModel {
       ownerName: map['ownerName']?.toString() ?? '',
       title: map['title']?.toString() ?? '',
       description: map['description']?.toString() ?? '',
-      requiredSkills: skills is List
-          ? skills.whereType<String>().toList()
-          : [],
+      requiredSkills: skills is List ? skills.whereType<String>().toList() : [],
       difficulty: map['difficulty']?.toString() ?? '',
-      contributionType:
-          map['contributionType']?.toString() ?? 'General',
-      repositoryUrl:
-          map['repositoryUrl']?.toString() ?? '',
+      contributionType: map['contributionType']?.toString() ?? 'General',
+      repositoryUrl: map['repositoryUrl']?.toString() ?? '',
       status: map['status']?.toString() ?? '',
       createdAt: _parseDate(map['createdAt']),
       updatedAt: _parseDate(map['updatedAt']),

@@ -64,9 +64,9 @@ class DiscoveryRepository {
     ProjectRepository? projectRepository,
     GithubProjectRepository? githubRepository,
     FirebaseAuth? auth,
-  })  : _projectRepository = projectRepository ?? ProjectRepository(),
-        _githubRepository = githubRepository ?? GithubProjectRepository(),
-        _auth = auth ?? FirebaseAuth.instance;
+  }) : _projectRepository = projectRepository ?? ProjectRepository(),
+       _githubRepository = githubRepository ?? GithubProjectRepository(),
+       _auth = auth ?? FirebaseAuth.instance;
 
   String get _verifiedUid {
     final user = _auth.currentUser;
@@ -107,12 +107,13 @@ class DiscoveryRepository {
   }) async {
     final uid = _verifiedUid;
 
-    final normalizedSkills = skills
-        .map((skill) => skill.trim().toLowerCase())
-        .where((skill) => skill.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    final normalizedSkills =
+        skills
+            .map((skill) => skill.trim().toLowerCase())
+            .where((skill) => skill.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
 
     return _load(
       source: ProjectSource.github,
@@ -150,10 +151,7 @@ class DiscoveryRepository {
       throw StateError('Authentication session changed.');
     }
 
-    return merge(
-      devSyncProjects: results[0],
-      githubProjects: results[1],
-    );
+    return merge(devSyncProjects: results[0], githubProjects: results[1]);
   }
 
   DiscoveryResult merge({
@@ -207,7 +205,7 @@ class DiscoveryRepository {
 
     return _pending.putIfAbsent(
       pendingKey,
-          () => _fetchAndCache(
+      () => _fetchAndCache(
         source: source,
         key: key,
         pendingKey: pendingKey,
@@ -261,9 +259,10 @@ class DiscoveryRepository {
 
     final owner = uri.pathSegments[0].toLowerCase();
 
-    final repository = uri.pathSegments[1]
-        .toLowerCase()
-        .replaceFirst(RegExp(r'\.git$'), '');
+    final repository = uri.pathSegments[1].toLowerCase().replaceFirst(
+      RegExp(r'\.git$'),
+      '',
+    );
 
     return '$owner/$repository';
   }

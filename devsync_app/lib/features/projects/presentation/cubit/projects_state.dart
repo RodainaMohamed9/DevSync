@@ -1,4 +1,3 @@
-
 import '../../data/models/project_model.dart';
 
 abstract class ProjectsStates {}
@@ -18,8 +17,7 @@ class ProjectsEmptyState extends ProjectsStates {
     this.createdProjectId,
   });
 
-  bool get isOperating =>
-      operationStatus == ProjectOperationStatus.loading;
+  bool get isOperating => operationStatus == ProjectOperationStatus.loading;
 }
 
 class ProjectsSuccessState extends ProjectsStates {
@@ -35,8 +33,7 @@ class ProjectsSuccessState extends ProjectsStates {
     this.createdProjectId,
   });
 
-  bool get isOperating =>
-      operationStatus == ProjectOperationStatus.loading;
+  bool get isOperating => operationStatus == ProjectOperationStatus.loading;
 
   bool get isEmpty => projects.isEmpty;
 }
@@ -47,9 +44,4 @@ class ProjectsErrorState extends ProjectsStates {
   ProjectsErrorState(this.errorMessage);
 }
 
-enum ProjectOperationStatus {
-  idle,
-  loading,
-  success,
-  failure,
-}
+enum ProjectOperationStatus { idle, loading, success, failure }

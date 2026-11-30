@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -60,17 +59,10 @@ class _MyProjectsBody extends StatelessWidget {
     return null;
   }
 
-  Future<void> _openForm(
-      BuildContext context, {
-        ProjectModel? project,
-      }) async {
+  Future<void> _openForm(BuildContext context, {ProjectModel? project}) async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => CreateProjectScreen(
-          project: project,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => CreateProjectScreen(project: project)),
     );
 
     if (!context.mounted || saved != true) return;
@@ -86,34 +78,27 @@ class _MyProjectsBody extends StatelessWidget {
     );
   }
 
-  Future<void> _changeStatus(
-      BuildContext context,
-      ProjectModel project,
-      ) async {
+  Future<void> _changeStatus(BuildContext context, ProjectModel project) async {
     final isOpen = project.status == 'open';
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          isOpen ? 'Close project?' : 'Reopen project?',
-        ),
+        title: Text(isOpen ? 'Close project?' : 'Reopen project?'),
         content: Text(
           isOpen
               ? 'This project will stop accepting '
-              'new collaboration requests.'
+                    'new collaboration requests.'
               : 'This project will become available '
-              'for collaboration again.',
+                    'for collaboration again.',
         ),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(isOpen ? 'Close' : 'Reopen'),
           ),
         ],
@@ -137,13 +122,11 @@ class _MyProjectsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors =
-    Theme.of(context).extension<DevSyncColors>()!;
+    final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     return BlocConsumer<ProjectsCubit, ProjectsStates>(
       listenWhen: (previous, current) =>
-      _operationStatus(previous) !=
-          _operationStatus(current),
+          _operationStatus(previous) != _operationStatus(current),
       listener: (context, state) {
         final status = _operationStatus(state);
 
@@ -152,8 +135,7 @@ class _MyProjectsBody extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                _operationMessage(state) ??
-                    'Project operation completed.',
+                _operationMessage(state) ?? 'Project operation completed.',
               ),
             ),
           );
@@ -171,18 +153,13 @@ class _MyProjectsBody extends StatelessWidget {
                 tooltip: 'Refresh projects',
                 onPressed: busy
                     ? null
-                    : context
-                    .read<ProjectsCubit>()
-                    .loadMyProjects,
+                    : context.read<ProjectsCubit>().loadMyProjects,
                 icon: const Icon(Icons.refresh),
               ),
             ],
           ),
-          floatingActionButton:
-          FloatingActionButton.extended(
-            onPressed: busy
-                ? null
-                : () => _openForm(context),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: busy ? null : () => _openForm(context),
             icon: const Icon(Icons.add),
             label: const Text('New Project'),
           ),
@@ -192,15 +169,9 @@ class _MyProjectsBody extends StatelessWidget {
     );
   }
 
-  Widget _buildBody(
-      BuildContext context,
-      ProjectsStates state,
-      ) {
-    if (state is ProjectsInitialState ||
-        state is ProjectsLoadingState) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+  Widget _buildBody(BuildContext context, ProjectsStates state) {
+    if (state is ProjectsInitialState || state is ProjectsLoadingState) {
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (state is ProjectsErrorState) {
@@ -210,19 +181,11 @@ class _MyProjectsBody extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 40,
-              ),
+              const Icon(Icons.error_outline, size: 40),
               const SizedBox(height: 12),
-              Text(
-                state.errorMessage,
-                textAlign: TextAlign.center,
-              ),
+              Text(state.errorMessage, textAlign: TextAlign.center),
               TextButton(
-                onPressed: context
-                    .read<ProjectsCubit>()
-                    .retry,
+                onPressed: context.read<ProjectsCubit>().retry,
                 child: const Text('Retry'),
               ),
             ],
@@ -238,35 +201,23 @@ class _MyProjectsBody extends StatelessWidget {
     if (state is ProjectsSuccessState) {
       return Column(
         children: [
-          if (state.isOperating)
-            const LinearProgressIndicator(),
+          if (state.isOperating) const LinearProgressIndicator(),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                100,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
               itemCount: state.projects.length,
               itemBuilder: (context, index) {
                 final project = state.projects[index];
 
                 return Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 600,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 600),
                     child: ProjectCard(
                       key: ValueKey(project.projectId),
                       project: project,
                       busy: state.isOperating,
-                      onEdit: () => _openForm(
-                        context,
-                        project: project,
-                      ),
-                      onChangeStatus: () =>
-                          _changeStatus(context, project),
+                      onEdit: () => _openForm(context, project: project),
+                      onChangeStatus: () => _changeStatus(context, project),
                     ),
                   ),
                 );
@@ -287,22 +238,16 @@ class _MyProjectsBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.folder_open_outlined,
-              size: 64,
-            ),
+            const Icon(Icons.folder_open_outlined, size: 64),
             const SizedBox(height: 16),
             const Text(
               'No projects yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
               'Publish your first project and '
-                  'find developers to collaborate with.',
+              'find developers to collaborate with.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),

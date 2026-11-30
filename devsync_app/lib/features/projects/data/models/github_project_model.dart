@@ -1,4 +1,3 @@
-
 class GithubProjectModel {
   final String projectId;
   final String title;
@@ -44,20 +43,14 @@ class GithubProjectModel {
   }
 
   static int _number(dynamic value) {
-    return value is num && value.isFinite && value >= 0
-        ? value.toInt()
-        : 0;
+    return value is num && value.isFinite && value >= 0 ? value.toInt() : 0;
   }
 
   static DateTime? _date(dynamic value) {
-    return value is String
-        ? DateTime.tryParse(value)
-        : null;
+    return value is String ? DateTime.tryParse(value) : null;
   }
 
-  factory GithubProjectModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory GithubProjectModel.fromJson(Map<String, dynamic> json) {
     final skills = json['requiredSkills'];
 
     return GithubProjectModel(
@@ -71,16 +64,12 @@ class GithubProjectModel {
       issuesUrl: _string(json['issuesUrl']),
       language: _string(json['language']),
       requiredSkills: skills is List
-          ? List.unmodifiable(
-              skills.whereType<String>(),
-            )
+          ? List.unmodifiable(skills.whereType<String>())
           : const [],
       stars: _number(json['stars']),
       forks: _number(json['forks']),
       openIssues: _number(json['openIssues']),
-      license: json['license'] is String
-          ? json['license'] as String
-          : null,
+      license: json['license'] is String ? json['license'] as String : null,
       createdAt: _date(json['createdAt']),
       updatedAt: _date(json['updatedAt']),
     );
@@ -89,8 +78,7 @@ class GithubProjectModel {
   bool get isValid {
     final uri = Uri.tryParse(repositoryUrl);
 
-    return RegExp(r'^github_[0-9]+$')
-            .hasMatch(projectId) &&
+    return RegExp(r'^github_[0-9]+$').hasMatch(projectId) &&
         title.trim().isNotEmpty &&
         uri != null &&
         uri.scheme == 'https' &&
