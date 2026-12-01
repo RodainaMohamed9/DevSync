@@ -1,5 +1,3 @@
-import 'package:devsync/core/widgets/devsync_logo.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
@@ -78,25 +76,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: colors.background,
-        elevation: 0,
-        title: Row(
-          children: [
-            DevSyncLogo(size: screenWidth * 0.09),
-            SizedBox(width: screenWidth * 0.03),
-            Text(
-              'Complete Profile',
-              style: TextStyle(
-                color: colors.textMain,
-                fontWeight: FontWeight.bold,
-                fontSize: (screenWidth * 0.05).clamp(17.0, 21.0),
-              ),
-            ),
-          ],
-        ),
-      ),
       body: BlocConsumer<AuthCubit, AuthStates>(
         listener: (context, state) {
           if (state is AuthErrorState) {
