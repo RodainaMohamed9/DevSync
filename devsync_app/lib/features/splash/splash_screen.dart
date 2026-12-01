@@ -75,8 +75,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Center(
         child: AnimatedBuilder(
           animation: _motion,
@@ -90,19 +91,25 @@ class _SplashScreenState extends State<SplashScreen>
                 SizedBox(
                   width: 210,
                   height: 210,
-                  child: CustomPaint(painter: SyncMark(_motion.value)),
+                  child: CustomPaint(
+                    painter: SyncMark(
+                      _motion.value,
+                      primary: theme.colorScheme.primary,
+                      secondary: theme.colorScheme.secondary,
+                    ),
+                  ),
                 ),
                 Opacity(
                   opacity: reveal,
                   child: Transform.translate(
                     offset: Offset(0, 18 * (1 - reveal)),
-                    child: const Text(
+                    child: Text(
                       'DevSync',
                       style: TextStyle(
                         fontSize: 38,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -2,
-                        color: Color(0xFF101828),
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -110,9 +117,12 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: 8),
                 Opacity(
                   opacity: reveal,
-                  child: const Text(
+                  child: Text(
                     'Connect. Collaborate. Evolve.',
-                    style: TextStyle(color: Color(0xFF667085), fontSize: 14),
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ],

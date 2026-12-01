@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-
 class OnboardingArt extends StatefulWidget {
   final int page;
   final bool active, reduced;
@@ -58,8 +56,13 @@ class _OnboardingArtState extends State<OnboardingArt>
     child: RepaintBoundary(
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (_, _) =>
-            CustomPaint(painter: _Art(widget.page, _controller.value)),
+        builder: (_, _) => CustomPaint(
+          painter: _Art(
+            widget.page,
+            _controller.value,
+            Theme.of(context).colorScheme,
+          ),
+        ),
       ),
     ),
   );
@@ -68,7 +71,8 @@ class _OnboardingArtState extends State<OnboardingArt>
 class _Art extends CustomPainter {
   final int page;
   final double progress;
-  _Art(this.page, this.progress);
+  final ColorScheme scheme;
+  _Art(this.page, this.progress, this.scheme);
   double phase(int i) => Curves.easeOutCubic.transform(
     ((progress - i * .10) / .42).clamp(0.0, 1.0).toDouble(),
   );
@@ -76,12 +80,12 @@ class _Art extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 300, size.height / 300);
-    const purple = AppColors.primaryVioletLight;
+    final purple = scheme.primary;
     final p = Paint();
     canvas.drawCircle(
       const Offset(150, 150),
       120,
-      p..color = const Color(0xFFECE8FF),
+      p..color = scheme.surfaceContainerHighest,
     );
     void line(Offset a, Offset b, double t) {
       canvas.drawLine(
@@ -97,8 +101,8 @@ class _Art extends CustomPainter {
     void node(Offset at, double t, {bool person = false, bool main = false}) {
       if (t <= 0) return;
       final r = (main ? 29.0 : 22.0) * t;
-      canvas.drawCircle(at, r, p..color = main ? purple : Colors.white);
-      final ink = main ? Colors.white : purple;
+      canvas.drawCircle(at, r, p..color = main ? purple : scheme.surface);
+      final ink = main ? scheme.onPrimary : purple;
       if (person) {
         canvas.drawCircle(at + Offset(0, -5 * t), 5 * t, p..color = ink);
         canvas.drawRRect(
@@ -155,7 +159,7 @@ class _Art extends CustomPainter {
             Rect.fromLTWH(x, y, 205, 76),
             const Radius.circular(15),
           ),
-          p..color = Colors.white.withValues(alpha: t),
+          p..color = scheme.surface.withValues(alpha: t),
         );
         canvas.drawRRect(
           RRect.fromRectAndRadius(
@@ -207,5 +211,7 @@ class _Art extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Art oldDelegate) =>
-      oldDelegate.page != page || oldDelegate.progress != progress;
+      oldDelegate.page != page ||
+      oldDelegate.progress != progress ||
+      oldDelegate.scheme != scheme;
 }

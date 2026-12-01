@@ -2,7 +2,6 @@ import 'package:devsync/core/widgets/devsync_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/theme/app_colors.dart';
 import 'onboarding_art.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -52,8 +51,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -66,10 +67,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: [
                       const DevSyncLogo(size: 34),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'DevSync',
                         style: TextStyle(
-                          color: AppColors.lightTextMain,
+                          color: scheme.onSurface,
                           fontSize: 23,
                           fontWeight: FontWeight.w800,
                         ),
@@ -77,9 +78,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const Spacer(),
                       TextButton(
                         onPressed: _finishing ? null : _finish,
-                        child: const Text(
+                        child: Text(
                           'Skip',
-                          style: TextStyle(color: AppColors.primaryVioletLight),
+                          style: TextStyle(color: scheme.primary),
                         ),
                       ),
                     ],
@@ -113,8 +114,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   '02 / COLLABORATE',
                                   '03 / EVOLVE',
                                 ][i],
-                                style: const TextStyle(
-                                  color: AppColors.primaryVioletLight,
+                                style: TextStyle(
+                                  color: scheme.primary,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 2,
                                   fontSize: 12,
@@ -124,8 +125,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 _titles[i],
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppColors.lightTextMain,
+                                style: TextStyle(
+                                  color: scheme.onSurface,
                                   fontSize: 32,
                                   height: 1.1,
                                   fontWeight: FontWeight.w800,
@@ -136,8 +137,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 _descriptions[i],
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppColors.lightTextSecondary,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
                                   fontSize: 16,
                                   height: 1.5,
                                 ),
@@ -158,9 +159,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: i == _index ? 28 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: i == _index
-                              ? AppColors.primaryVioletLight
-                              : AppColors.lightBorder,
+                          color: i == _index ? scheme.primary : scheme.outline,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -186,8 +185,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               }
                             },
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryVioletLight,
-                        foregroundColor: Colors.white,
+                        backgroundColor: scheme.primary,
+                        foregroundColor: scheme.onPrimary,
                       ),
                       child: Text(_index == 2 ? 'Get started' : 'Continue'),
                     ),

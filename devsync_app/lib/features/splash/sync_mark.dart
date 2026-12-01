@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-
 class SyncMark extends CustomPainter {
   final double progress;
-  SyncMark(this.progress);
+  final Color primary, secondary;
+  SyncMark(this.progress, {required this.primary, required this.secondary});
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -20,7 +19,7 @@ class SyncMark extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = AppColors.primaryViolet.withValues(alpha: .32 * (1 - wave)),
+          ..color = primary.withValues(alpha: .32 * (1 - wave)),
       );
     }
     final paint = Paint()
@@ -30,7 +29,7 @@ class SyncMark extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas.save();
     canvas.translate(-55 * (1 - t), 24 * (1 - t));
-    paint.color = AppColors.primaryVioletLight;
+    paint.color = primary;
     canvas.drawPath(
       Path()
         ..moveTo(76, 61)
@@ -43,7 +42,7 @@ class SyncMark extends CustomPainter {
     canvas.restore();
     canvas.save();
     canvas.translate(55 * (1 - t), -24 * (1 - t));
-    paint.color = const Color(0xFFB5A5FA);
+    paint.color = secondary;
     canvas.drawPath(
       Path()
         ..moveTo(124, 61)
@@ -51,7 +50,7 @@ class SyncMark extends CustomPainter {
         ..lineTo(124, 139),
       paint,
     );
-    paint.color = AppColors.primaryViolet;
+    paint.color = primary;
     canvas.drawPath(
       Path()
         ..moveTo(84, 100)
@@ -66,5 +65,7 @@ class SyncMark extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant SyncMark oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress ||
+      oldDelegate.primary != primary ||
+      oldDelegate.secondary != secondary;
 }
