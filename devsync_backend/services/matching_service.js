@@ -46,7 +46,11 @@ function normalizeLevel(value) {
   const levels = {
     beginner: "Beginner",
     intermediate: "Intermediate",
+    "mid-level": "Intermediate",
+    "mid level": "Intermediate",
+    midlevel: "Intermediate",
     advanced: "Advanced",
+    senior: "Advanced",
   };
 
   const key = value.trim().toLowerCase();
