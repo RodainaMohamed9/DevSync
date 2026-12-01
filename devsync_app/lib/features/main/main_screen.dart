@@ -1,3 +1,5 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
+import 'package:devsync/features/notifications/presentation/notification_bell.dart';
 import 'package:devsync/features/saved/cubit/saved_projects_cubit.dart';
 import 'package:devsync/core/services/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -95,7 +97,6 @@ class _MainScreenState extends State<MainScreen> {
           onExplore: () => _selectTab(1),
           onMatches: () => _selectTab(2),
           onRequests: () => _selectTab(3),
-          onNotificationRequest: _openInboxRequest,
         );
       case 1:
         return const ExploreScreen();
@@ -215,6 +216,14 @@ class _MainScreenState extends State<MainScreen> {
     return BlocProvider(
       create: (_) => SavedProjectsCubit()..loadSavedProjects(),
       child: Scaffold(
+        appBar: DevSyncAppBar(
+          automaticallyImplyLeading: false,
+
+          actions: [
+            NotificationBell(onOpenRequests: _openInboxRequest),
+            const SizedBox(width: 8),
+          ],
+        ),
         body: IndexedStack(
           index: _currentIndex,
           children: List.generate(
