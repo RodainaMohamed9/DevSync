@@ -83,9 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
             child: GestureDetector(
               onTap: () => FocusScope.of(context).unfocus(),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 24,
+                padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 28,
+                  vertical: 20,
                 ),
                 child: Center(
                   child: ConstrainedBox(
@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 36),
+                          const SizedBox(height: 24),
                           Text(
                             'Welcome back.',
                             style: TextStyle(
@@ -224,9 +224,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 24),
                           SocialAuthButtons(isLoading: loading),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 24),
                           Center(
                             child: Wrap(
                               alignment: WrapAlignment.center,

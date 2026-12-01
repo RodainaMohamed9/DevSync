@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -17,23 +18,27 @@ class SocialAuthButtons extends StatelessWidget {
 
     final cubit = context.read<AuthCubit>();
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
+    final screenHeight = ResponsiveLayout.metricsOf(context).height;
 
     return Column(
       children: [
         Row(
           children: [
             Expanded(child: Divider(color: colors.border)),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-              child: Text(
-                'OR CONTINUE WITH',
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: screenWidth * 0.03,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: screenWidth * 0.003,
+            Flexible(
+              flex: 3,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025),
+                child: Text(
+                  'OR CONTINUE WITH',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontSize: screenWidth * 0.03,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: screenWidth * 0.003,
+                  ),
                 ),
               ),
             ),
@@ -43,22 +48,18 @@ class SocialAuthButtons extends StatelessWidget {
 
         SizedBox(height: screenHeight * 0.03),
 
-        Row(
+        ResponsiveActions(
+          minItemWidth: 145,
           children: [
-            Expanded(
-              child: _SocialButton(
-                label: 'Google',
-                icon: FontAwesomeIcons.google,
-                onPressed: isLoading ? null : () => cubit.signInWithGoogle(),
-              ),
+            _SocialButton(
+              label: 'Google',
+              icon: FontAwesomeIcons.google,
+              onPressed: isLoading ? null : () => cubit.signInWithGoogle(),
             ),
-            SizedBox(width: screenWidth * 0.04),
-            Expanded(
-              child: _SocialButton(
-                label: 'GitHub',
-                icon: FontAwesomeIcons.github,
-                onPressed: isLoading ? null : () => cubit.signInWithGithub(),
-              ),
+            _SocialButton(
+              label: 'GitHub',
+              icon: FontAwesomeIcons.github,
+              onPressed: isLoading ? null : () => cubit.signInWithGithub(),
             ),
           ],
         ),
@@ -82,9 +83,7 @@ class _SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: FaIcon(icon, size: screenWidth * 0.05, color: colors.textMain),
@@ -99,7 +98,8 @@ class _SocialButton extends StatelessWidget {
         foregroundColor: colors.textMain,
         disabledForegroundColor: colors.textSecondary,
         backgroundColor: colors.surface,
-        minimumSize: Size(0, screenHeight * 0.068),
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         side: BorderSide(color: colors.border),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(screenWidth * 0.04),

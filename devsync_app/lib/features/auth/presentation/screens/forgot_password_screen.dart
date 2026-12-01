@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,7 +42,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final media = MediaQuery.of(context);
 
-    final screenWidth = media.size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
     final screenHeight = media.size.height;
 
     final horizontalPadding = (screenWidth * 0.07).clamp(20.0, 36.0);
@@ -58,6 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
+
       body: BlocConsumer<AuthCubit, AuthStates>(
         listener: (context, state) {
           if (state is AuthPasswordResetSentState) {
@@ -170,7 +172,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                           SizedBox(height: verticalSpacing * 1.2),
                           Container(
-                            height: (screenHeight * 0.075).clamp(50.0, 60.0),
+                            height:
+                                (screenHeight * 0.075).clamp(50.0, 60.0) *
+                                MediaQuery.textScalerOf(context)
+                                    .scale(1)
+                                    .clamp(1.0, 2.0),
                             decoration: BoxDecoration(
                               gradient: loading ? null : brandGradient,
                               color: loading

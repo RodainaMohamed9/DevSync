@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,7 +17,7 @@ class EmailVerificationScreen extends StatelessWidget {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final media = MediaQuery.of(context);
 
-    final screenWidth = media.size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
     final screenHeight = media.size.height;
 
     final horizontalPadding = (screenWidth * 0.07).clamp(20.0, 36.0);
@@ -97,7 +98,11 @@ class EmailVerificationScreen extends StatelessWidget {
                       SizedBox(height: verticalSpacing * 1.2),
                       SizedBox(
                         width: double.infinity,
-                        height: (screenHeight * 0.075).clamp(50.0, 60.0),
+                        height:
+                            (screenHeight * 0.075).clamp(50.0, 60.0) *
+                            MediaQuery.textScalerOf(context)
+                                .scale(1)
+                                .clamp(1.0, 2.0),
                         child: ElevatedButton(
                           onPressed: loading
                               ? null

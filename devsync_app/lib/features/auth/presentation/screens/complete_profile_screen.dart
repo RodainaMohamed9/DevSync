@@ -1,3 +1,5 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
@@ -66,11 +68,11 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final media = MediaQuery.of(context);
-    final screenWidth = media.size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
     final screenHeight = media.size.height;
 
-    final horizontalPadding = screenWidth * 0.07;
-    final verticalSpacing = screenHeight * 0.025;
+    final horizontalPadding = (screenWidth * 0.07).clamp(16.0, 28.0);
+    final verticalSpacing = (screenHeight * 0.025).clamp(12.0, 24.0);
     final avatarRadius = screenWidth * 0.12;
     final isSmallScreen = screenHeight < 700;
 
@@ -221,7 +223,11 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         ],
                         SizedBox(height: verticalSpacing * 0.7),
                         Container(
-                          height: (screenHeight * 0.075).clamp(50.0, 60.0),
+                          height:
+                              (screenHeight * 0.075).clamp(50.0, 60.0) *
+                              MediaQuery.textScalerOf(context)
+                                  .scale(1)
+                                  .clamp(1.0, 2.0),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
                             gradient: LinearGradient(
