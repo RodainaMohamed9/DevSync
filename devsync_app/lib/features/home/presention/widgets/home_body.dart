@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,22 +64,19 @@ class HomeBody extends StatelessWidget {
                       onTap: () => AppRoutes.openMyTasks(context),
                     ),
                     const SizedBox(height: 18),
-                    Row(
+                    ResponsiveActions(
+                      minItemWidth: 145,
+                      gap: 10,
                       children: [
-                        Expanded(
-                          child: _Shortcut(
-                            icon: Icons.explore_outlined,
-                            title: 'Explore',
-                            onTap: onExplore,
-                          ),
+                        _Shortcut(
+                          icon: Icons.explore_outlined,
+                          title: 'Explore',
+                          onTap: onExplore,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _Shortcut(
-                            icon: Icons.hub_outlined,
-                            title: 'Matches',
-                            onTap: onMatches,
-                          ),
+                        _Shortcut(
+                          icon: Icons.hub_outlined,
+                          title: 'Matches',
+                          onTap: onMatches,
                         ),
                       ],
                     ),

@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +15,7 @@ class HomeMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
 
     return Center(
       child: Padding(

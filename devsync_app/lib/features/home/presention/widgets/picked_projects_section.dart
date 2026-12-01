@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 import 'package:devsync/features/recommendations/widgets/recommendation_card.dart';
@@ -53,7 +54,7 @@ class _PickedProjectsSectionState extends State<PickedProjectsSection> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
     final textScale = screenSize.width / 390;
     final items = widget.matches.take(5).toList();
 
@@ -182,7 +183,7 @@ class _PickedProjectsSectionState extends State<PickedProjectsSection> {
 
   Widget _buildMessage(BuildContext context, String message) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
 
     return Container(
       width: double.infinity,

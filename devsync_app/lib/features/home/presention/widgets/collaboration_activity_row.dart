@@ -16,7 +16,7 @@ class _ActivityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
     final screenWidth = screenSize.width;
 
     final request = item.request;

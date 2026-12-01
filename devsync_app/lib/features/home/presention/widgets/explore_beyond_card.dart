@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +11,7 @@ class ExploreBeyondCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
     final screenWidth = screenSize.width;
     final textScale = screenWidth / 390;
 

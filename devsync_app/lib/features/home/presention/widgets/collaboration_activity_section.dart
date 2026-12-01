@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/requests/data/models/request_model.dart';
 import 'package:devsync/features/requests/presention/cubit/requests_cubit.dart';
@@ -18,7 +19,7 @@ class CollaborationActivitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
     final screenWidth = screenSize.width;
 
     return BlocProvider(
@@ -81,7 +82,7 @@ class CollaborationActivitySection extends StatelessWidget {
 
   Widget _buildLoading(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: screenSize.height * 0.02),
@@ -134,7 +135,7 @@ class CollaborationActivitySection extends StatelessWidget {
                     .extension<DevSyncColors>()!
                     .border
                     .withValues(alpha: 0.6),
-                height: MediaQuery.sizeOf(context).height * 0.03,
+                height: ResponsiveLayout.metricsOf(context).height * 0.03,
               ),
           ],
         );
@@ -144,7 +145,7 @@ class CollaborationActivitySection extends StatelessWidget {
 
   Widget _buildMessage(BuildContext context, String message) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenSize = MediaQuery.sizeOf(context);
+    final screenSize = ResponsiveLayout.metricsOf(context);
 
     return Container(
       width: double.infinity,
