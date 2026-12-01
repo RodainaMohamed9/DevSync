@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -213,7 +214,12 @@ abstract final class AppRouter {
             message: 'This page needs more information. Open it from the app.',
           );
         }
-        if (!authenticated) return create();
+        if (!authenticated) {
+          return ResponsiveFrame(
+            maxWidth: ResponsiveLayout.authMaxWidth,
+            child: create(),
+          );
+        }
         final user = FirebaseAuth.instance.currentUser;
         if (user == null || !user.emailVerified) {
           return const _RouteUnavailable(
@@ -260,7 +266,7 @@ class _SessionPageState extends State<_SessionPage> {
           message: 'Your session changed. Return to the main screen.',
         );
       }
-      return _content;
+      return ResponsiveFrame(child: _content);
     },
   );
 }
