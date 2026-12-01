@@ -50,12 +50,76 @@ class GraphCanvas extends StatefulWidget {
 class _GraphCanvasState extends State<GraphCanvas> {
   final controller = TransformationController();
   late GraphLayout layout = GraphLayout(widget.saved.graph);
+  Size? _viewport;
+  void _fit(Size viewport) {
+    if (viewport.isEmpty ||
+        !viewport.width.isFinite ||
+        !viewport.height.isFinite) {
+      return;
+    }
+    final scale = math
+        .min(
+          1.0,
+          math.min(
+            viewport.width / layout.size.width,
+            viewport.height / layout.size.height,
+          ),
+        )
+        .clamp(0.1, 1.0)
+        .toDouble();
+    controller.value = Matrix4.diagonal3Values(scale, scale, 1)
+      ..setTranslationRaw(
+        (viewport.width - layout.size.width * scale) / 2,
+        (viewport.height - layout.size.height * scale) / 2,
+        0,
+      );
+  }
+
+  // The overview is opt-in: opening a large graph at fit scale makes
+  // milestone labels unreadable on narrow phones.
+  void _focus(Size viewport) {
+    if (viewport.isEmpty ||
+        !viewport.width.isFinite ||
+        !viewport.height.isFinite) {
+      return;
+    }
+    final nodes = widget.saved.graph.nodes;
+    final next = nodes.firstWhere(
+      (node) =>
+          widget.saved.isAvailable(node) && !widget.saved.isComplete(node),
+      orElse: () => nodes.last,
+    );
+    final rect = layout.rects[next.id]!;
+    final scale = (viewport.width / (GraphLayout.nodeWidth * 2 + 24))
+        .clamp(0.85, 1.0)
+        .toDouble();
+    final x = viewport.width / 2 - rect.center.dx * scale;
+    final y = 24.0 - rect.top * scale;
+    controller.value = Matrix4.diagonal3Values(scale, scale, 1)
+      ..setTranslationRaw(x, y, 0);
+  }
+
+  void _zoom(double factor) {
+    final viewport = _viewport;
+    if (viewport == null) return;
+    final current = controller.value.getMaxScaleOnAxis();
+    final target = (current * factor).clamp(0.1, 2.5).toDouble();
+    final center = Offset(viewport.width / 2, viewport.height / 2);
+    final point = controller.toScene(center);
+    controller.value = Matrix4.diagonal3Values(target, target, 1)
+      ..setTranslationRaw(
+        center.dx - point.dx * target,
+        center.dy - point.dy * target,
+        0,
+      );
+  }
+
   @override
   void didUpdateWidget(covariant GraphCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.saved.revision != widget.saved.revision) {
       layout = GraphLayout(widget.saved.graph);
-      controller.value = Matrix4.identity();
+      _viewport = null;
     }
   }
 
@@ -68,70 +132,110 @@ class _GraphCanvasState extends State<GraphCanvas> {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        void fit() {
-          final scale = math
-              .min(
-                1.0,
-                math.min(
-                  constraints.maxWidth / layout.size.width,
-                  constraints.maxHeight / layout.size.height,
-                ),
-              )
-              .clamp(0.1, 1.0)
-              .toDouble();
-          controller.value = Matrix4.diagonal3Values(scale, scale, 1);
-        }
-
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: InteractiveViewer(
-                transformationController: controller,
-                constrained: false,
-                minScale: 0.1,
-                maxScale: 2.5,
-                boundaryMargin: const EdgeInsets.all(300),
-                child: SizedBox(
-                  width: layout.size.width,
-                  height: layout.size.height,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: _Edges(layout, widget.saved, c),
-                          ),
-                        ),
-                      ),
-                      for (final node in widget.saved.graph.nodes)
-                        Positioned.fromRect(
-                          rect: layout.rects[node.id]!,
-                          child: _Node(
-                            saved: widget.saved,
-                            node: node,
-                            onTap: () => widget.onSelect(node),
-                          ),
-                        ),
-                    ],
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                OutlinedButton(
+                  onPressed: () => _zoom(1 / 1.25),
+                  child: const Icon(
+                    Icons.remove,
+                    size: 18,
+                    semanticLabel: 'Zoom out',
                   ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: () {
+                    final viewport = _viewport;
+                    if (viewport != null) _fit(viewport);
+                  },
+                  child: const Text('Fit view'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: () => _zoom(1.25),
+                  child: const Icon(
+                    Icons.add,
+                    size: 18,
+                    semanticLabel: 'Zoom in',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Focus next milestone',
+                  onPressed: () {
+                    final viewport = _viewport;
+                    if (viewport != null) _focus(viewport);
+                  },
+                  icon: const Icon(Icons.my_location_outlined, size: 20),
+                ),
+              ],
             ),
-            Positioned(
-              right: 8,
-              bottom: 8,
-              child: FloatingActionButton.small(
-                heroTag: null,
-                tooltip: 'Fit graph',
-                onPressed: fit,
-                child: const Icon(Icons.fit_screen),
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final viewport = constraints.biggest;
+              if (_viewport != viewport) {
+                _viewport = viewport;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _viewport == viewport) {
+                    _focus(viewport);
+                  }
+                });
+              }
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: CustomPaint(painter: _GraphGrid(c.border)),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: InteractiveViewer(
+                      transformationController: controller,
+                      constrained: false,
+                      minScale: 0.1,
+                      maxScale: 2.5,
+                      boundaryMargin: const EdgeInsets.all(600),
+                      child: SizedBox(
+                        width: layout.size.width,
+                        height: layout.size.height,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _Edges(layout, widget.saved, c),
+                                ),
+                              ),
+                            ),
+                            for (final node in widget.saved.graph.nodes)
+                              Positioned.fromRect(
+                                rect: layout.rects[node.id]!,
+                                child: _Node(
+                                  saved: widget.saved,
+                                  node: node,
+                                  onTap: () => widget.onSelect(node),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -154,8 +258,8 @@ class _Node extends StatelessWidget {
     return Material(
       color: c.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: color),
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: available || done ? color : c.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -180,7 +284,7 @@ class _Node extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '$count/${node.objectives.length} objectives',
-                      style: TextStyle(fontSize: 10, color: color),
+                      style: TextStyle(fontSize: 11, color: color),
                     ),
                   ),
                 ],
@@ -194,6 +298,8 @@ class _Node extends StatelessWidget {
                   style: TextStyle(
                     color: c.textMain,
                     fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    height: 1.2,
                   ),
                 ),
               ),
@@ -220,7 +326,7 @@ class _Edges extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = colors.border
-      ..strokeWidth = 1.5
+      ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke;
     for (final node in saved.graph.nodes) {
       for (final id in node.dependencies) {
@@ -230,11 +336,20 @@ class _Edges extends CustomPainter {
         paint.color =
             saved.isComplete(saved.graph.nodes.firstWhere((n) => n.id == id))
             ? colors.success
-            : colors.border;
+            : colors.textSecondary.withValues(alpha: 0.55);
         canvas.drawPath(
           Path()
             ..moveTo(a.dx, a.dy)
-            ..cubicTo(a.dx, mid, b.dx, mid, b.dx, b.dy),
+            ..lineTo(a.dx, mid)
+            ..lineTo(b.dx, mid)
+            ..lineTo(b.dx, b.dy),
+          paint,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(b.dx - 4, b.dy - 7)
+            ..lineTo(b.dx, b.dy)
+            ..lineTo(b.dx + 4, b.dy - 7),
           paint,
         );
       }
@@ -246,4 +361,22 @@ class _Edges extends CustomPainter {
       oldDelegate.saved != saved ||
       oldDelegate.layout != layout ||
       oldDelegate.colors != colors;
+}
+
+class _GraphGrid extends CustomPainter {
+  final Color color;
+  _GraphGrid(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color.withValues(alpha: .65);
+    for (double x = 10; x < size.width; x += 18) {
+      for (double y = 10; y < size.height; y += 18) {
+        canvas.drawCircle(Offset(x, y), .9, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GraphGrid oldDelegate) =>
+      oldDelegate.color != color;
 }

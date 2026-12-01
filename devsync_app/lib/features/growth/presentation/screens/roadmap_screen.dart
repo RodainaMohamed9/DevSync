@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -88,7 +89,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     final progress = steps.isEmpty ? 0.0 : _completed.length / steps.length;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
+      appBar: DevSyncAppBar(
         title: const Text('My roadmap'),
         backgroundColor: c.background,
       ),

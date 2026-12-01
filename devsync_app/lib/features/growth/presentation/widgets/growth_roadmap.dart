@@ -1,8 +1,8 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/growth_plan.dart';
 import '../../data/roadmap_repository.dart';
-import '../screens/roadmap_screen.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class GrowthRoadmap extends StatelessWidget {
@@ -57,14 +57,11 @@ class GrowthRoadmap extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: plan.steps.isEmpty
                   ? null
-                  : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => RoadmapScreen(
-                          plan: plan,
-                          repository: repository,
-                          onHome: onHome,
-                        ),
-                      ),
+                  : () => AppRoutes.openRoadmap(
+                      context,
+                      plan: plan,
+                      repository: repository,
+                      onHome: onHome,
                     ),
               icon: const Icon(Icons.route_outlined),
               label: const Text('Continue my journey'),
