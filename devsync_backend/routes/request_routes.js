@@ -292,4 +292,23 @@ router.post("/:requestId/status", requireAuth, rateLimit, async (req, res) => {
   }
 });
 
+// Each participant edits only their own responsibilities. Client writes remain denied.
+const { WorkspaceError, responsibilityPatch } = require("../services/collaboration_workspace");
+router.post("/:requestId/workspace", requireAuth, rateLimit, async (req, res) => {
+  const requestId = req.params.requestId;
+  if (!validId(requestId)) return res.status(400).json({error: "Invalid request ID."});
+  try {
+    const ref = db.collection("requests").doc(requestId);
+    await db.runTransaction(async tx => {
+      const snapshot = await tx.get(ref);
+      const patch = responsibilityPatch(snapshot.exists ? snapshot.data() : null, req.user.uid, req.body);
+      tx.update(ref, {...patch, updatedAt: FieldValue.serverTimestamp()});
+    });
+    return res.json({success: true});
+  } catch (error) {
+    if (error instanceof WorkspaceError) return res.status(error.status).json({error: error.message});
+    console.error("Workspace update failed:", error.code || "unknown");
+    return res.status(503).json({error: "Unable to save responsibilities."});
+  }
+});
 module.exports = router;

@@ -1,0 +1,10 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { responsibilityPatch } = require('../services/collaboration_workspace');
+const r = {senderId:'a',receiverId:'b',status:'accepted'};
+const data = {role:' Flutter ',responsibilities:' Build UI '};
+test('contributor can edit only contributor fields',()=>assert.deepEqual(responsibilityPatch(r,'a',{...data, owner:{role:'bad'}}),{'workspace.contributor':{role:'Flutter',responsibilities:'Build UI'}}));
+test('owner can edit only owner fields',()=>assert.deepEqual(responsibilityPatch(r,'b',data),{'workspace.owner':{role:'Flutter',responsibilities:'Build UI'}}));
+test('unrelated users and pending requests denied',()=>{assert.throws(()=>responsibilityPatch(r,'c',data),{status:403});assert.throws(()=>responsibilityPatch({...r,status:'pending'},'a',data),{status:409});});
+test('rejects empty oversized and non-string inputs',()=>{for(const d of [{role:'',responsibilities:'x'},{role:'x'.repeat(101),responsibilities:'x'},{role:'x',responsibilities:'x'.repeat(1501)},{role:1,responsibilities:'x'}])assert.throws(()=>responsibilityPatch(r,'a',d),{status:400});});
+test('missing request returns not found',()=>assert.throws(()=>responsibilityPatch(null,'a',data),{status:404}));

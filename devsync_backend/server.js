@@ -71,6 +71,8 @@ app.use(
 // ========================================
 
 app.use("/api/growth", require("./routes/growth_routes"));
+app.use("/api/project-workspaces", require("./routes/project_workspace_routes"));
+app.use("/api/profile", require("./routes/profile_routes"));
 
 app.use((req, res) => {
   res.status(404).json({
