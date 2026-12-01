@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/routes/app_router.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 
@@ -53,6 +54,9 @@ class DevSyncApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeState.themeMode,
+            initialRoute: '/',
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            onUnknownRoute: AppRouter.onUnknownRoute,
             home: SplashScreen(next: AuthGate()),
           );
         },
