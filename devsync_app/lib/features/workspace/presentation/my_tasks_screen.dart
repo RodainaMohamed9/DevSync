@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
 
@@ -19,6 +20,8 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
   final repository = WorkspaceRepository();
   late final StreamSubscription<User?> session;
   List<TaskData> tasks = [];
+  final _workspaceSubscriptions =
+      <String, StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>>{};
   bool busy = true, ended = false, truncated = false, includeDone = false;
   String? error;
   @override
@@ -26,12 +29,11 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
     super.initState();
     session = FirebaseAuth.instance.userChanges().listen((u) {
       if (u?.uid != repository.uid || u?.emailVerified != true) {
-        if (mounted) {
+        if (mounted)
           setState(() {
             ended = true;
             tasks = [];
           });
-        }
       }
     });
     load();
@@ -40,11 +42,57 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
   @override
   void dispose() {
     session.cancel();
+    for (final subscription in _workspaceSubscriptions.values) {
+      subscription.cancel();
+    }
     super.dispose();
   }
 
+  void _watchWorkspaces() {
+    final ids = tasks
+        .map((t) => taskText(t, 'projectId'))
+        .where((id) => id.isNotEmpty)
+        .toSet();
+    for (final id in _workspaceSubscriptions.keys.toList()) {
+      if (!ids.contains(id)) {
+        _workspaceSubscriptions.remove(id)?.cancel();
+      }
+    }
+    for (final id in ids) {
+      _workspaceSubscriptions.putIfAbsent(
+        id,
+        () => repository
+            .watch(id)
+            .listen(
+              (snapshot) {
+                if (!snapshot.exists && mounted && !ended) {
+                  setState(
+                    () => tasks = tasks
+                        .where((t) => taskText(t, 'projectId') != id)
+                        .toList(),
+                  );
+                }
+              },
+              onError: (Object error) {
+                if (mounted && !ended) {
+                  setState(
+                    () => tasks = tasks
+                        .where((t) => taskText(t, 'projectId') != id)
+                        .toList(),
+                  );
+                }
+              },
+            ),
+      );
+    }
+  }
+
   Future<void> load() async {
-    if (ended) return;
+    if (ended || !mounted) return;
+    for (final subscription in _workspaceSubscriptions.values) {
+      subscription.cancel();
+    }
+    _workspaceSubscriptions.clear();
     setState(() {
       busy = true;
       error = null;
@@ -56,13 +104,13 @@ class _MyTasksScreenState extends State<MyTasksScreen> {
           tasks = taskMaps(response['tasks']);
           truncated = response['truncated'] == true;
         });
+        _watchWorkspaces();
       }
     } catch (e) {
-      if (mounted && !ended) {
+      if (mounted && !ended)
         setState(
           () => error = e is ApiException ? e.message : 'Unable to load tasks.',
         );
-      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
