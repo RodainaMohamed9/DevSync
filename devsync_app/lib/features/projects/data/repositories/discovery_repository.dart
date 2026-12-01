@@ -50,7 +50,7 @@ class _CacheEntry {
 class DiscoveryRepository {
   static final DiscoveryRepository instance = DiscoveryRepository();
 
-  static const Duration _devSyncTtl = Duration(minutes: 2);
+  static const Duration _devSyncTtl = Duration.zero;
   static const Duration _githubTtl = Duration(minutes: 10);
 
   final ProjectRepository _projectRepository;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5,7 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../projects/data/models/discovery_project.dart';
+import '../../projects/data/models/project_model.dart';
 import '../../projects/data/repositories/discovery_repository.dart';
+import '../../projects/data/repositories/project_repository.dart';
 import 'explore_state.dart';
 
 class ExploreCubit extends Cubit<ExploreStates> {
@@ -37,6 +40,7 @@ class ExploreCubit extends Cubit<ExploreStates> {
   bool hasLoadedData = false;
 
   int requestVersion = 0;
+  StreamSubscription<List<ProjectModel>>? _liveProjects;
 
   Future<void> loadProjects() async {
     if (isClosed || state is ExploreLoadingState) return;
@@ -46,6 +50,8 @@ class ExploreCubit extends Cubit<ExploreStates> {
     emit(ExploreLoadingState());
 
     try {
+      await _liveProjects?.cancel();
+      if (isClosed || version != requestVersion) return;
       final user = auth.currentUser;
 
       if (user == null || !user.emailVerified) {
@@ -93,6 +99,30 @@ class ExploreCubit extends Cubit<ExploreStates> {
       hasLoadedData = true;
 
       _emitSuccess();
+      _liveProjects = ProjectRepository(firestore: firestore, auth: auth)
+          .watchOpenProjects()
+          .listen(
+            (native) {
+              if (!_isActive(uid, version)) return;
+              final external = projects.where((p) => p.isExternal).toList();
+              projects = repository
+                  .merge(
+                    devSyncProjects: native
+                        .map(DiscoveryProject.fromDevSync)
+                        .toList(),
+                    githubProjects: githubUnavailable ? null : external,
+                  )
+                  .projects;
+              devSyncUnavailable = false;
+              _emitSuccess();
+            },
+            onError: (Object error) {
+              if (!_isActive(uid, version)) return;
+              projects = projects.where((p) => p.isExternal).toList();
+              devSyncUnavailable = true;
+              _emitSuccess();
+            },
+          );
     } catch (error, stackTrace) {
       developer.log(
         'Explore loading failed.',
@@ -169,9 +199,9 @@ class ExploreCubit extends Cubit<ExploreStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     requestVersion++;
-
+    await _liveProjects?.cancel();
     return super.close();
   }
 }

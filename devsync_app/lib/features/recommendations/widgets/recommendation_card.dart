@@ -1,3 +1,4 @@
+import 'package:devsync/features/projects/presentation/widgets/live_project_guard.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 
 import 'recommendation_feedback.dart';
@@ -36,6 +37,18 @@ class RecommendationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selected = project;
+    final card = _buildCard(context);
+    if (selected == null || selected.isExternal || selected.status == 'saved')
+      return card;
+    return LiveProjectGuard(
+      key: ValueKey(selected.projectId),
+      projectId: selected.projectId,
+      child: card,
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     final difficulty = (projectData['difficulty'] ?? 'Unknown')

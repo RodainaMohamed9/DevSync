@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ class ProjectCard extends StatelessWidget {
 
   final VoidCallback onEdit;
   final VoidCallback onChangeStatus;
+  final VoidCallback? onDelete;
 
   const ProjectCard({
     super.key,
@@ -18,6 +20,7 @@ class ProjectCard extends StatelessWidget {
     required this.onEdit,
     required this.onChangeStatus,
     this.busy = false,
+    this.onDelete,
   });
 
   @override
@@ -104,28 +107,37 @@ class ProjectCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          ResponsiveActions(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Edit'),
-                ),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Edit'),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : onChangeStatus,
-                  icon: Icon(
-                    isOpen ? Icons.lock_outline : Icons.lock_open_outlined,
-                    size: 18,
-                  ),
-                  label: Text(isOpen ? 'Close' : 'Reopen'),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onChangeStatus,
+                icon: Icon(
+                  isOpen ? Icons.lock_outline : Icons.lock_open_outlined,
+                  size: 18,
                 ),
+                label: Text(isOpen ? 'Close' : 'Reopen'),
               ),
             ],
           ),
+          if (onDelete != null) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: busy ? null : onDelete,
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Delete project'),
+              ),
+            ),
+          ],
         ],
       ),
     );

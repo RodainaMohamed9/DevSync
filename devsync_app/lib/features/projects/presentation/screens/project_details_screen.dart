@@ -1,3 +1,4 @@
+import 'package:devsync/features/projects/presentation/widgets/live_project_guard.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
 
 import '../../../recommendations/models/recommendation_model.dart';
@@ -50,6 +51,32 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (project.isExternal) return _buildDetails(context);
+    return LiveProjectGuard(
+      key: ValueKey(project.projectId),
+      projectId: project.projectId,
+      requireOpen: false,
+      loading: Scaffold(
+        appBar: DevSyncAppBar(title: const Text('Project details')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      unavailable: Scaffold(
+        appBar: DevSyncAppBar(title: const Text('Project details')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'This project has been deleted or is no longer available.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+      child: _buildDetails(context),
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
 
     return Scaffold(
