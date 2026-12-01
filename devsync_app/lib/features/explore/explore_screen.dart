@@ -55,7 +55,7 @@ class _ExploreBody extends StatelessWidget {
                 if (state is ExploreSuccessState)
                   ExploreSearchFilters(state: state),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
 
                 if (state is ExploreInitialState ||
                     state is ExploreLoadingState)
