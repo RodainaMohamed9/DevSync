@@ -79,6 +79,19 @@ class ApiClient {
       );
     }
 
+    if (response.statusCode == 429) {
+      final raw = decoded is Map ? decoded['retryAfter'] : null;
+      final seconds = raw is int && raw > 0
+          ? raw
+          : int.tryParse(response.headers['retry-after'] ?? '');
+      throw ApiException(
+        seconds != null && seconds > 0
+            ? 'Request limit reached. Try again in $seconds seconds.'
+            : 'Too many requests. Please try again shortly.',
+        statusCode: 429,
+      );
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
         decoded is Map
