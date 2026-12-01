@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/network/api_client.dart';
 import '../models/skill_graph.dart';
+import '../models/learning_preferences.dart';
 
 class SkillGraphRepository {
   final String uid = FirebaseAuth.instance.currentUser!.uid;
@@ -32,6 +33,7 @@ class SkillGraphRepository {
   Future<SkillGraph> generate(
     String goal, {
     List<String> focusSkills = const [],
+    LearningPreferences? learning,
   }) async {
     _checkSession();
     final result = await ApiClient().post(
@@ -40,6 +42,7 @@ class SkillGraphRepository {
         'goal': goal,
         'schemaVersion': 2,
         'focusSkills': focusSkills.take(20).toList(),
+        if (learning != null) 'learning': learning.toJson(),
       },
     );
     _checkSession();
@@ -48,7 +51,29 @@ class SkillGraphRepository {
         'The server returned an older roadmap format. Update the backend and retry.',
       );
     }
-    return SkillGraph.fromJson(result);
+    final graph = SkillGraph.fromJson(result);
+    if (learning != null && !learning.matches(graph.learning)) {
+      throw const ApiException(
+        'Learning choices were not returned. Update the backend and retry.',
+      );
+    }
+    return graph;
+  }
+
+  Future<SkillGraph> generateBlueprint(String repository) async {
+    _checkSession();
+    final result = await ApiClient().post(
+      '/api/growth/project-blueprint',
+      body: {'repository': repository},
+    );
+    _checkSession();
+    final graph = SkillGraph.fromJson(result);
+    if (graph.blueprint == null) {
+      throw const ApiException(
+        'Missing repository analysis. Update the backend and retry.',
+      );
+    }
+    return graph;
   }
 
   Future<void> save(

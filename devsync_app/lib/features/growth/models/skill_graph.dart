@@ -1,3 +1,5 @@
+import 'learning_preferences.dart';
+
 String _text(Map<String, dynamic> json, String key) {
   final value = json[key];
   if (value is! String || value.trim().isEmpty) {
@@ -30,17 +32,58 @@ class SkillNode {
   };
 }
 
+class BlueprintSource {
+  final String repository, commit;
+  final List<String> evidence;
+  BlueprintSource.fromJson(Map<String, dynamic> json)
+    : repository = _text(json, 'repository'),
+      commit = _text(json, 'commit'),
+      evidence = List.unmodifiable(
+        List<String>.from(json['evidence'] as List),
+      ) {
+    if (!RegExp(r'^[A-Za-z0-9-]{1,39}/[A-Za-z0-9_.-]{1,100}$')
+            .hasMatch(repository) ||
+        repository.split('/').any((s) => s == '.' || s == '..') ||
+        !RegExp(r'^[a-f0-9]{40}$').hasMatch(commit) ||
+        evidence.length < 3 ||
+        !evidence.contains('metadata') ||
+        !evidence.contains('commit')) {
+      throw const FormatException('Invalid blueprint source');
+    }
+  }
+  Map<String, dynamic> toJson() => {
+    'repository': repository,
+    'commit': commit,
+    'evidence': evidence,
+  };
+}
+
 class SkillGraph {
   final String title, insight;
+  final BlueprintSource? blueprint;
+  final LearningPreferences? learning;
   final List<SkillNode> nodes;
   SkillGraph.fromJson(Map<String, dynamic> json)
     : title = _text(json, 'title'),
       insight = _text(json, 'insight'),
+      blueprint = json['blueprint'] == null
+          ? null
+          : BlueprintSource.fromJson(
+              Map<String, dynamic>.from(json['blueprint'] as Map),
+            ),
+      learning = json['learning'] == null
+          ? null
+          : LearningPreferences.fromJson(
+              Map<String, dynamic>.from(json['learning'] as Map),
+            ),
       nodes = List.unmodifiable(
         (json['steps'] as List).map(
           (n) => SkillNode.fromJson(Map<String, dynamic>.from(n as Map)),
         ),
       ) {
+    if (learning != null && blueprint != null) {
+      throw const FormatException('Conflicting roadmap sources.');
+    }
     if (json['schemaVersion'] != 2 || nodes.length < 8 || nodes.length > 15) {
       throw const FormatException('Invalid skill graph');
     }
@@ -61,6 +104,8 @@ class SkillGraph {
     'title': title,
     'insight': insight,
     'steps': nodes.map((n) => n.toJson()).toList(),
+    if (blueprint != null) 'blueprint': blueprint!.toJson(),
+    if (learning != null) 'learning': learning!.toJson(),
   };
 }
 

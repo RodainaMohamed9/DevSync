@@ -1,10 +1,13 @@
+import 'package:devsync/core/routes/app_routes.dart';
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 
 import 'data/skill_graph_repository.dart';
 import 'data/roadmap_repository.dart';
 import 'models/skill_graph.dart';
-import 'legacy_growth_screen.dart';
 import 'presentation/widgets/graph/graph_canvas.dart';
+import 'presentation/widgets/graph/milestones_list.dart';
+import '../../core/theme/app_theme.dart';
 import 'presentation/widgets/graph/skill_details.dart';
 
 class GrowthScreen extends StatefulWidget {
@@ -24,51 +27,17 @@ class GrowthScreen extends StatefulWidget {
 class _GrowthScreenState extends State<GrowthScreen> {
   final repository = SkillGraphRepository();
   late Stream<SavedSkillGraph?> stream = repository.watch();
-  static const goals = [
-    'Mobile Development',
-    'Backend Development',
-    'Frontend Development',
-    'AI & Data Science',
-    'Explore my potential',
-  ];
-  String goal = goals.first;
   bool busy = false;
+  bool milestones = false;
   Future<void> generate(SavedSkillGraph? previous) async {
     if (busy) return;
-    if (previous != null) {
-      final yes = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Replace skill graph?'),
-          content: const Text(
-            'Current graph progress will be reset. Your legacy roadmap remains saved.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Replace'),
-            ),
-          ],
-        ),
-      );
-      if (yes != true || !mounted || busy) return;
-    }
     setState(() => busy = true);
     try {
-      final graph = await repository.generate(
-        goal,
+      await AppRoutes.openLearningSetup(
+        context,
+        previous: previous,
         focusSkills: widget.focusSkills,
       );
-      await repository.save(graph, goal, expectedRevision: previous?.revision);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
-      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -127,7 +96,7 @@ class _GrowthScreenState extends State<GrowthScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Growth Studio')),
+    appBar: DevSyncAppBar(title: const Text('Growth Studio')),
     body: StreamBuilder<SavedSkillGraph?>(
       stream: stream,
       builder: (context, snapshot) {
@@ -167,11 +136,26 @@ class _GrowthScreenState extends State<GrowthScreen> {
                   children: [
                     Text(
                       saved.graph.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
+                    if (saved.graph.blueprint != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'PROJECT BLUEPRINT · ${saved.graph.blueprint!.repository}',
+                        style: TextStyle(
+                          color: Theme.of(context)
+                              .extension<DevSyncColors>()!
+                              .success,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Text(
-                      '${(saved.progress * 100).round()}% complete · ${saved.graph.nodes.length} milestones',
+                      '${saved.graph.nodes.where(saved.isComplete).length}/${saved.graph.nodes.length} milestones · ${(saved.progress * 100).round()}% objectives',
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(value: saved.progress),
@@ -179,36 +163,28 @@ class _GrowthScreenState extends State<GrowthScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: DropdownButton<String>(
-                            isExpanded: true,
-                            value: goal,
-                            items: goals
-                                .map(
-                                  (g) => DropdownMenuItem(
-                                    value: g,
-                                    child: Text(
-                                      g,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: busy
-                                ? null
-                                : (v) => setState(() => goal = v!),
+                          child: Text(
+                            saved.graph.learning?.label ?? saved.goal,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        FilledButton(
+                        OutlinedButton(
                           onPressed: busy ? null : () => generate(saved),
-                          child: const Text('Replace'),
+                          child: const Text('New path'),
                         ),
                       ],
                     ),
                     Row(
                       children: [
-                        const Expanded(
-                          child: Text('Pinch to zoom · Tap a skill'),
+                        Expanded(
+                          child: Text(
+                            milestones
+                                ? 'Tap a milestone to see objectives'
+                                : 'Drag to explore · Tap a skill',
+                          ),
                         ),
                         IconButton(
                           tooltip: 'Delete roadmap',
@@ -223,27 +199,53 @@ class _GrowthScreenState extends State<GrowthScreen> {
                   ],
                 ),
               ),
-            if (saved != null)
-              Expanded(
-                child: GraphCanvas(
-                  saved: saved,
-                  onSelect: (node) => details(node, saved.revision),
+            if (saved != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
                 ),
-              )
-            else
+                child: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(
+                      value: false,
+                      icon: Icon(Icons.account_tree_outlined),
+                      label: Text('Skill graph'),
+                    ),
+                    ButtonSegment(
+                      value: true,
+                      icon: Icon(Icons.list_alt_outlined),
+                      label: Text('Milestones'),
+                    ),
+                  ],
+                  selected: {milestones},
+                  onSelectionChanged: (value) =>
+                      setState(() => milestones = value.first),
+                  showSelectedIcon: false,
+                ),
+              ),
+              Expanded(
+                child: milestones
+                    ? MilestonesList(
+                        saved: saved,
+                        onSelect: (node) => details(node, saved.revision),
+                      )
+                    : GraphCanvas(
+                        saved: saved,
+                        onSelect: (node) => details(node, saved.revision),
+                      ),
+              ),
+            ] else
               Expanded(child: _emptyState()),
             FutureBuilder<SavedRoadmap?>(
               future: _legacy,
               builder: (context, old) => old.data == null
                   ? const SizedBox.shrink()
                   : TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => LegacyGrowthScreen(
-                            skills: widget.skills,
-                            onHome: widget.onHome,
-                          ),
-                        ),
+                      onPressed: () => AppRoutes.openLegacyGrowth(
+                        context,
+                        skills: widget.skills,
+                        onHome: widget.onHome,
                       ),
                       child: const Text('View previous roadmap'),
                     ),
@@ -289,32 +291,13 @@ class _GrowthScreenState extends State<GrowthScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        Text('Your learning goal', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: goal,
-          isExpanded: true,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
-          items: goals
-              .map(
-                (g) => DropdownMenuItem(
-                  value: g,
-                  child: Text(g, overflow: TextOverflow.ellipsis),
-                ),
-              )
-              .toList(),
-          onChanged: busy
-              ? null
-              : (v) {
-                  if (v != null) setState(() => goal = v);
-                },
-        ),
-        const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: busy ? null : () => generate(null),
-          icon: const Icon(Icons.auto_awesome_outlined),
-          label: Text(busy ? 'Building your roadmap…' : 'Generate my roadmap'),
+          icon: const Icon(Icons.route_outlined),
+          label: const Text('Choose your learning path'),
         ),
+        const SizedBox(height: 12),
+        const Text('Technology paths · Concept mastery · Project blueprints'),
       ],
     );
   }

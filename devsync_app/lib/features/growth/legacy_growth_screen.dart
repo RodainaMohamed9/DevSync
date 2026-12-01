@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,7 +42,7 @@ class _GrowthViewState extends State<_GrowthView> {
     final c = Theme.of(context).extension<DevSyncColors>()!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
+      appBar: DevSyncAppBar(
         backgroundColor: c.background,
         title: const Text('Growth Studio'),
       ),
