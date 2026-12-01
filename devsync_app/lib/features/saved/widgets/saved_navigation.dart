@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../cubit/saved_projects_cubit.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../recommendations/recommendations_screen.dart';
+import '../saved_screen.dart';
 
-Future<T?> pushWithSavedProjects<T>(BuildContext context, Widget page) {
-  final cubit = context.read<SavedProjectsCubit>();
-  return Navigator.of(context).push<T>(
-    MaterialPageRoute(
-      builder: (_) => BlocProvider.value(value: cubit, child: page),
-    ),
-  );
+/// Compatibility for older callers. New callers use AppRoutes directly.
+@Deprecated('Use AppRoutes.openSaved or AppRoutes.openRecommendations.')
+Future<void> pushWithSavedProjects(BuildContext context, Widget page) async {
+  if (page is SavedScreen) {
+    await AppRoutes.openSaved(context);
+  } else if (page is RecommendationsScreen) {
+    await AppRoutes.openRecommendations(context);
+  } else {
+    throw ArgumentError('Use a registered named route.');
+  }
 }

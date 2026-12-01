@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,7 +21,7 @@ class SavedScreen extends StatelessWidget {
     final emptySpace = screenHeight * 0.3;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved Projects')),
+      appBar: DevSyncAppBar(title: const Text('Saved Projects')),
       body: BlocBuilder<SavedProjectsCubit, SavedProjectsStates>(
         builder: (context, state) {
           if (state is SavedProjectsInitialState ||
