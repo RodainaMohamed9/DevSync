@@ -118,139 +118,150 @@ class _GrowthScreenState extends State<GrowthScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         final saved = snapshot.data;
-        return Column(
-          children: [
-            if (busy) const LinearProgressIndicator(),
-            if (widget.focusSkills.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  'Skill gaps: ${widget.focusSkills.join(', ')}. Generate or replace a roadmap to focus on these skills.',
+        return LayoutBuilder(
+          builder: (context, bounds) => ListView(
+            children: [
+              if (busy) const LinearProgressIndicator(),
+              if (widget.focusSkills.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Skill gaps: ${widget.focusSkills.join(', ')}. Generate or replace a roadmap to focus on these skills.',
+                  ),
                 ),
-              ),
-            if (saved != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      saved.graph.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    if (saved.graph.blueprint != null) ...[
-                      const SizedBox(height: 6),
+              if (saved != null)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        'PROJECT BLUEPRINT · ${saved.graph.blueprint!.repository}',
-                        style: TextStyle(
-                          color: Theme.of(context)
-                              .extension<DevSyncColors>()!
-                              .success,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        saved.graph.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      if (saved.graph.blueprint != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'PROJECT BLUEPRINT · ${saved.graph.blueprint!.repository}',
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .extension<DevSyncColors>()!
+                                .success,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                      ],
+                      const SizedBox(height: 8),
+                      Text(
+                        '${saved.graph.nodes.where(saved.isComplete).length}/${saved.graph.nodes.length} milestones · ${(saved.progress * 100).round()}% objectives',
+                      ),
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(value: saved.progress),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              saved.graph.learning?.label ?? saved.goal,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton(
+                            onPressed: busy ? null : () => generate(saved),
+                            child: const Text('New path'),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              milestones
+                                  ? 'Tap a milestone to see objectives'
+                                  : 'Drag to explore · Tap a skill',
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete roadmap',
+                            onPressed: busy ? null : () => delete(saved),
+                            icon: Icon(
+                              Icons.delete_outline,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Text(
-                      '${saved.graph.nodes.where(saved.isComplete).length}/${saved.graph.nodes.length} milestones · ${(saved.progress * 100).round()}% objectives',
-                    ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(value: saved.progress),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            saved.graph.learning?.label ?? saved.goal,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        OutlinedButton(
-                          onPressed: busy ? null : () => generate(saved),
-                          child: const Text('New path'),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            milestones
-                                ? 'Tap a milestone to see objectives'
-                                : 'Drag to explore · Tap a skill',
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Delete roadmap',
-                          onPressed: busy ? null : () => delete(saved),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            if (saved != null) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
+              if (saved != null) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Skill graph'),
+                        avatar: const Icon(
+                          Icons.account_tree_outlined,
+                          size: 18,
+                        ),
+                        selected: !milestones,
+                        onSelected: (_) => setState(() => milestones = false),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Milestones'),
+                        avatar: const Icon(Icons.list_alt_outlined, size: 18),
+                        selected: milestones,
+                        onSelected: (_) => setState(() => milestones = true),
+                      ),
+                    ],
+                  ),
                 ),
-                child: SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(
-                      value: false,
-                      icon: Icon(Icons.account_tree_outlined),
-                      label: Text('Skill graph'),
-                    ),
-                    ButtonSegment(
-                      value: true,
-                      icon: Icon(Icons.list_alt_outlined),
-                      label: Text('Milestones'),
-                    ),
-                  ],
-                  selected: {milestones},
-                  onSelectionChanged: (value) =>
-                      setState(() => milestones = value.first),
-                  showSelectedIcon: false,
+                SizedBox(
+                  height: (bounds.maxHeight * .72)
+                      .clamp(320.0, 680.0)
+                      .toDouble(),
+                  child: milestones
+                      ? MilestonesList(
+                          saved: saved,
+                          onSelect: (node) => details(node, saved.revision),
+                        )
+                      : GraphCanvas(
+                          saved: saved,
+                          onSelect: (node) => details(node, saved.revision),
+                        ),
                 ),
-              ),
-              Expanded(
-                child: milestones
-                    ? MilestonesList(
-                        saved: saved,
-                        onSelect: (node) => details(node, saved.revision),
-                      )
-                    : GraphCanvas(
-                        saved: saved,
-                        onSelect: (node) => details(node, saved.revision),
+              ] else
+                SizedBox(
+                  height: bounds.maxHeight.clamp(440.0, 800.0).toDouble(),
+                  child: _emptyState(),
+                ),
+              FutureBuilder<SavedRoadmap?>(
+                future: _legacy,
+                builder: (context, old) => old.data == null
+                    ? const SizedBox.shrink()
+                    : TextButton(
+                        onPressed: () => AppRoutes.openLegacyGrowth(
+                          context,
+                          skills: widget.skills,
+                          onHome: widget.onHome,
+                        ),
+                        child: const Text('View previous roadmap'),
                       ),
               ),
-            ] else
-              Expanded(child: _emptyState()),
-            FutureBuilder<SavedRoadmap?>(
-              future: _legacy,
-              builder: (context, old) => old.data == null
-                  ? const SizedBox.shrink()
-                  : TextButton(
-                      onPressed: () => AppRoutes.openLegacyGrowth(
-                        context,
-                        skills: widget.skills,
-                        onHome: widget.onHome,
-                      ),
-                      child: const Text('View previous roadmap'),
-                    ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     ),
