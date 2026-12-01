@@ -1,9 +1,9 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
 import '../data/inbox_notification.dart';
 import '../data/inbox_repository.dart';
-import 'notifications_screen.dart';
 
 class NotificationBell extends StatefulWidget {
   final ValueChanged<bool> onOpenRequests;
@@ -21,11 +21,7 @@ class _NotificationBellState extends State<NotificationBell> {
     if (_opening) return;
     setState(() => _opening = true);
     try {
-      final incoming = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(
-          builder: (_) => NotificationsScreen(repository: _repository),
-        ),
-      );
+      final incoming = await AppRoutes.openNotifications(context, _repository);
       if (mounted && incoming != null) widget.onOpenRequests(incoming);
     } finally {
       if (mounted) setState(() => _opening = false);
@@ -42,6 +38,16 @@ class _NotificationBellState extends State<NotificationBell> {
             ? 0
             : (snapshot.data?.where((item) => !item.read).length ?? 0);
         return IconButton(
+          style: IconButton.styleFrom(
+            backgroundColor: c.surface,
+            foregroundColor: c.textMain,
+            disabledForegroundColor: c.textSecondary,
+            minimumSize: const Size(44, 44),
+            side: BorderSide(color: c.border),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
           tooltip: count == 0
               ? 'Notifications'
               : 'Notifications, $count unread recent items',
@@ -49,15 +55,11 @@ class _NotificationBellState extends State<NotificationBell> {
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(
-                Icons.notifications_none_rounded,
-                color: c.textMain,
-                size: 27,
-              ),
+              Icon(Icons.notifications_none_rounded, size: 23),
               if (count > 0)
                 Positioned(
-                  top: -5,
-                  right: -8,
+                  top: -6,
+                  right: -7,
                   child: Container(
                     constraints: const BoxConstraints(minWidth: 17),
                     padding: const EdgeInsets.symmetric(
@@ -71,10 +73,10 @@ class _NotificationBellState extends State<NotificationBell> {
                     child: Text(
                       count > 99 ? '99+' : '$count',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

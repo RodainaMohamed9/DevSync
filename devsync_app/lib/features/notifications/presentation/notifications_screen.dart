@@ -1,3 +1,5 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -71,7 +73,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final c = Theme.of(context).extension<DevSyncColors>()!;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(
+      appBar: DevSyncAppBar(
         backgroundColor: c.background,
         title: const Text('Notifications'),
       ),
