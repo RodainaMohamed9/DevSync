@@ -54,10 +54,18 @@ router.post("/", requireAuth, rateLimit, async (req, res) => {
       level: user.level || "Unknown",
     };
 
+    // Never recommend deleted native records supplied by a stale client cache.
+    const nativeIds = [...new Set(candidateProjects.filter(p => p?.source !== 'github' && typeof p?.projectId === 'string' && p.projectId.startsWith('devsync:')).map(p => p.projectId.slice(8)).filter(id => require('../services/project_workspace').validId(id)))];
+    const liveIds = new Set();
+    if (nativeIds.length) {
+      const docs = await db.getAll(...nativeIds.map(id => db.collection('projects').doc(id)));
+      for (const doc of docs) if (doc.exists && doc.data().status === 'open') liveIds.add(`devsync:${doc.id}`);
+    }
+    const currentCandidates = candidateProjects.filter(p => p?.source === 'github' || liveIds.has(p?.projectId));
     const result = await getRecommendations({
       userId,
       developerProfile,
-      candidateProjects,
+      candidateProjects: currentCandidates,
     });
 
     return res.json(result);
