@@ -36,6 +36,16 @@ function validateGraph(raw) {
   const children = new Map();
   for (const n of steps) for (const d of n.dependencies) children.set(d, (children.get(d) || 0) + 1);
   if (![...children.values()].some(n => n > 1) && steps.filter(n => !n.dependencies.length).length < 2) throw new Error("Graph must contain parallel learning paths");
-  return {schemaVersion: 2, title: text(raw.title, 100), insight: text(raw.insight, 600), steps};
+  const result = {schemaVersion: 2, title: text(raw.title, 100), insight: text(raw.insight, 600), steps};
+  if (raw.blueprint != null) {
+    const b = raw.blueprint;
+    const repository = text(b.repository, 141);
+    const commit = text(b.commit, 40);
+    if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/.test(repository) || repository.split('/').some(p=>p==='.'||p==='..') || !/^[a-f0-9]{40}$/.test(commit)) throw new Error('Invalid blueprint source');
+    const allowed = ['metadata','commit','README','languages','root structure','pubspec.yaml','package.json','requirements.txt','pyproject.toml','go.mod','Cargo.toml'];
+    if (!Array.isArray(b.evidence) || b.evidence.length < 3 || b.evidence.length > allowed.length || new Set(b.evidence).size !== b.evidence.length || !b.evidence.includes('metadata') || !b.evidence.includes('commit') || b.evidence.some(e=>!allowed.includes(e))) throw new Error('Invalid blueprint evidence');
+    result.blueprint = {repository,commit,evidence:[...b.evidence]};
+  }
+  return result;
 }
 module.exports = { graphSchema, validateGraph };

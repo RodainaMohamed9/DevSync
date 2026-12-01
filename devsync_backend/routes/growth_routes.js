@@ -32,6 +32,27 @@ router.post("/", requireAuth, limit, async (req, res) => {
     return res.status(503).json({error: "Growth advisor is temporarily unavailable. Please try again later."});
   }
 });
+// Share the career generation limiter with repository-based generation.
+const { analyzeRepository, RepositoryAnalysisError } = require('../services/github_analysis_service');
+router.post('/project-blueprint', requireAuth, limit, async (req, res) => {
+  try {
+    const snapshot = await db.collection('users').doc(req.user.uid).get();
+    if (!snapshot.exists) return res.status(404).json({error:'Developer profile not found.'});
+    const user = snapshot.data();
+    const skills = Array.isArray(user.skills) ? user.skills.filter(s=>typeof s==='string' && s.trim()).slice(0,30).map(s=>s.trim().slice(0,80)) : [];
+    if (!skills.length) return res.status(400).json({error:'Add skills to your profile first.'});
+    const level = ['Beginner','Intermediate','Advanced'].includes(user.level) ? user.level : 'Unknown';
+    const analysis = await analyzeRepository(req.body?.repository);
+    const goal = 'Explore my potential';
+    const graph = await generateGrowth({skills,level},goal,2,analysis.context);
+    const plan = validateGraph({...graph,blueprint:analysis.source});
+    return res.json({source:'gemini',goal,...plan});
+  } catch(e) {
+    if(e instanceof RepositoryAnalysisError) return res.status(e.status).json({error:e.message});
+    console.error('Blueprint generation failed:',e.code || e.response?.status || 'unknown');
+    return res.status(503).json({error:'Unable to generate a project blueprint. Your current roadmap is unchanged.'});
+  }
+});
 const { randomUUID } = require("node:crypto");
 const { FieldValue } = require("../config/firebase_admin");
 const { validateGraph } = require("../services/growth_graph");
