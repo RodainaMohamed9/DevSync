@@ -199,6 +199,8 @@ service cloud.firestore {
             'devsync',
             'github'
           ]
+          && (request.resource.data.source == 'github'
+            || existsAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)))
           && nonEmptyString(
             request.resource.data.title,
             200
@@ -302,6 +304,8 @@ service cloud.firestore {
             'devsync',
             'github'
           ]
+          && (data.projectSource == 'github'
+            || existsAfter(/databases/$(database)/documents/projects/$(data.projectId)))
           && data.recommendationSource in [
             'gemini',
             'ruleBased'
