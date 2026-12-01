@@ -1,3 +1,4 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,8 +9,6 @@ import '../cubit/requests_cubit.dart';
 
 /// Card displaying a collaboration request and actions for pending incoming items.
 class RequestCard extends StatelessWidget {
-  static const _accentBlue = Color(0xFF0284C7);
-
   final CollaborationRequest request;
   final bool incoming;
   final bool processing;
@@ -139,6 +138,21 @@ class RequestCard extends StatelessWidget {
               style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
           ],
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: processing
+                  ? null
+                  : () => AppRoutes.openCollaboration(context, request),
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: Text(
+                request.status == 'accepted'
+                    ? 'Open collaboration'
+                    : 'View details',
+              ),
+            ),
+          ),
           if (incoming && request.status == 'pending') ...[
             const SizedBox(height: 16),
             if (processing)
@@ -173,8 +187,10 @@ class RequestCard extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => _confirm(context, 'accepted'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _accentBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colors.primary,
+                        foregroundColor: Theme.of(context)
+                            .colorScheme
+                            .onPrimary,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

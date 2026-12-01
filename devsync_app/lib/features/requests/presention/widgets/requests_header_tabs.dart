@@ -1,4 +1,3 @@
-import 'package:devsync/core/widgets/devsync_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,8 +7,6 @@ import '../cubit/requests_cubit.dart';
 
 /// Top header and segmented tab bar for incoming and sent requests.
 class RequestsHeaderAndTabs extends StatelessWidget {
-  static const _accentBlue = Color(0xFF0284C7);
-
   const RequestsHeaderAndTabs({super.key});
 
   @override
@@ -25,24 +22,6 @@ class RequestsHeaderAndTabs extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Brand row matching Explore and Create Project
-              Row(
-                children: [
-                  const DevSyncLogo(size: 34),
-                  const SizedBox(width: 10),
-                  Text(
-                    'DevSync',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: colors.textMain,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
               // Screen title, subtitle, and rounded refresh button
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,13 +93,13 @@ class RequestsHeaderAndTabs extends StatelessWidget {
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicator: BoxDecoration(
-                    color: _accentBlue.withValues(alpha: 0.12),
+                    color: colors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: _accentBlue.withValues(alpha: 0.35),
+                      color: colors.primary.withValues(alpha: 0.35),
                     ),
                   ),
-                  labelColor: _accentBlue,
+                  labelColor: colors.primary,
                   unselectedLabelColor: colors.textSecondary,
                   labelStyle: const TextStyle(
                     fontSize: 13,
