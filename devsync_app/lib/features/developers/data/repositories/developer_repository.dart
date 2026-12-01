@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/public_developer_model.dart';
+import '../../../../core/network/api_client.dart';
 
 class DeveloperRepository {
   final FirebaseFirestore _firestore;
@@ -25,84 +26,29 @@ class DeveloperRepository {
     return _firestore.collection('publicProfiles');
   }
 
-  String _getString(dynamic value, int maxLength) {
-    if (value is! String) return '';
-
-    final text = value.trim();
-
-    return text.length > maxLength ? text.substring(0, maxLength) : text;
-  }
-
-  String _getPhotoUrl(dynamic value) {
-    final url = _getString(value, 1000);
-    final uri = Uri.tryParse(url);
-
-    if (uri == null ||
-        uri.scheme != 'https' ||
-        uri.host.isEmpty ||
-        uri.userInfo.isNotEmpty) {
-      return '';
-    }
-
-    return url;
-  }
-
   void _checkAuthentication(String uid) {
     if (_auth.currentUser?.uid != uid) {
       throw StateError('Authentication session changed.');
     }
   }
 
-  Future<void> publishMyProfile() async {
+  Future<void> _setVisibility(bool enabled, {bool? includePhoto}) async {
     final uid = _uid;
-
-    final snapshot = await _firestore.collection('users').doc(uid).get();
-
-    final data = snapshot.data();
-
-    if (data == null) {
-      throw StateError('Profile not found.');
-    }
-
+    await _auth.currentUser!.getIdToken(true);
     _checkAuthentication(uid);
-
-    final displayName = _getString(data['displayName'], 100);
-    final username = _getString(data['username'], 30);
-
-    if (displayName.isEmpty || username.isEmpty) {
-      throw StateError('Complete your profile first.');
+    final response = await ApiClient().post(
+      '/api/profile/visibility',
+      body: {'enabled': enabled, 'includePhoto': ?includePhoto},
+    );
+    _checkAuthentication(uid);
+    if (response['ok'] != true || response['enabled'] != enabled) {
+      throw StateError('Visibility update was not confirmed.');
     }
-
-    final rawSkills = data['skills'];
-
-    final skills = rawSkills is List
-        ? rawSkills
-              .whereType<String>()
-              .map((skill) => _getString(skill, 50))
-              .where((skill) => skill.isNotEmpty)
-              .toSet()
-              .take(50)
-              .toList()
-        : <String>[];
-
-    final level = _getString(data['level'], 30);
-
-    await _profiles.doc(uid).set({
-      'uid': uid,
-      'displayName': displayName,
-      'username': username,
-      'githubUsername': _getString(data['githubUsername'], 100),
-      'photoUrl': _getPhotoUrl(data['photoUrl']),
-      'bio': _getString(data['bio'], 1000),
-      'level': level.isEmpty ? 'Unknown' : level,
-      'skills': skills,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
   }
 
-  Future<void> unpublishMyProfile() async {
-    await _profiles.doc(_uid).delete();
-  }
+  Future<void> publishMyProfile({bool? includePhoto}) =>
+      _setVisibility(true, includePhoto: includePhoto);
+  Future<void> unpublishMyProfile() => _setVisibility(false);
 
   Future<List<PublicDeveloperModel>> getDevelopers() async {
     final uid = _uid;

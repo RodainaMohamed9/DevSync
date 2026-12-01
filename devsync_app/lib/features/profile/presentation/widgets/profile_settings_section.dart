@@ -1,13 +1,10 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:devsync/features/projects/presentation/screens/my_projects_screen.dart';
-import 'package:devsync/features/saved/saved_screen.dart';
-import 'package:devsync/features/saved/widgets/saved_navigation.dart';
-import 'package:devsync/features/recommendations/recommendations_screen.dart';
 
 import 'linked_accounts.dart';
 import 'profile_expandable_section.dart';
@@ -64,10 +61,7 @@ class ProfileSettingsSection extends StatelessWidget {
               ),
               trailing: Icon(Icons.chevron_right, size: screenWidth * 0.06),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MyProjectsScreen()),
-                );
+                AppRoutes.openMyProjects(context);
               },
             ),
 
@@ -84,7 +78,7 @@ class ProfileSettingsSection extends StatelessWidget {
                 style: TextStyle(fontSize: screenWidth * 0.038),
               ),
               onTap: () {
-                pushWithSavedProjects(context, const SavedScreen());
+                AppRoutes.openSaved(context);
               },
             ),
           ],
@@ -126,7 +120,7 @@ class ProfileSettingsSection extends StatelessWidget {
         ),
         ElevatedButton.icon(
           onPressed: () {
-            pushWithSavedProjects(context, const RecommendationsScreen());
+            AppRoutes.openRecommendations(context);
           },
           icon: Icon(
             Icons.auto_awesome,

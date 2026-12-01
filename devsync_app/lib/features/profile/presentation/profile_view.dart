@@ -273,29 +273,9 @@ class _ProfileViewState extends State<ProfileView> {
     final username = widget.userData['username']?.toString() ?? '';
     final github = widget.userData['githubUsername'] ?? '';
     final String? dbPhotoBase64 = widget.userData['photoBase64'];
-    final List<dynamic> repositories = widget.userData['repositories'] ?? [];
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        title: Text(
-          'Your profile',
-          style: TextStyle(
-            color: colors.textMain,
-            fontWeight: FontWeight.bold,
-            fontSize: screenWidth * 0.045,
-          ),
-        ),
-        backgroundColor: colors.background,
-        elevation: 0,
-        actions: [
-          ProfileEditButton(
-            isSaving: _isSaving,
-            isEditing: _isEditing,
-            onSave: _handleSave,
-          ),
-        ],
-      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(screenWidth * 0.06),
         child: Center(
@@ -304,6 +284,22 @@ class _ProfileViewState extends State<ProfileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Your profile',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    ProfileEditButton(
+                      isSaving: _isSaving,
+                      isEditing: _isEditing,
+                      onSave: _handleSave,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 ProfileHeader(
                   name: name,
                   username: username,
@@ -348,7 +344,7 @@ class _ProfileViewState extends State<ProfileView> {
                   onRemoveSkill: (skill) =>
                       setState(() => _skills.remove(skill)),
                 ),
-                ProfileRepositoriesSection(repositories: repositories),
+                ProfileRepositoriesSection(githubUsername: github.toString()),
                 ProfileSettingsSection(
                   updatingNotifications: _updatingNotifications,
                   pushNotifications: _pushNotifications,

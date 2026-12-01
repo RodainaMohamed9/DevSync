@@ -19,6 +19,23 @@ class PublicDeveloperModel {
     required this.skills,
   });
 
+  static String displayLevel(String value) {
+    switch (value.trim().toLowerCase()) {
+      case 'intermediate':
+      case 'mid-level':
+      case 'mid level':
+      case 'midlevel':
+        return 'Mid-level';
+      case 'advanced':
+      case 'senior':
+        return 'Senior';
+      case 'beginner':
+        return 'Beginner';
+      default:
+        return 'Unknown';
+    }
+  }
+
   factory PublicDeveloperModel.fromMap(String uid, Map<String, dynamic> data) {
     final rawSkills = data['skills'];
 
@@ -29,7 +46,7 @@ class PublicDeveloperModel {
       githubUsername: data['githubUsername']?.toString() ?? '',
       photoUrl: data['photoUrl']?.toString() ?? '',
       bio: data['bio']?.toString() ?? '',
-      level: data['level']?.toString() ?? 'Unknown',
+      level: displayLevel(data['level']?.toString() ?? ''),
       skills: rawSkills is List ? rawSkills.whereType<String>().toList() : [],
     );
   }

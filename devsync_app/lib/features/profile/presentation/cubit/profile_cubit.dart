@@ -1,3 +1,5 @@
+import 'package:devsync/core/network/api_client.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
@@ -148,6 +150,19 @@ class ProfileCubit extends Cubit<ProfileStates> {
     }
   }
 
+  Future<void> _refreshPublicProfile(String uid) async {
+    if (!_isActive(uid) || _auth.currentUser?.emailVerified != true) return;
+    try {
+      // The backend only refreshes an existing public profile.
+      await ApiClient().post('/api/profile/refresh', body: {});
+    } catch (_) {
+      developer.log(
+        'Public profile refresh failed; retry with Update public profile.',
+        name: 'DevSync.Profile',
+      );
+    }
+  }
+
   Future<bool> saveProfileData({
     required String bio,
     required String level,
@@ -196,6 +211,7 @@ class ProfileCubit extends Cubit<ProfileStates> {
       if (!_isActive(uid)) return false;
 
       await reference.update(updates);
+      await _refreshPublicProfile(uid);
 
       return true;
     } catch (error, stackTrace) {
@@ -226,6 +242,7 @@ class ProfileCubit extends Cubit<ProfileStates> {
         'photoBase64': base64Encode(imageBytes),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      await _refreshPublicProfile(user.uid);
 
       return true;
     } catch (error, stackTrace) {
@@ -276,6 +293,7 @@ class ProfileCubit extends Cubit<ProfileStates> {
         });
       });
 
+      await _refreshPublicProfile(uid);
       return true;
     } catch (error, stackTrace) {
       developer.log(

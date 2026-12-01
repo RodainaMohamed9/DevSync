@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../developers/data/repositories/developer_repository.dart';
+import '../../../../core/network/api_client.dart';
 
 class DiscoverableProfileTile extends StatefulWidget {
   const DiscoverableProfileTile({super.key});
@@ -33,23 +34,30 @@ class _DiscoverableProfileTileState extends State<DiscoverableProfileTile> {
     }
   }
 
-  Future<void> _update(bool enabled) async {
+  Future<void> _update(bool enabled, {bool? includePhoto}) async {
     if (_busy) return;
 
     setState(() => _busy = true);
 
     try {
       if (enabled) {
-        await _repository.publishMyProfile();
+        await _repository.publishMyProfile(includePhoto: includePhoto);
       } else {
         await _repository.unpublishMyProfile();
       }
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to update profile visibility.')),
-      );
+      final message = e is ApiException
+          ? e.message
+          : e is FirebaseException
+          ? (e.code == 'permission-denied'
+                ? 'Visibility denied. Verify your email and ask the administrator to check published Firestore rules.'
+                : 'Unable to update visibility (${e.code}).')
+          : e is StateError
+          ? e.message.toString()
+          : 'Unable to update profile visibility.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -90,6 +98,41 @@ class _DiscoverableProfileTileState extends State<DiscoverableProfileTile> {
               value: published,
               onChanged: ready ? _update : null,
             ),
+            if (published)
+              Builder(
+                builder: (context) {
+                  final sharing = snapshot.data?.data()?['uploadedPhotoShared'];
+                  // Older public profiles have no consent metadata. Refreshing
+                  // migrates it on the server using the previous photo document.
+                  if (sharing is! bool) {
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.account_circle_outlined),
+                      title: const Text('Profile photo sharing'),
+                      subtitle: const Text(
+                        'Update public profile to load your photo sharing preference.',
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Load photo preference',
+                        onPressed: ready ? () => _update(true) : null,
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
+                    );
+                  }
+                  return SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.account_circle_outlined),
+                    title: const Text('Share uploaded profile photo'),
+                    subtitle: const Text(
+                      'Verified developers can view this photo. Turn off to remove it from your public profile.',
+                    ),
+                    value: sharing,
+                    onChanged: ready
+                        ? (value) => _update(true, includePhoto: value)
+                        : null,
+                  );
+                },
+              ),
             if (published)
               TextButton.icon(
                 onPressed: ready ? () => _update(true) : null,
