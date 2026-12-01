@@ -426,63 +426,25 @@ service cloud.firestore {
     // PUBLIC DEVELOPER PROFILES
     // ========================================
 
+    // Plans are private to server-authorized project participants.
+    // Only the Admin SDK may create or mutate workspace documents.
+    match /projectWorkspaces/{projectId} {
+      allow get: if verified()
+        && request.auth.uid in resource.data.memberIds;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public identity is written only by the verified backend. Uploaded
+    // photos are opt-in and kept outside the developer discovery query.
     match /publicProfiles/{uid} {
-
-      function validPublicProfile() {
-        let data = request.resource.data;
-
-        return data.keys().hasAll([
-          'uid',
-          'displayName',
-          'username',
-          'githubUsername',
-          'photoUrl',
-          'bio',
-          'level',
-          'skills',
-          'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'uid',
-          'displayName',
-          'username',
-          'githubUsername',
-          'photoUrl',
-          'bio',
-          'level',
-          'skills',
-          'updatedAt'
-        ])
-        && data.uid == uid
-        && nonEmptyString(data.displayName, 150)
-        && nonEmptyString(data.username, 100)
-        && validString(data.githubUsername, 100)
-        && validString(data.photoUrl, 2048)
-        && (
-          data.photoUrl == ''
-          || data.photoUrl.matches('https://.+')
-        )
-        && validString(data.bio, 2000)
-        && data.level in [
-          '',
-          'Unknown',
-          'Beginner',
-          'Intermediate',
-          'Advanced'
-        ]
-        && data.skills is list
-        && data.skills.size() <= 50
-        && data.updatedAt == request.time;
-      }
-
       allow read: if verified();
+      allow create, update, delete: if false;
+    }
 
-      allow create, update:
-        if verifiedOwner(uid)
-        && validPublicProfile();
-
-      allow delete:
-        if verifiedOwner(uid);
+    match /publicProfilePhotos/{uid} {
+      allow get: if verified()
+        && exists(/databases/$(database)/documents/publicProfiles/$(uid));
+      allow list, create, update, delete: if false;
     }
 
     // ========================================
