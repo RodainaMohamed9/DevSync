@@ -1,3 +1,4 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_state.dart';
@@ -25,7 +26,7 @@ class RecommendationsScreen extends StatelessWidget {
         backgroundColor: colors.background,
         appBar: !showAppBar
             ? null
-            : AppBar(
+            : DevSyncAppBar(
                 title: const Text('Recommended Projects'),
                 backgroundColor: colors.background,
                 iconTheme: IconThemeData(color: colors.textMain),

@@ -1,14 +1,13 @@
+import 'package:devsync/core/routes/app_routes.dart';
+
 import 'recommendation_feedback.dart';
 
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/projects/data/models/discovery_project.dart';
-import 'package:devsync/features/projects/presentation/screens/project_details_screen.dart';
 import 'package:devsync/features/recommendations/models/recommendation_model.dart';
 import 'package:devsync/features/recommendations/models/recommendation_result.dart';
-import 'package:devsync/features/saved/cubit/saved_projects_cubit.dart';
 import 'package:devsync/features/saved/widgets/save_project_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RecommendationCard extends StatelessWidget {
   final Recommendation? recommendation;
@@ -28,26 +27,17 @@ class RecommendationCard extends StatelessWidget {
     final selectedProject = project;
     if (selectedProject == null) return;
 
-    final savedCubit = context.read<SavedProjectsCubit>();
-
-    Navigator.push(
+    AppRoutes.openProjectDetails(
       context,
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: savedCubit,
-          child: ProjectDetailsScreen(
-            project: selectedProject,
-            recommendation: recommendation,
-          ),
-        ),
-      ),
+      selectedProject,
+      recommendation: recommendation,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final difficulty = (projectData['difficulty'] ?? 'Unknown')
         .toString()
         .toUpperCase();
@@ -60,37 +50,15 @@ class RecommendationCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: colors.border, width: 1),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         child: Stack(
           children: [
-            // Soft blue corner accent (Figma top-right circle)
-            Positioned(
-              top: -28,
-              right: -28,
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0EA5E9).withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -151,13 +119,12 @@ class RecommendationCard extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0EA5E9)
-                              .withValues(alpha: 0.12),
+                          color: colors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.code_rounded,
-                          color: Color(0xFF0284C7),
+                          color: colors.primary,
                           size: 20,
                         ),
                       ),
@@ -244,8 +211,8 @@ class RecommendationCard extends StatelessWidget {
                               child: CircularProgressIndicator(
                                 value: recommendation!.score / 100,
                                 backgroundColor: colors.elevated,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF0EA5E9),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  colors.success,
                                 ),
                                 strokeWidth: 3.5,
                               ),
@@ -329,7 +296,7 @@ class RecommendationCard extends StatelessWidget {
                             style: TextStyle(
                               color: project == null
                                   ? colors.textSecondary
-                                  : const Color(0xFF0284C7),
+                                  : colors.primary,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -340,7 +307,7 @@ class RecommendationCard extends StatelessWidget {
                             size: 16,
                             color: project == null
                                 ? colors.textSecondary
-                                : const Color(0xFF0284C7),
+                                : colors.primary,
                           ),
                         ],
                       ),
