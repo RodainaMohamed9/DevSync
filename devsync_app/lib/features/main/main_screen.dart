@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:devsync/features/notifications/presentation/notification_bell.dart';
 import 'package:devsync/features/saved/cubit/saved_projects_cubit.dart';
@@ -212,6 +213,9 @@ class _MainScreenState extends State<MainScreen> {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
     _loadedTabs.add(_currentIndex);
+    final window = MediaQuery.sizeOf(context);
+    final wide = ResponsiveLayout.useRail(window);
+    final extended = ResponsiveLayout.useExpandedRail(window);
 
     return BlocProvider(
       create: (_) => SavedProjectsCubit()..loadSavedProjects(),
@@ -224,58 +228,116 @@ class _MainScreenState extends State<MainScreen> {
             const SizedBox(width: 8),
           ],
         ),
-        body: IndexedStack(
-          index: _currentIndex,
-          children: List.generate(
-            5,
-            (i) => _loadedTabs.contains(i)
-                ? _screenAt(i)
-                : const SizedBox.shrink(),
-          ),
-        ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            border: Border(top: BorderSide(color: colors.border, width: 1)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Row(
-              children: [
-                _buildNavItem(
-                  index: 0,
-                  icon: Icons.home_outlined,
-                  label: 'Home',
-                  colors: colors,
-                ),
-                _buildNavItem(
-                  index: 1,
-                  icon: Icons.explore_outlined,
-                  label: 'Explore',
-                  colors: colors,
-                ),
-                _buildNavItem(
-                  index: 2,
-                  icon: Icons.hub_outlined,
-                  label: 'Matches',
-                  colors: colors,
-                ),
-                _buildNavItem(
-                  index: 3,
-                  icon: Icons.handshake_outlined,
-                  label: 'Requests',
-                  colors: colors,
-                ),
-                _buildNavItem(
-                  index: 4,
-                  icon: Icons.person_outline_rounded,
-                  label: 'Profile',
-                  colors: colors,
-                ),
-              ],
+        body: Row(
+          children: [
+            SizedBox(
+              width: wide ? (extended ? 208 : 80) : 0,
+              child: wide
+                  ? SafeArea(
+                      right: false,
+                      child: NavigationRail(
+                        backgroundColor: colors.surface,
+                        selectedIndex: _currentIndex,
+                        onDestinationSelected: _selectTab,
+                        extended: extended,
+                        minWidth: 80,
+                        minExtendedWidth: 208,
+                        labelType: extended
+                            ? NavigationRailLabelType.none
+                            : NavigationRailLabelType.all,
+                        destinations: const [
+                          NavigationRailDestination(
+                            icon: Icon(Icons.home_outlined),
+                            label: Text('Home'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.explore_outlined),
+                            label: Text('Explore'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.hub_outlined),
+                            label: Text('Matches'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.handshake_outlined),
+                            label: Text('Requests'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.person_outline_rounded),
+                            label: Text('Profile'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : null,
             ),
-          ),
+            if (wide)
+              VerticalDivider(width: 1, thickness: 1, color: colors.border)
+            else
+              const SizedBox.shrink(),
+            Expanded(
+              key: const ValueKey('main-content'),
+              child: ResponsiveFrame(
+                child: IndexedStack(
+                  index: _currentIndex,
+                  children: List.generate(
+                    5,
+                    (i) => _loadedTabs.contains(i)
+                        ? _screenAt(i)
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
+        bottomNavigationBar: wide
+            ? null
+            : Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border(
+                    top: BorderSide(color: colors.border, width: 1),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      _buildNavItem(
+                        index: 0,
+                        icon: Icons.home_outlined,
+                        label: 'Home',
+                        colors: colors,
+                      ),
+                      _buildNavItem(
+                        index: 1,
+                        icon: Icons.explore_outlined,
+                        label: 'Explore',
+                        colors: colors,
+                      ),
+                      _buildNavItem(
+                        index: 2,
+                        icon: Icons.hub_outlined,
+                        label: 'Matches',
+                        colors: colors,
+                      ),
+                      _buildNavItem(
+                        index: 3,
+                        icon: Icons.handshake_outlined,
+                        label: 'Requests',
+                        colors: colors,
+                      ),
+                      _buildNavItem(
+                        index: 4,
+                        icon: Icons.person_outline_rounded,
+                        label: 'Profile',
+                        colors: colors,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }
