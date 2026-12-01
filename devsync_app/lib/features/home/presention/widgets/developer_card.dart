@@ -2,13 +2,15 @@ import 'package:devsync/features/developers/data/repositories/developer_reposito
 import 'package:devsync/features/developers/data/models/developer_match.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:devsync/features/developers/presentation/widgets/public_profile_avatar.dart';
+import 'package:devsync/features/developers/data/models/public_developer_model.dart';
 
 class DeveloperCard extends StatelessWidget {
   final DeveloperMatch match;
   const DeveloperCard({super.key, required this.match});
   String get name => match.developer.displayName;
   String get username => '@${match.developer.username}';
-  String get level => match.developer.level;
+  String get level => PublicDeveloperModel.displayLevel(match.developer.level);
   List<String> get skills => match.developer.skills;
   int get matchScore => match.score;
   String get reason => match.reason;
@@ -19,10 +21,10 @@ class DeveloperCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: colors.border),
       ),
       child: Column(
@@ -30,14 +32,12 @@ class DeveloperCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 25,
-                backgroundColor: colors.elevated,
-                child: Icon(
-                  Icons.person,
-                  color: colors.textSecondary,
-                  size: 30,
-                ),
+              PublicProfileAvatar(
+                key: ValueKey(match.developer.uid),
+                uid: match.developer.uid,
+                name: name,
+                photoUrl: match.developer.photoUrl,
+                size: 50,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -176,6 +176,16 @@ class DeveloperCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Center(
+                            child: PublicProfileAvatar(
+                              key: ValueKey(profile.uid),
+                              uid: profile.uid,
+                              name: profile.displayName,
+                              photoUrl: profile.photoUrl,
+                              size: 72,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           Text('@${profile.username}'),
                           Text(profile.level),
                           Text(profile.bio),

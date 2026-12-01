@@ -13,19 +13,22 @@ class MatchesScreen extends StatelessWidget {
   Widget build(BuildContext context) => DefaultTabController(
     length: 2,
     child: Scaffold(
-      appBar: AppBar(
-        title: const Text('Matches'),
-        bottom: const TabBar(
-          tabs: [
-            Tab(text: 'Projects'),
-            Tab(text: 'Developers'),
-          ],
-        ),
-      ),
-      body: const TabBarView(
+      body: Column(
         children: [
-          RecommendationsScreen(showAppBar: false),
-          _DeveloperMatches(),
+          const TabBar(
+            tabs: [
+              Tab(text: 'Projects'),
+              Tab(text: 'Developers'),
+            ],
+          ),
+          Expanded(
+            child: const TabBarView(
+              children: [
+                RecommendationsScreen(showAppBar: false),
+                _DeveloperMatches(),
+              ],
+            ),
+          ),
         ],
       ),
     ),
@@ -95,7 +98,21 @@ class _DeveloperMatchesState extends State<_DeveloperMatches> {
               const Text(
                 'No developer matches yet. Add skills to your profile.',
               ),
-            for (final match in matches) DeveloperCard(match: match),
+            if (matches.isNotEmpty) ...[
+              const Padding(
+                padding: EdgeInsets.only(bottom: 14),
+                child: Text(
+                  'Compatibility reflects shared skills, not personality or team performance.',
+                ),
+              ),
+              for (final match in matches)
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: DeveloperCard(match: match),
+                  ),
+                ),
+            ],
           ],
         ),
       );
