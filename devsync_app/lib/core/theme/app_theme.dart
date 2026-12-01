@@ -83,91 +83,173 @@ class DevSyncColors extends ThemeExtension<DevSyncColors> {
 
 class AppTheme {
   static final String _fontFamily = GoogleFonts.inter().fontFamily!;
+  static ThemeData get lightTheme => _build(false);
+  static ThemeData get darkTheme => _build(true);
 
-  static ThemeData get darkTheme {
-    return ThemeData(
-      brightness: Brightness.dark,
-      useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.darkBackground,
-      fontFamily: _fontFamily,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryViolet,
-        secondary: AppColors.electricBlue,
-        surface: AppColors.darkSurface,
-        error: AppColors.error,
-      ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          color: AppColors.darkTextMain,
-          fontWeight: FontWeight.bold,
-        ),
-        headlineMedium: TextStyle(
-          color: AppColors.darkTextMain,
-          fontWeight: FontWeight.bold,
-        ),
-        bodyLarge: TextStyle(color: AppColors.darkTextMain, fontSize: 16),
-        bodyMedium: TextStyle(color: AppColors.darkTextSecondary, fontSize: 14),
-      ),
-      extensions: const [
-        DevSyncColors(
-          background: AppColors.darkBackground,
-          surface: AppColors.darkSurface,
-          elevated: AppColors.darkElevated,
-          border: AppColors.darkBorder,
-          textMain: AppColors.darkTextMain,
-          textSecondary: AppColors.darkTextSecondary,
-          primary: AppColors.primaryViolet,
-          secondary: AppColors.electricBlue,
-          success: AppColors.success,
-          warning: AppColors.warning,
-          error: AppColors.error,
-        ),
-      ],
+  static ThemeData _build(bool dark) {
+    final c = dark
+        ? const DevSyncColors(
+            background: AppColors.darkBackground,
+            surface: AppColors.darkSurface,
+            elevated: AppColors.darkElevated,
+            border: AppColors.darkBorder,
+            textMain: AppColors.darkTextMain,
+            textSecondary: AppColors.darkTextSecondary,
+            primary: AppColors.primaryViolet,
+            secondary: AppColors.electricBlue,
+            success: AppColors.success,
+            warning: AppColors.warning,
+            error: AppColors.error,
+          )
+        : const DevSyncColors(
+            background: AppColors.lightBackground,
+            surface: AppColors.lightSurface,
+            elevated: AppColors.lightElevated,
+            border: AppColors.lightBorder,
+            textMain: AppColors.lightTextMain,
+            textSecondary: AppColors.lightTextSecondary,
+            primary: AppColors.primaryVioletLight,
+            secondary: AppColors.electricBlueLight,
+            success: AppColors.successLight,
+            warning: AppColors.warningLight,
+            error: AppColors.errorLight,
+          );
+    final brightness = dark ? Brightness.dark : Brightness.light;
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: c.primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: c.primary,
+          onPrimary: dark ? AppColors.darkBackground : Colors.white,
+          secondary: c.secondary,
+          surface: c.surface,
+          onSurface: c.textMain,
+          onSurfaceVariant: c.textSecondary,
+          outline: c.border,
+          error: c.error,
+          primaryContainer: c.elevated,
+          onPrimaryContainer: c.textMain,
+          surfaceContainerHighest: c.elevated,
+        );
+    final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: c.border),
     );
-  }
-
-  static ThemeData get lightTheme {
-    return ThemeData(
-      brightness: Brightness.light,
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    final base = ThemeData(
+      brightness: brightness,
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.lightBackground,
+      colorScheme: scheme,
       fontFamily: _fontFamily,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.primaryVioletLight,
-        secondary: AppColors.electricBlueLight,
-        surface: AppColors.lightSurface,
-        error: AppColors.errorLight,
+    );
+    return base.copyWith(
+      scaffoldBackgroundColor: c.background,
+      extensions: [c],
+      textTheme: base.textTheme
+          .apply(bodyColor: c.textMain, displayColor: c.textMain)
+          .copyWith(
+            headlineLarge: TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1,
+              color: c.textMain,
+            ),
+            headlineMedium: TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 27,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.7,
+              color: c.textMain,
+            ),
+            headlineSmall: TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.4,
+              color: c.textMain,
+            ),
+            titleMedium: TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: c.textMain,
+            ),
+            bodyMedium: TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 14,
+              height: 1.45,
+              color: c.textSecondary,
+            ),
+          ),
+      appBarTheme: AppBarThemeData(
+        toolbarHeight: 56,
+        titleTextStyle: TextStyle(
+          fontFamily: _fontFamily,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: c.textMain,
+        ),
+        backgroundColor: c.background,
+        foregroundColor: c.textMain,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        surfaceTintColor: Colors.transparent,
       ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          color: AppColors.lightTextMain,
-          fontWeight: FontWeight.bold,
-        ),
-        headlineMedium: TextStyle(
-          color: AppColors.lightTextMain,
-          fontWeight: FontWeight.bold,
-        ),
-        bodyLarge: TextStyle(color: AppColors.lightTextMain, fontSize: 16),
-        bodyMedium: TextStyle(
-          color: AppColors.lightTextSecondary,
-          fontSize: 14,
+      cardTheme: CardThemeData(
+        color: c.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: c.border),
         ),
       ),
-      extensions: const [
-        DevSyncColors(
-          background: AppColors.lightBackground,
-          surface: AppColors.lightSurface,
-          elevated: AppColors.lightElevated,
-          border: AppColors.lightBorder,
-          textMain: AppColors.lightTextMain,
-          textSecondary: AppColors.lightTextSecondary,
-          primary: AppColors.primaryVioletLight,
-          secondary: AppColors.electricBlueLight,
-          success: AppColors.successLight,
-          warning: AppColors.warningLight,
-          error: AppColors.errorLight,
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: c.surface,
+        border: outline,
+        enabledBorder: outline,
+        focusedBorder: outline.copyWith(
+          borderSide: BorderSide(color: c.primary, width: 1.5),
         ),
-      ],
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: shape,
+          minimumSize: const Size(0, 48),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: shape,
+          side: BorderSide(color: c.border),
+          minimumSize: const Size(0, 48),
+          foregroundColor: c.textMain,
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: c.border, thickness: 1),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.success,
+        linearTrackColor: c.elevated,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
     );
   }
 }
