@@ -183,6 +183,13 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
     );
   }
 
+  Future<bool> deleteProject(String projectId) {
+    return _executeOperation(
+      action: () => repository.deleteProject(projectId),
+      successMessage: 'Project permanently deleted.',
+    );
+  }
+
   Future<bool> closeProject(String projectId) {
     return _executeOperation(
       action: () => repository.updateProjectStatus(projectId, 'closed'),

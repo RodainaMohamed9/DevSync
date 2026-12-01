@@ -165,9 +165,8 @@ class ProjectRepository {
         '/api/project-workspaces/create',
         body: {'projectId': id, 'project': data, 'tasks': initialTasks},
       );
-      if (result['projectId'] != id) {
+      if (result['projectId'] != id)
         throw StateError('Unexpected project response.');
-      }
       return id;
     }
     final reference = await _projects.add({
@@ -317,6 +316,18 @@ class ProjectRepository {
   // ========================================
   // UPDATE PROJECT STATUS
   // ========================================
+
+  Future<void> deleteProject(String projectId) async {
+    final uid = _uid;
+    _projectRef(projectId);
+    await ApiClient().post(
+      '/api/project-workspaces/${Uri.encodeComponent(projectId)}/delete',
+      body: const {},
+    );
+    if (_auth.currentUser?.uid != uid) {
+      throw StateError('Authentication session changed.');
+    }
+  }
 
   Future<void> updateProjectStatus(String projectId, String status) async {
     if (!['open', 'closed'].contains(status)) {

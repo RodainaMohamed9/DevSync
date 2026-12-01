@@ -118,6 +118,39 @@ class _MyProjectsBody extends StatelessWidget {
     }
   }
 
+  Future<void> _deleteProject(
+    BuildContext context,
+    ProjectModel project,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Permanently delete project?'),
+        content: Text(
+          'Delete "${project.title}" and its workspace, tasks, collaboration requests, saved entries and related notifications? This cannot be undone. The GitHub repository will not be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete permanently'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final cubit = context.read<ProjectsCubit>();
+    if (_isOperating(cubit.state)) return;
+    await cubit.deleteProject(project.projectId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
@@ -216,6 +249,7 @@ class _MyProjectsBody extends StatelessWidget {
                       busy: state.isOperating,
                       onEdit: () => _openForm(context, project: project),
                       onChangeStatus: () => _changeStatus(context, project),
+                      onDelete: () => _deleteProject(context, project),
                     ),
                   ),
                 );
