@@ -1,3 +1,4 @@
+const { validateLearning } = require("./learning_preferences");
 // Version 2 contract: stable node IDs, topologically ordered prerequisites.
 const text = (value, max) => {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
@@ -37,6 +38,10 @@ function validateGraph(raw) {
   for (const n of steps) for (const d of n.dependencies) children.set(d, (children.get(d) || 0) + 1);
   if (![...children.values()].some(n => n > 1) && steps.filter(n => !n.dependencies.length).length < 2) throw new Error("Graph must contain parallel learning paths");
   const result = {schemaVersion: 2, title: text(raw.title, 100), insight: text(raw.insight, 600), steps};
+  if (raw.learning != null) {
+    if (raw.blueprint != null) throw new Error("Conflicting roadmap sources");
+    result.learning = validateLearning(raw.learning);
+  }
   if (raw.blueprint != null) {
     const b = raw.blueprint;
     const repository = text(b.repository, 141);

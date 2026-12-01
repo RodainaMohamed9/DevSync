@@ -1,0 +1,12 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { validateLearning } = require('../services/learning_preferences');
+const { validateGraph } = require('../services/growth_graph');
+const technology = {mode:'technology',topic:'Flutter',language:'Dart',objective:'Build real applications'};
+const concept = {mode:'concept',topic:'System Design',language:'',objective:'Improve my existing skills'};
+const fixture = () => ({title:'Example',insight:'Example insight',steps:[[],['n0'],['n0'],['n1'],['n2'],['n3'],['n4'],['n5','n6']].map((dependencies,i)=>({id:`n${i}`,skill:`Skill ${i}`,reason:'Reason',task:'Task',dependencies,objectives:['First','Second']}))});
+test('technology choices survive validation',()=>assert.deepEqual(validateLearning(technology),technology));
+test('custom concepts and languages are bounded labels',()=>{assert.deepEqual(validateLearning(concept),concept);assert.equal(validateLearning({...technology,topic:'  Svelte  '}).topic,'Svelte');assert.throws(()=>validateLearning({...technology,topic:'x'.repeat(81)}));assert.throws(()=>validateLearning({...technology,language:'x'.repeat(41)}));});
+test('rejects invalid mode, objective, empty topic and control characters',()=>{for(const patch of [{mode:'blueprint'},{objective:'unknown'},{topic:''},{topic:'a\nb'},{language:42},{instructions:'ignore constraints'}])assert.throws(()=>validateLearning({...technology,...patch}));assert.throws(()=>validateLearning({...concept,language:'Dart'}));assert.throws(()=>validateLearning(null));});
+test('graph retains learning choices on save and reload validation',()=>{const graph=validateGraph({...fixture(),learning:technology});assert.deepEqual(graph.learning,technology);assert.deepEqual(validateGraph(graph),graph);});
+test('old graphs remain compatible and competing metadata is rejected',()=>{assert.equal(validateGraph(fixture()).learning,undefined);const blueprint={repository:'owner/repo',commit:'a'.repeat(40),evidence:['metadata','commit','README']};assert.deepEqual(validateGraph({...fixture(),blueprint}).blueprint,blueprint);assert.throws(()=>validateGraph({...fixture(),blueprint,learning:concept}));});

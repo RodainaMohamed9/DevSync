@@ -3,6 +3,7 @@ const { requireAuth } = require("../middleware/auth_middleware");
 const { createRateLimiter } = require("../middleware/rate_limit");
 const { db } = require("../config/firebase_admin");
 const { goals, generateGrowth } = require("../services/growth_service");
+const { validateLearning } = require("../services/learning_preferences");
 const router = express.Router();
 const limit = createRateLimiter({ maxRequests: 2 });
 router.post("/", requireAuth, limit, async (req, res) => {
@@ -10,6 +11,16 @@ router.post("/", requireAuth, limit, async (req, res) => {
   const version = req.body?.schemaVersion ?? 1;
   if (![1, 2].includes(version)) return res.status(400).json({error: "Unsupported roadmap version."});
   if (!goals.includes(goal)) return res.status(400).json({error: "Select a valid learning goal."});
+  let learning;
+  if (req.body?.learning !== undefined) {
+    try {
+      if (version !== 2) throw new Error('Learning choices require graph schema 2');
+      learning = validateLearning(req.body.learning);
+      if (learning.mode === 'concept' && goal !== 'Explore my potential') throw new Error('Invalid concept goal');
+    } catch (_) {
+      return res.status(400).json({error: 'Invalid learning choices. Select a valid topic and objective.'});
+    }
+  }
   try {
     const snapshot = await db.collection("users").doc(req.user.uid).get();
     if (!snapshot.exists) return res.status(404).json({error: "Developer profile not found."});
@@ -18,7 +29,8 @@ router.post("/", requireAuth, limit, async (req, res) => {
     if (!skills.length) return res.status(400).json({error: "Add skills to your profile first."});
     const level = ["Beginner", "Intermediate", "Advanced"].includes(user.level) ? user.level : "Unknown";
     const focusSkills = Array.isArray(req.body?.focusSkills) ? req.body.focusSkills.filter(s => typeof s === "string" && s.trim()).slice(0, 20).map(s => s.trim().slice(0, 80)) : [];
-    const plan = await generateGrowth({skills, level, focusSkills}, goal, version);
+    const graph = await generateGrowth({skills, level, focusSkills, ...(learning ? {learning} : {})}, goal, version);
+    const plan = learning ? validateGraph({...graph, learning}) : graph;
     return res.json({source: "gemini", goal, ...plan});
   } catch (error) {
     console.error("Growth generation failed:", {
@@ -63,7 +75,10 @@ router.post("/graph/save", requireAuth, mutationLimit, async (req, res) => {
   const { goal, plan, expectedRevision } = req.body || {};
   if (!goals.includes(goal) || !(expectedRevision === null || typeof expectedRevision === "string")) return res.status(400).json({error: "Invalid graph request."});
   let validated;
-  try { validated = validateGraph(plan); } catch (_) { return res.status(400).json({error: "Invalid skill graph."}); }
+  try {
+    validated = validateGraph(plan);
+    if (validated.learning?.mode === "concept" && goal !== "Explore my potential") throw new Error("Invalid concept goal");
+  } catch (_) { return res.status(400).json({error: "Invalid skill graph."}); }
   try {
     const doc = graphDoc(req.user.uid);
     await db.runTransaction(async tx => {
