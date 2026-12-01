@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,13 +12,13 @@ class SavedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
+    final screenSize = ResponsiveLayout.metricsOf(context);
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
 
     final horizontalPadding = screenWidth * 0.04;
     final verticalPadding = screenHeight * 0.02;
-    final maxCardWidth = screenWidth * 0.9;
+    const maxCardWidth = 600.0;
     final emptySpace = screenHeight * 0.3;
 
     return Scaffold(
@@ -72,9 +73,7 @@ class SavedScreen extends StatelessWidget {
                   ...state.projects.map(
                     (item) => Center(
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: maxCardWidth.clamp(0, 600),
-                        ),
+                        constraints: BoxConstraints(maxWidth: maxCardWidth),
                         child: RecommendationCard(
                           key: ValueKey(item.id),
                           project: item.project,
