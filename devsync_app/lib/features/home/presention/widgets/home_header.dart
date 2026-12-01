@@ -55,7 +55,7 @@ class HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'YOUR DEVELOPER SPACE',
+                'WORKSPACE / DEVSYNC',
                 style: TextStyle(
                   color: c.primary,
                   fontSize: 10,
@@ -75,7 +75,7 @@ class HomeHeader extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Find your next opportunity.',
+                'Build something meaningful.',
                 style: TextStyle(color: c.textSecondary, fontSize: 13),
               ),
             ],

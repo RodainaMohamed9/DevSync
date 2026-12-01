@@ -1,3 +1,4 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
@@ -7,6 +8,8 @@ import 'package:devsync/features/recommendations/repositories/recommendation_rep
 
 import '../../../developers/data/models/developer_match.dart';
 import 'home_roadmap_card.dart';
+import '../../../recommendations/widgets/recommendation_card.dart';
+import 'developer_card.dart';
 import 'home_header.dart';
 import 'collaboration_activity_section.dart';
 
@@ -53,6 +56,12 @@ class HomeBody extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     HomeRoadmapCard(skills: user.skills),
+                    const SizedBox(height: 12),
+                    _Shortcut(
+                      icon: Icons.task_alt_outlined,
+                      title: 'My tasks',
+                      onTap: () => AppRoutes.openMyTasks(context),
+                    ),
                     const SizedBox(height: 18),
                     Row(
                       children: [
@@ -73,7 +82,61 @@ class HomeBody extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Picked for your skills',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: onMatches,
+                          child: const Text('See all'),
+                        ),
+                      ],
+                    ),
+                    if (matchingFailed)
+                      const Text(
+                        'Recommendations unavailable. Pull down to retry.',
+                      )
+                    else if (matches.isEmpty)
+                      const Text(
+                        'No recommendations yet. Explore projects to get started.',
+                      )
+                    else
+                      for (final match in matches.take(2))
+                        RecommendationCard(
+                          project: match.project,
+                          recommendation: match.recommendation,
+                          result: bundle?.result,
+                          projectData: match.project.toCardMap(),
+                        ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Developers to explore',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: onMatches,
+                          child: const Text('See all'),
+                        ),
+                      ],
+                    ),
+                    if (developerFailed)
+                      const Text(
+                        'Developer matches unavailable. Pull down to retry.',
+                      )
+                    else if (developers.isEmpty)
+                      const Text('No compatible profiles found yet.')
+                    else
+                      DeveloperCard(match: developers.first),
+                    const SizedBox(height: 24),
                     CollaborationActivitySection(
                       onViewRequestsPressed: onRequests ?? () {},
                     ),

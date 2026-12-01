@@ -1,9 +1,10 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../growth/data/skill_graph_repository.dart';
 import '../../../growth/models/skill_graph.dart';
-import '../../../growth/growth_screen.dart';
+import '../../../growth/presentation/widgets/graph/mini_graph.dart';
 
 class HomeRoadmapCard extends StatefulWidget {
   final List<String> skills;
@@ -33,11 +34,7 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
       }
     }
 
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => GrowthScreen(skills: widget.skills, onHome: goHome),
-      ),
-    );
+    AppRoutes.openGrowth(context, skills: widget.skills, onHome: goHome);
   }
 
   @override
@@ -59,7 +56,7 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
           decoration: BoxDecoration(
             color: c.surface,
             border: Border.all(color: c.border),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +67,7 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Your learning journey',
+                      'Growth Studio',
                       style: TextStyle(
                         color: c.textMain,
                         fontWeight: FontWeight.w700,
@@ -110,7 +107,7 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () => _open(),
-                  icon: const Icon(Icons.auto_awesome_outlined),
+                  icon: const Icon(Icons.route_outlined),
                   label: const Text('Open Growth Studio'),
                 ),
               ] else ...[
@@ -122,7 +119,32 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 12),
+                if (saved.graph.learning != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    saved.graph.learning!.label,
+                    style: TextStyle(
+                      color: c.success,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    saved.graph.learning!.objective,
+                    style: TextStyle(color: c.textSecondary, fontSize: 12),
+                  ),
+                ],
+                if (saved.graph.blueprint != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Building: ${saved.graph.blueprint!.repository}',
+                    style: TextStyle(color: c.success, fontSize: 12),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                MiniGraph(saved: saved),
+                const SizedBox(height: 8),
+                Divider(color: c.border),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -143,9 +165,14 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: progress,
-                  color: c.primary,
+                  color: c.success,
                   backgroundColor: c.border,
                   borderRadius: BorderRadius.circular(8),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Objective completion',
+                  style: TextStyle(color: c.textSecondary, fontSize: 11),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -157,10 +184,10 @@ class _HomeRoadmapCardState extends State<HomeRoadmapCard> {
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: OutlinedButton.icon(
                     onPressed: () => _open(),
                     icon: const Icon(Icons.arrow_forward),
-                    label: const Text('Continue learning'),
+                    label: const Text('Continue your roadmap'),
                   ),
                 ),
               ],
