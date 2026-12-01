@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -8,7 +9,7 @@ void showProfileAddSkillDialog(
 ) {
   final controller = TextEditingController();
 
-  final screenWidth = MediaQuery.of(context).size.width;
+  final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
   showDialog(
     context: context,

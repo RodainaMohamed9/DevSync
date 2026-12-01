@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -17,8 +18,8 @@ class ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
+    final screenHeight = ResponsiveLayout.metricsOf(context).height;
 
     return GestureDetector(
       onTap: onTap,

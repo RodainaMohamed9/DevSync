@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/features/profile/presentation/widgets/profile_completion_card.dart';
 import 'package:devsync/features/profile/presentation/widgets/profile_header.dart';
 
@@ -267,7 +268,7 @@ class _ProfileViewState extends State<ProfileView> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
     final name = widget.userData['displayName'] ?? 'Developer';
     final username = widget.userData['username']?.toString() ?? '';

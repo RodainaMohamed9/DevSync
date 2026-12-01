@@ -1,3 +1,5 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
+
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/profile/presentation/widgets/section_title.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +20,7 @@ class ExperienceLevelSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

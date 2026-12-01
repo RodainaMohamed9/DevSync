@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 
@@ -35,8 +36,8 @@ class ProfileSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
+    final screenHeight = ResponsiveLayout.metricsOf(context).height;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

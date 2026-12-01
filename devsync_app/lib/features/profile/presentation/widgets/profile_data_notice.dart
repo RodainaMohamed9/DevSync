@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -8,7 +9,7 @@ class ProfileDataNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
     return Container(
       padding: EdgeInsets.all(screenWidth * 0.03),

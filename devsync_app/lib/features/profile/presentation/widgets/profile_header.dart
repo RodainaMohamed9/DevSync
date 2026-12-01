@@ -1,3 +1,5 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -118,7 +120,7 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
     return Container(
       padding: const EdgeInsets.all(14),

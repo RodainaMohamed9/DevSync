@@ -1,3 +1,4 @@
+import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -34,8 +35,8 @@ class _LinkedAccountsState extends State<LinkedAccounts> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = ResponsiveLayout.metricsOf(context).width;
+    final screenHeight = ResponsiveLayout.metricsOf(context).height;
 
     return StreamBuilder<User?>(
       stream: _userStream,

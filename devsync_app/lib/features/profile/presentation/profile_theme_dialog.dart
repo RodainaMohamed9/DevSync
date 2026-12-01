@@ -1,7 +1,7 @@
 part of 'profile_view.dart';
 
 void _showThemeDialog(BuildContext context) {
-  final screenWidth = MediaQuery.of(context).size.width;
+  final screenWidth = ResponsiveLayout.metricsOf(context).width;
 
   showModalBottomSheet(
     context: context,
