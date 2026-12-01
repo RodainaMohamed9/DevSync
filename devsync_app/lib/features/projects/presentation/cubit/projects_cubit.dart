@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/models/project_model.dart';
 import '../../data/repositories/project_repository.dart';
 import 'projects_state.dart';
+import '../../../../core/network/api_client.dart';
 
 enum ProjectsMode { explore, myProjects }
 
@@ -122,6 +123,8 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
     required String difficulty,
     required String repositoryUrl,
     String contributionType = 'General',
+    List<Map<String, dynamic>> initialTasks = const [],
+    String? draftProjectId,
   }) async {
     if (isClosed || _isOperating) return null;
 
@@ -135,6 +138,8 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
         difficulty: difficulty,
         repositoryUrl: repositoryUrl,
         contributionType: contributionType,
+        initialTasks: initialTasks,
+        draftProjectId: draftProjectId,
       );
 
       if (isClosed) return null;
@@ -267,6 +272,7 @@ class ProjectsCubit extends Cubit<ProjectsStates> {
   }
 
   String _mapError(Object error) {
+    if (error is ApiException) return error.message;
     if (error is ArgumentError) {
       return error.message?.toString() ?? 'Invalid project information.';
     }

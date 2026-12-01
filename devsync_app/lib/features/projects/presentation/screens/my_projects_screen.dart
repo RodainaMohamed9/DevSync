@@ -1,3 +1,5 @@
+import 'package:devsync/core/routes/app_routes.dart';
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,7 +8,6 @@ import '../../data/models/project_model.dart';
 import '../cubit/projects_cubit.dart';
 import '../cubit/projects_state.dart';
 import '../widgets/project_card.dart';
-import 'create_project_screen.dart';
 
 class MyProjectsScreen extends StatelessWidget {
   const MyProjectsScreen({super.key});
@@ -60,10 +61,7 @@ class _MyProjectsBody extends StatelessWidget {
   }
 
   Future<void> _openForm(BuildContext context, {ProjectModel? project}) async {
-    final saved = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => CreateProjectScreen(project: project)),
-    );
+    final saved = await AppRoutes.openProjectForm(context, project: project);
 
     if (!context.mounted || saved != true) return;
 
@@ -146,7 +144,7 @@ class _MyProjectsBody extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: colors.background,
-          appBar: AppBar(
+          appBar: DevSyncAppBar(
             title: const Text('My Projects'),
             actions: [
               IconButton(

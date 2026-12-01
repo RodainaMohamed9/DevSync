@@ -21,6 +21,46 @@ class _ProjectFormState extends State<_ProjectForm> {
   late String _difficulty;
   late String _contributionType;
 
+  List<TaskData> _draftTasks = [];
+  late final String _draftProjectId = FirebaseFirestore.instance
+      .collection('projects')
+      .doc()
+      .id;
+  Future<void> _openPlan() async {
+    if (_isEditing) {
+      await AppRoutes.openWorkspace(context, widget.project!.projectId);
+      return;
+    }
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final project = <String, dynamic>{
+      'title': _titleController.text.trim(),
+      'description': _descriptionController.text.trim(),
+      'requiredSkills': _skills,
+      'difficulty': _difficulty,
+      'contributionType': _contributionType,
+      'repositoryUrl': _repositoryController.text.trim(),
+    };
+    final draft = await AppRoutes.openPlanEditor(
+      context,
+      tasks: _draftTasks,
+      members: [
+        {'uid': user.uid, 'name': user.displayName ?? 'Me', 'owner': true},
+      ],
+      project:
+          _titleController.text.trim().isNotEmpty &&
+              _descriptionController.text.trim().isNotEmpty &&
+              _skills.isNotEmpty
+          ? project
+          : null,
+    );
+    if (mounted &&
+        FirebaseAuth.instance.currentUser?.uid == user.uid &&
+        draft != null) {
+      setState(() => _draftTasks = draft);
+    }
+  }
+
   bool get _isEditing => widget.project != null;
 
   bool _isOperating(ProjectsStates state) {
@@ -125,6 +165,49 @@ class _ProjectFormState extends State<_ProjectForm> {
     });
   }
 
+  Future<void> _pickRepository() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final uid = user.uid;
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
+      final username = snapshot.data()?['githubUsername']?.toString() ?? '';
+      final selected = await AppRoutes.pickRepository(context, username);
+      if (!mounted ||
+          FirebaseAuth.instance.currentUser?.uid != uid ||
+          selected == null) {
+        return;
+      }
+      setState(() {
+        _repositoryController.text = selected.url;
+        if (_titleController.text.trim().isEmpty) {
+          _titleController.text = selected.name.length > 100
+              ? selected.name.substring(0, 100)
+              : selected.name;
+        }
+        if (_descriptionController.text.trim().isEmpty) {
+          _descriptionController.text = selected.description.length > 2000
+              ? selected.description.substring(0, 2000)
+              : selected.description;
+        }
+        if (selected.language.isNotEmpty &&
+            selected.language.length <= 50 &&
+            _skills.length < 20 &&
+            !_skills.any(
+              (s) => s.toLowerCase() == selected.language.toLowerCase(),
+            )) {
+          _skills.add(selected.language);
+        }
+      });
+    } catch (_) {
+      if (mounted) _showMessage('Unable to open your repositories. Try again.');
+    }
+  }
+
   Future<void> _submit() async {
     final cubit = context.read<ProjectsCubit>();
 
@@ -162,6 +245,8 @@ class _ProjectFormState extends State<_ProjectForm> {
         difficulty: _difficulty,
         repositoryUrl: _repositoryController.text.trim(),
         contributionType: _contributionType,
+        initialTasks: _draftTasks,
+        draftProjectId: _draftProjectId,
       );
 
       success = projectId != null;
@@ -227,71 +312,12 @@ class _ProjectFormState extends State<_ProjectForm> {
 
         return Scaffold(
           backgroundColor: colors.background,
+          appBar: DevSyncAppBar(
+            title: Text(_isEditing ? 'Edit project' : 'Create project'),
+          ),
           body: SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 600),
-                      child: Row(
-                        children: [
-                          InkWell(
-                            onTap: () => Navigator.of(context).maybePop(),
-                            borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: colors.border.withValues(alpha: 0.8),
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.arrow_back_rounded,
-                                size: 20,
-                                color: colors.textMain,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          const DevSyncLogo(size: 42),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _isEditing
-                                      ? 'Edit project'
-                                      : 'Create project',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMain,
-                                    letterSpacing: -0.4,
-                                  ),
-                                ),
-                                Text(
-                                  _isEditing
-                                      ? 'Update your project details and requirements.'
-                                      : 'Share an open project and find contributors.',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
@@ -370,12 +396,56 @@ class _ProjectFormState extends State<_ProjectForm> {
                                   text: 'GitHub repository',
                                   isOptional: true,
                                 ),
+                                OutlinedButton.icon(
+                                  onPressed: busy ? null : _pickRepository,
+                                  icon: const Icon(Icons.folder_open_outlined),
+                                  label: const Text(
+                                    'Choose from my GitHub repositories',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
                                 ProjectStyledTextField(
                                   controller: _repositoryController,
                                   hintText: 'https://github.com/owner/repo',
                                   keyboardType: TextInputType.url,
                                   maxLength: 500,
                                   validator: _validateRepository,
+                                ),
+                                const SizedBox(height: 20),
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Project execution plan',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          _isEditing
+                                              ? 'Manage the shared plan, task assignments and dependencies.'
+                                              : '${_draftTasks.length} planned tasks. Define roles and milestones before publishing.',
+                                        ),
+                                        const SizedBox(height: 10),
+                                        OutlinedButton.icon(
+                                          onPressed: busy ? null : _openPlan,
+                                          icon: const Icon(
+                                            Icons.account_tree_outlined,
+                                          ),
+                                          label: Text(
+                                            _isEditing
+                                                ? 'Open shared workspace'
+                                                : 'Design project plan',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 26),
                                 Container(

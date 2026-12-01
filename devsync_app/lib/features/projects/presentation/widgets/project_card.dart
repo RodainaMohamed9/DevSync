@@ -1,3 +1,5 @@
+import 'package:devsync/core/routes/app_routes.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -31,7 +33,7 @@ class ProjectCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: colors.border),
       ),
       child: Column(
@@ -91,6 +93,17 @@ class ProjectCard extends StatelessWidget {
             style: TextStyle(color: colors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: busy
+                  ? null
+                  : () => AppRoutes.openWorkspace(context, project.projectId),
+              icon: const Icon(Icons.account_tree_outlined),
+              label: const Text('Project workspace'),
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(

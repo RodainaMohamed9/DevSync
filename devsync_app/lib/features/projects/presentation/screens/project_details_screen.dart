@@ -1,3 +1,5 @@
+import 'package:devsync/core/widgets/devsync_app_bar.dart';
+
 import '../../../recommendations/models/recommendation_model.dart';
 
 import 'package:devsync/features/requests/presention/widgets/send_request_button.dart';
@@ -10,6 +12,7 @@ import '../../data/models/discovery_project.dart';
 import '../widgets/project_details_header_match.dart';
 import '../widgets/project_details_skills_steps.dart';
 import '../widgets/project_readiness.dart';
+import '../widgets/project_blueprint_card.dart';
 
 class ProjectDetailsScreen extends StatefulWidget {
   final DiscoveryProject project;
@@ -45,55 +48,22 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     }
   }
 
-  Widget _buildTopActionBox({required DevSyncColors c, required Widget child}) {
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: c.border.withValues(alpha: 0.7)),
-      ),
-      child: Center(child: child),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
 
     return Scaffold(
       backgroundColor: c.background,
+      appBar: DevSyncAppBar(
+        title: const Text('Project details'),
+        actions: [
+          SaveProjectButton(project: project),
+          const SizedBox(width: 12),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar (Figma rounded square close & bookmark buttons)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildTopActionBox(
-                    c: c,
-                    child: IconButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      icon: Icon(
-                        Icons.close_rounded,
-                        size: 20,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                  ),
-                  _buildTopActionBox(
-                    c: c,
-                    child: SaveProjectButton(project: project),
-                  ),
-                ],
-              ),
-            ),
-
             // Body
             Expanded(
               child: SingleChildScrollView(
@@ -120,6 +90,12 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                             requiredSkills: project.requiredSkills,
                           ),
                         const SizedBox(height: 18),
+                        if (project.isExternal && project.hasRepository) ...[
+                          ProjectBlueprintCard(
+                            repositoryUrl: project.repositoryUrl,
+                          ),
+                          const SizedBox(height: 18),
+                        ],
                         ProjectDetailsContributionSkills(
                           project: project,
                           recommendation: widget.recommendation,
@@ -162,7 +138,9 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                             label: const Text('Explore Repository'),
                             style: FilledButton.styleFrom(
                               backgroundColor: c.primary,
-                              foregroundColor: Colors.white,
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimary,
                               minimumSize: const Size(0, 52),
                             ),
                           ),

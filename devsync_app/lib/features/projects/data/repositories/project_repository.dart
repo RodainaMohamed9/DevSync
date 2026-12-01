@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/project_model.dart';
+import '../../../../core/network/api_client.dart';
 
 class ProjectRepository {
   final FirebaseFirestore _firestore;
@@ -144,6 +145,8 @@ class ProjectRepository {
     required String difficulty,
     required String repositoryUrl,
     String contributionType = 'General',
+    List<Map<String, dynamic>> initialTasks = const [],
+    String? draftProjectId,
   }) async {
     final user = _verifiedUser;
 
@@ -156,6 +159,17 @@ class ProjectRepository {
       contributionType: contributionType,
     );
 
+    if (initialTasks.isNotEmpty) {
+      final id = draftProjectId ?? _projects.doc().id;
+      final result = await ApiClient().post(
+        '/api/project-workspaces/create',
+        body: {'projectId': id, 'project': data, 'tasks': initialTasks},
+      );
+      if (result['projectId'] != id) {
+        throw StateError('Unexpected project response.');
+      }
+      return id;
+    }
     final reference = await _projects.add({
       ...data,
       'ownerId': user.uid,

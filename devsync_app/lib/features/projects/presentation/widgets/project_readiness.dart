@@ -1,8 +1,8 @@
+import 'package:devsync/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../../growth/growth_screen.dart';
 import '../../domain/skill_readiness.dart';
 
 class ProjectReadiness extends StatefulWidget {
@@ -81,13 +81,10 @@ class _ProjectReadinessState extends State<ProjectReadiness> {
                       .toList(),
                 ),
                 TextButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => GrowthScreen(
-                        skills: skills,
-                        focusSkills: result.missing,
-                      ),
-                    ),
+                  onPressed: () => AppRoutes.openGrowth(
+                    context,
+                    skills: skills,
+                    focusSkills: result.missing,
                   ),
                   icon: const Icon(Icons.route_outlined),
                   label: const Text('Explore skill gaps'),
