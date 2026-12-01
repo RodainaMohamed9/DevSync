@@ -2,7 +2,7 @@ const express = require("express");
 const { requireAuth } = require("../middleware/auth_middleware");
 const { createRateLimiter } = require("../middleware/rate_limit");
 const { db } = require("../config/firebase_admin");
-const { goals, generateGrowth } = require("../services/growth_service");
+const { goals, generateGrowth, generationDiagnostic, generationMessage } = require("../services/growth_service");
 const { validateLearning } = require("../services/learning_preferences");
 const router = express.Router();
 const limit = createRateLimiter({ maxRequests: 2 });
@@ -33,20 +33,14 @@ router.post("/", requireAuth, limit, async (req, res) => {
     const plan = learning ? validateGraph({...graph, learning}) : graph;
     return res.json({source: "gemini", goal, ...plan});
   } catch (error) {
-    console.error("Growth generation failed:", {
-  status: error.response?.status ?? null,
-  code: error.code ?? null,
-  providerStatus: error.response?.data?.error?.status ?? null,
-  message: error.response?.data?.error?.message
-    ?? error.message
-    ?? "Unknown error"
-});
-    return res.status(503).json({error: "Growth advisor is temporarily unavailable. Please try again later."});
+    console.error("Growth generation failed:", generationDiagnostic(error));
+    return res.status(503).json({error: generationMessage(error)});
   }
 });
 // Share the career generation limiter with repository-based generation.
 const { analyzeRepository, RepositoryAnalysisError } = require('../services/github_analysis_service');
 router.post('/project-blueprint', requireAuth, limit, async (req, res) => {
+  let stage = 'profile';
   try {
     const snapshot = await db.collection('users').doc(req.user.uid).get();
     if (!snapshot.exists) return res.status(404).json({error:'Developer profile not found.'});
@@ -54,15 +48,22 @@ router.post('/project-blueprint', requireAuth, limit, async (req, res) => {
     const skills = Array.isArray(user.skills) ? user.skills.filter(s=>typeof s==='string' && s.trim()).slice(0,30).map(s=>s.trim().slice(0,80)) : [];
     if (!skills.length) return res.status(400).json({error:'Add skills to your profile first.'});
     const level = ['Beginner','Intermediate','Advanced'].includes(user.level) ? user.level : 'Unknown';
+    stage = 'github_analysis';
     const analysis = await analyzeRepository(req.body?.repository);
+    stage = 'gemini_generation';
     const goal = 'Explore my potential';
     const graph = await generateGrowth({skills,level},goal,2,analysis.context);
+    stage = 'blueprint_validation';
     const plan = validateGraph({...graph,blueprint:analysis.source});
     return res.json({source:'gemini',goal,...plan});
   } catch(e) {
-    if(e instanceof RepositoryAnalysisError) return res.status(e.status).json({error:e.message});
-    console.error('Blueprint generation failed:',e.code || e.response?.status || 'unknown');
-    return res.status(503).json({error:'Unable to generate a project blueprint. Your current roadmap is unchanged.'});
+    if (e instanceof RepositoryAnalysisError) {
+      console.warn('Blueprint generation failed:', {stage, code: 'REPOSITORY_ANALYSIS_FAILED', status: e.status, reason: e.message});
+      return res.status(e.status).json({error: `${e.message} Your current roadmap is unchanged.`});
+    }
+    const diagnostic = generationDiagnostic(e);
+    console.error('Blueprint generation failed:', {stage, ...diagnostic});
+    return res.status(503).json({error: `${generationMessage(e)} Your current roadmap is unchanged.`});
   }
 });
 const { randomUUID } = require("node:crypto");
