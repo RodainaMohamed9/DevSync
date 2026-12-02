@@ -8,20 +8,20 @@
 
 **An AI-powered developer collaboration and personalized growth platform.**
 
-Discover meaningful opportunities, understand your skill gaps, connect with compatible developers, and turn a learning goal into an actionable roadmap — in one connected workspace.
+Discover meaningful opportunities, understand your skill gaps, connect with compatible developers, and turn learning goals into actionable roadmaps, and execute projects with a shared team plan — in one connected workspace.
 
 ![Flutter](https://img.shields.io/badge/Flutter-11182A?style=for-the-badge&logo=flutter&logoColor=38BDF8)
 ![Dart](https://img.shields.io/badge/Dart-11182A?style=for-the-badge&logo=dart&logoColor=38BDF8)
 ![Node.js](https://img.shields.io/badge/Node.js-11182A?style=for-the-badge&logo=nodedotjs&logoColor=86EFAC)
 ![Firebase](https://img.shields.io/badge/Firebase-11182A?style=for-the-badge&logo=firebase&logoColor=FBBF24)
-![Gemini](https://img.shields.io/badge/Gemini_AI-11182A?style=for-the-badge&logo=googlegemini&logoColor=A5B4FC)
+![Gemini](https://img.shields.io/badge/Gemini_AI-11182A?style=for-the-badge&logo=googlegemini&logoColor=48C7AB)
 
-![Status](https://img.shields.io/badge/status-release_candidate-6366F1?style=flat-square)
-![Tests](https://img.shields.io/badge/recorded_tests-42%2F42_passed-16A34A?style=flat-square)
-![Coverage](https://img.shields.io/badge/measured_line_coverage-74.01%25-16A34A?style=flat-square)
+![Status](https://img.shields.io/badge/status-release_candidate-078575?style=flat-square)
+![Tests](https://img.shields.io/badge/recorded_tests-109%2F109_passed-16A34A?style=flat-square)
+![Coverage](https://img.shields.io/badge/Flutter_measured_line_coverage-30.66%25-64748B?style=flat-square)
 ![Analysis](https://img.shields.io/badge/analysis-0_errors_%7C_0_warnings-16A34A?style=flat-square)
 
-[Product](#the-product) · [Features](#the-devsync-experience) · [Intelligence](#the-intelligence-engine) · [Growth Studio](#growth-studio) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Quality](#engineering-quality)
+[Product](#the-product) · [Features](#the-devsync-experience) · [Intelligence](#the-intelligence-engine) · [Growth Studio](#growth-studio) · [Workspace](#collaborative-project-workspace) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Quality](#engineering-quality)
 
 </div>
 
@@ -31,7 +31,7 @@ Discover meaningful opportunities, understand your skill gaps, connect with comp
 
 Developers often face three disconnected challenges: finding relevant projects, finding the right collaborators, and knowing what to learn next. Browsing repositories alone does not explain whether an opportunity fits a developer's skills or how to close the gap.
 
-DevSync connects those decisions into a single experience. It combines real project discovery, explainable recommendations, skill-based developer matching, collaboration requests and personalized learning paths.
+DevSync connects those decisions into a single experience. It combines real project discovery, explainable recommendations, skill-based developer matching, collaboration requests, shared project execution and personalized learning paths.
 
 > **Discover with intent. Match with context. Collaborate with confidence. Grow with direction.**
 
@@ -45,25 +45,27 @@ DevSync connects those decisions into a single experience. It combines real proj
 | --- | --- |
 | Explore native DevSync projects and public GitHub opportunities through one discovery interface. Search, filter, inspect requirements and save projects worth revisiting. | Receive personalized project recommendations with compatibility scores and reasons. Discover developers through shared and additional skills. |
 | **03 · Collaborate** | **04 · Grow** |
-| Publish and manage projects, send collaboration requests, review incoming requests, and follow responses through a persistent notification center. | Understand your project readiness, identify missing skills, generate an adaptive skill graph, complete objectives, and explore real GitHub repositories for practice. |
+| Publish and manage projects, send collaboration requests, review incoming requests, turn accepted collaborations into shared execution plans, and follow responses through a persistent notification center. | Understand your project readiness, identify missing skills, choose a technology path, master a concept or generate a repository-aware blueprint; complete prerequisite-gated objectives and practice with real GitHub repositories. |
 
 ### Feature inventory
 
 | Module | Implemented experience |
 | --- | --- |
 | Identity & onboarding | Animated splash, first-launch onboarding, email/password authentication, Google and GitHub sign-in, password reset, email verification and profile completion |
-| Developer profile | Editable skills, experience level, biography, GitHub connection, repository information, linked accounts and discoverability preferences |
+| Developer profile | Editable skills, experience level, biography, GitHub connection, repository information, linked accounts, discoverability preferences and explicit consent for uploaded public photos |
 | Home | Personalized dashboard, recommended projects, developer matches, collaboration activity, growth progress preview and notification bell |
 | Unified discovery | Native and GitHub project sources, source-aware filtering, normalized discovery models and duplicate repository handling |
-| Project management | Create, edit, view, close and reopen owned projects; describe requirements, difficulty and contribution type |
+| Project management | Create, edit, view, close, reopen and permanently delete owned native projects; configure requirements, difficulty, contribution type and shared execution plans |
+| GitHub repository library | Browse and search public repositories, optionally view own private repositories through explicit GitHub authorization, and select a public repository to prefill project metadata |
 | Personal recommendations | Gemini-assisted ranking, deterministic fallback, explanations, matching and missing skills, recommendation feedback |
 | Developer matching | Skill-set similarity, shared skills and additional skills; discoverable public profiles |
 | Project readiness | Deterministic skill coverage, missing-skill analysis and handoff to Growth Studio |
-| Growth Studio | Personalized dependency graph, interactive roadmap, prerequisite-gated objectives, saved progress, replacement, deletion and real repository practice resources |
+| Growth Studio | Technology paths, concept mastery and public-repository blueprints; interactive dependency graphs, milestone list, prerequisite-gated objectives, progress, replacement and deletion |
 | Collaboration | Incoming and sent requests, pending/accepted/declined states, ownership validation and duplicate prevention |
+| Project workspace | Owner-defined or AI-drafted plans, task assignments, dependencies, submission evidence, owner review, personal task list, team, activity and live workspace progress |
 | Notification center | Persistent inbox, unread badge, all/unread filters, mark-read actions, request-tab navigation and separate FCM delivery |
-| Saved workspace | Save and remove native or GitHub projects for later exploration |
-| Visual system | Consistent brand, custom intro animations, centralized theme tokens, light/dark modes and lazy-loaded navigation tabs |
+| Saved projects | Save and remove native or GitHub projects for later exploration |
+| Visual system | Consistent brand, custom intro animations, centralized theme tokens, light/dark modes, bounded responsive layouts, adaptive bottom navigation / navigation rail and centralized typed named routes |
 
 **Two project sources, different purposes:** native DevSync projects support collaboration requests. Public GitHub repositories are external discovery and learning opportunities; DevSync does not claim to submit contributions or grant repository membership.
 
@@ -142,7 +144,7 @@ flowchart LR
     C --> E[Data persistence]
     D --> F[Integrated capstone]
     E --> F
-    classDef root fill:#E0E7FF,stroke:#6366F1,color:#1E1B4B
+    classDef root fill:#DFE9FF,stroke:#345DE7,color:#172033
     classDef node fill:#F1F5F9,stroke:#64748B,color:#0F172A
     classDef goal fill:#D1FAE5,stroke:#059669,color:#064E3B
     class A root
@@ -162,9 +164,55 @@ flowchart LR
 | Revision protection | Replacement, progress and deletion use transaction-based revision checks to reject stale clients. |
 | Learn by building | Relevant public GitHub repositories provide real practice opportunities. |
 
-Supported goals: Mobile Development, Backend Development, Frontend Development, AI & Data Science, and Explore my potential.
+### Choose how to learn
+
+| Path | Personalization |
+| --- | --- |
+| Career goal | Mobile, backend, frontend, AI & data science, or explore my potential |
+| Technology path | Field, selected or custom technology, optional language, objective and focus skills |
+| Concept mastery | Selected or custom concept and learning objective |
+| Project blueprint | Public GitHub repository URL or `owner/repository`; bounded repository metadata, languages, README, manifests and tree evidence inform the plan |
+
+Blueprint generation analyzes public repository context at a resolved reference without executing repository code. Repository text is untrusted input. Private repositories are not sent to Gemini through this workflow. Generated plans are previews: saving or replacing an active graph requires explicit confirmation; failed generation or cancellation does not overwrite progress. Structural validation does not guarantee the factual accuracy of AI learning advice.
+
+See [personalized learning paths](./docs/LEARNING_PATHS.md) and [repository-aware blueprints](./docs/PROJECT_BLUEPRINT_AND_REDESIGN.md).
 
 Unlike recommendation ranking, roadmap generation does not fabricate a fallback graph if the AI provider is unavailable; the UI can report the failure and the user can retry. The existing saved graph is separate from generation.
+
+---
+
+## Collaborative project workspace
+
+**Move from finding collaborators to building together.**
+
+A native project can be published with an initial execution plan. Owners can design tasks manually or request an AI-generated draft and review it before saving. Accepted collaborators access the same workspace rather than independent copies of the plan.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Todo
+    Todo --> InProgress: Assignee starts after prerequisites are approved
+    InProgress --> Submitted: Assignee submits work
+    Submitted --> Done: Owner approves
+    Submitted --> InProgress: Owner requests changes
+    Done --> [*]
+```
+
+| Capability | Implementation |
+| --- | --- |
+| Project plan | Owner defines tasks, roles, descriptions, acceptance criteria, required skills and dependencies; up to 40 tasks per workspace |
+| Assignment | Assign only the owner or accepted collaborators; roles can remain unassigned; skill-based suggestions do not auto-assign |
+| Dependencies | Tasks follow a validated dependency DAG; prerequisites must be approved before dependent work can proceed |
+| Review | Assignee starts/submits; owner approves or requests changes; optional GitHub PR/commit evidence is URL-validated, not verified against repository contents |
+| Progress | Approved tasks / total tasks; real-time workspace document updates and revision-checked mutations |
+| Personal tasks | My Tasks aggregates assignments from up to 100 workspaces, with live updates for listed workspaces |
+| Team and activity | Safe participant display data, opt-in public profiles, latest 30 activity entries |
+| Learn to complete | Missing listed skills can become focus skills in a separate personal learning roadmap |
+
+Closing a project makes workspace mutations read-only until reopened. Project owners can also **permanently delete a native project** after confirmation. The owner-authorized Firestore transaction removes the project, its workspace, embedded tasks and activity, associated requests and known notification events, cross-user native saved entries and recommendation feedback. It rejects operations exceeding 400 unique delete writes or bounded reference queries rather than committing partial cleanup.
+
+Independent GitHub repositories, external discovery entries, user accounts and personal learning roadmaps are not deleted. Already-delivered OS notifications, offline caches and external backups cannot be recalled; unknown historical subcollections are outside the implemented cleanup schema. Live native-project guards and listeners help remove stale visible records on connected clients.
+
+See [workspace design](./docs/PROJECT_WORKSPACE.md) and [permanent deletion](./docs/PROJECT_DELETION.md).
 
 ---
 
@@ -229,7 +277,24 @@ flowchart LR
     DB -.->|Live snapshots| R
 ```
 
-**Why both Firebase and a custom backend?** Firebase provides identity, document storage and real-time listeners. Express protects external API secrets and enforces sensitive server-side operations: AI generation, external discovery, collaboration mutations, graph validation and push delivery. Firestore rules protect permitted direct client operations; server-side Admin SDK operations require their own authorization checks.
+**Why both Firebase and a custom backend?** Firebase provides identity, document storage and real-time listeners. Express protects external API secrets and enforces sensitive server-side operations: AI generation, external discovery, collaboration mutations, graph validation, public profile publishing, shared workspace mutations, permanent project deletion and push delivery. Firestore rules protect permitted direct client operations; server-side Admin SDK operations require their own authorization checks.
+
+### Adaptive navigation and layout
+
+Flutter named routes are centralized in `core/routes/app_routes.dart` and `core/routes/app_router.dart`, with typed helpers, validated arguments, typed return values and session-aware protected screens. The root splash/onboarding/auth gate and stateful tab structure remain separate. This is not GoRouter, and deep-link restoration of argument-dependent pages after a browser reload is not implemented.
+
+`core/layout/responsive_layout.dart` centralizes window breakpoints, bounded reference metrics, content frames and adaptive actions. Navigation uses a rail from 840 logical pixels when height is at least 500; at 1200 pixels the rail expands. Otherwise, bottom navigation is retained. Authentication and internal content use maximum widths; narrow layouts can stack actions vertically. Actual MediaQuery window metrics, system insets and text scaling remain intact. Responsive primitives have automated tests; full physical-device and browser-layout acceptance remains a separate validation step.
+
+### Local storage and caching
+
+- **SharedPreferences:** persists lightweight preferences, including theme selection and first-launch onboarding completion.
+- **Firebase Authentication SDK:** manages session persistence and obtains ID tokens; the app does not manually store ID tokens in SharedPreferences.
+- **Cloud Firestore:** authoritative shared application data with live snapshots and SDK caching capabilities. No separate Hive/SQLite database or complete offline-first synchronization layer is implemented.
+- **In-memory caching:** external GitHub discovery results use a 10-minute client TTL, and successful server AI recommendation results use a 15-minute TTL. Native discovery TTL caching is disabled after the deletion-consistency update. Process-local caches and rate limits do not provide cross-instance guarantees.
+
+### GitHub integration and privacy
+
+Public repository discovery and the profile repository library are distinct from GitHub account linking. The library supports search and pagination; selecting a public repository can prefill empty project metadata. Optional private repository browsing requires explicit reauthentication with GitHub's broad `repo` OAuth scope (which grants write permissions even though DevSync uses read-only requests). Private entries and access tokens are not published to Firestore or sent to Gemini, and private entries cannot be imported through the picker. Manual links should not contain confidential data. DevSync does not create GitHub commits, grant repository membership, or delete GitHub repositories. A narrower GitHub App permission model remains future work.
 
 ### Technology stack
 
@@ -253,7 +318,7 @@ flowchart LR
 DevSync/
 ├── devsync_app/
 │   ├── lib/
-│   │   ├── core/                  # Configuration, networking, services, theme
+│   │   ├── core/                  # Configuration, networking, services, routes, layout, theme
 │   │   ├── features/
 │   │   │   ├── auth/              # Authentication and profile completion
 │   │   │   ├── developers/        # Public profiles and skill compatibility
@@ -268,7 +333,8 @@ DevSync/
 │   │   │   ├── recommendations/   # Hybrid project ranking and feedback
 │   │   │   ├── requests/          # Collaboration workflow
 │   │   │   ├── saved/             # Personal project collection
-│   │   │   └── splash/            # Animated brand introduction
+│   │   │   ├── splash/            # Animated brand introduction
+│   │   │   └── workspace/         # Shared plans, tasks, dependencies and review
 │   │   └── main.dart
 │   ├── test/                      # Dart and widget tests
 │   ├── firestore.rules
@@ -289,6 +355,8 @@ DevSync/
 | --- | --- |
 | `users/{uid}` | Private developer profile |
 | `publicProfiles/{uid}` | Opt-in discoverable developer identity |
+| `publicProfilePhotos/{uid}` | Explicitly opted-in uploaded public avatar; separate from private account data |
+| `projectWorkspaces/{projectId}` | Server-managed plan, tasks, participants, revision and activity |
 | `projects/{projectId}` | Native project metadata and ownership |
 | `requests/{requestId}` | Collaboration participants and status |
 | `users/{uid}/savedProjects/{savedId}` | User-scoped saved opportunities |
@@ -309,11 +377,22 @@ All POST endpoints require a valid Firebase ID token from an email-verified acco
 | POST | `/api/recommend` | Personalized project recommendations |
 | POST | `/api/github/discover` | Public GitHub repository discovery |
 | POST | `/api/growth` | Generate a learning roadmap; schema version 2 returns a graph |
+| POST | `/api/growth/project-blueprint` | Generate a public-repository-informed graph preview |
 | POST | `/api/growth/graph/save` | Save or replace a validated graph |
 | POST | `/api/growth/graph/progress` | Update a milestone objective |
 | POST | `/api/growth/graph/delete` | Delete the current revision of a saved graph |
 | POST | `/api/requests` | Create a collaboration request |
 | POST | `/api/requests/:requestId/status` | Accept or decline a pending request |
+| POST | `/api/requests/:requestId/workspace` | Legacy accepted-request responsibility notes |
+| POST | `/api/project-workspaces/create` | Create a project with its initial execution plan atomically |
+| POST | `/api/project-workspaces/suggest` | Generate an unsaved AI task-plan draft |
+| POST | `/api/project-workspaces/:projectId/open` | Authorize and initialize or refresh the shared workspace |
+| POST | `/api/project-workspaces/:projectId/plan` | Owner saves a revision-checked plan |
+| POST | `/api/project-workspaces/:projectId/task` | Authorized task lifecycle mutation |
+| POST | `/api/project-workspaces/mine` | Fetch workspaces with the caller's assigned tasks |
+| POST | `/api/project-workspaces/:projectId/delete` | Owner-authorized atomic native-project deletion |
+| POST | `/api/profile/visibility` | Publish or remove caller's discoverable profile and photo consent |
+| POST | `/api/profile/refresh` | Refresh the caller's published profile |
 | POST | `/api/notifications/request-event` | Validate a collaboration event and attempt push delivery |
 
 ---
@@ -325,28 +404,32 @@ All POST endpoints require a valid Firebase ID token from an email-verified acco
 - Firestore rules isolate private account data, restrict project changes to owners and deny direct client writes to collaboration requests and active skill graphs.
 - Deterministic request IDs, transactions and state validation prevent duplicate requests and unauthorized state transitions under the implemented workflow.
 - Gemini and Firebase Admin credentials stay server-side. Structured AI output is validated before it is used.
+- Workspace reads are limited to verified participants; task transitions, assignment and deletion are authorized on the server with transaction/revision safeguards.
+- Public profiles are server-published from allowlisted fields; uploaded photos require separate explicit consent. Private account data and tokens are excluded.
+- Saved native references and feedback are guarded against recreation after deletion; collection-group indexes support cross-user cleanup.
 - Input validation, session-change checks, bounded request sizes, rate limits and caches reduce malformed requests and unnecessary external calls.
 
 These are implemented controls, not a claim of a completed security audit. Deployed rules and cross-account authorization require environment-specific verification. Process-local rate limits and caches are not distributed guarantees across Vercel instances.
 
 ## Engineering quality
 
-Recorded local verification on **30 November 2026**, during release-candidate preparation:
+Recorded release-candidate verification, **1–2 December 2026** (separate test runs):
 
 | Check | Recorded result |
 | --- | ---: |
-| Flutter automated tests | 29 passed / 29 |
-| Backend automated tests | 13 passed / 13 |
-| Combined automated tests | **42 passed / 42** |
+| Flutter automated tests (developer machine) | 49 passed / 49 |
+| Backend automated tests (local preparation environment) | 60 passed / 60 |
+| Combined recorded automated tests | **109 passed / 109** |
 | Dart analyzer errors | 0 |
 | Dart analyzer warnings | 0 |
-| Flutter measured line coverage | **74.01%** (561 / 758 lines) |
+| Dart analyzer informational diagnostics | 120 |
+| Flutter measured line coverage | **30.66%** (766 / 2,498 lines) |
 
-Coverage refers only to the executable lines represented in the Flutter LCOV report, not the entire repository or the backend. Informational deprecation diagnostics remained. These are recorded test results, not live CI badges or a comprehensive end-to-end certification.
+The LCOV figure measures only executable lines represented in the Flutter coverage report, not the entire repository or backend. Earlier coverage figures used a smaller measured scope and should not be presented as current coverage. The current tests are passing, but substantial code remains untested. These badges are recorded results, not live CI or a claim of end-to-end certification.
 
-Test areas include profile parsing, developer matching, inbox event parsing, intro flow, discovery, skill readiness, graph dependencies and backend notification-event creation. The backend graph tests reject malformed graphs, including cycles, missing dependencies, duplicate nodes/skills/objectives and disconnected leaves.
+Flutter regression tests cover profile parsing, developer matching, routing contracts, shared headers, first-launch behavior, notification parsing, learning preferences, repository models, project blueprints and responsive layout primitives. Backend tests cover graph validation, AI generation handling, task-plan authorization and validation, public profile sharing, notification-event construction and bounded atomic deletion, using test doubles where appropriate. They do not establish live Firebase/Gemini integration or Firestore Rules emulator coverage.
 
-A browser-to-Android-emulator notification scenario was reported working during development. Full authenticated roadmap lifecycle, cross-account rules testing, device performance, physical-device push behavior and final release signing remain release-validation tasks.
+A prior Android release-mode APK was built successfully (57.7 MB before the final responsive and deletion updates); the developer subsequently reported a successful live project deletion. Full cross-account deletion cleanup, viewport/device acceptance, authenticated workspace lifecycle, physical-device push delivery and final release signing remain validation tasks unless separately recorded. No final APK size or build success is claimed for the latest source until rebuilt.
 
 ```bash
 # Flutter — from devsync_app/
@@ -357,7 +440,8 @@ flutter test --coverage
 
 # Backend — from devsync_backend/
 npm ci
-node --test
+npm test
+# Equivalent direct test command: node --test tests/*.test.js
 ```
 
 ## Getting started
@@ -381,7 +465,13 @@ Repository access is required if it is private.
 
 ### 2. Configure Firebase
 
-Enable the appropriate Authentication providers (Email/Password, Google, GitHub), configure each target platform, and use the project's generated Firebase configuration. For a new Firebase project, regenerate platform options and configure OAuth callbacks and Android signing fingerprints as required. Review and deploy `devsync_app/firestore.rules` and `devsync_app/firestore.indexes.json` to the intended project before running authenticated scenarios. Configure Cloud Messaging for the target platform if testing push delivery.
+Enable the appropriate Authentication providers (Email/Password, Google, GitHub), configure each target platform, and use the project's generated Firebase configuration. For a new Firebase project, regenerate platform options and configure OAuth callbacks and Android signing fingerprints as required. Review and deploy `devsync_app/firestore.rules` and `devsync_app/firestore.indexes.json` to the intended project before running authenticated scenarios. Configure Cloud Messaging for the target platform if testing push delivery. The deletion workflow also needs collection-group single-field ascending indexes for `projectId` in `savedProjects` and `recommendationFeedback`. After reviewing the target project, deploy from `devsync_app/` using Firebase CLI:
+
+```bash
+firebase deploy --config firebase.project-deletion.json --project <firebase-project-id> --only firestore:rules,firestore:indexes
+```
+
+Retain unrelated existing indexes if prompted and wait for required indexes to become ready. For a new environment use its own Firebase project ID; do not publish to an unintended project.
 
 ### 3. Run the backend
 
@@ -451,13 +541,23 @@ Output: `devsync_app/build/app/outputs/flutter-apk/app-release.apk` (when run fr
 | [Release candidate notes](./docs/FINAL_RELEASE.md) | Architecture, graph APIs, release gates and limitations |
 | [Notification center](./docs/NOTIFICATION_CENTER.md) | Transactional inbox, event ownership, delivery and validation |
 | [Release checklist](./docs/RELEASE_CHECKLIST.md) | Build, verification and deployment steps |
+| [Personalized learning paths](./docs/LEARNING_PATHS.md) | Technology and concept path preferences and validation |
+| [Project blueprint & redesign](./docs/PROJECT_BLUEPRINT_AND_REDESIGN.md) | Repository evidence, graph generation and UI changes |
+| [Repository library](./docs/COLLABORATION_AND_REPOSITORY_LIBRARY.md) | GitHub browsing and legacy collaboration notes |
+| [Project workspace](./docs/PROJECT_WORKSPACE.md) | Current shared execution plans, roles, tasks and authorization |
+| [Permanent project deletion](./docs/PROJECT_DELETION.md) | Atomic cleanup scope, safety bounds and deployment |
+| [Public profile and photo sharing](./docs/COMPACT_EXPLORE_PHOTO_SHARING.md) | Discoverability, photo consent and compact discovery |
+| [Route and header design](./docs/ROUTE_HEADER_PUBLIC_PROFILE.md) | Shared header and public-profile design notes |
+| [Navigation](./docs/NAVIGATION.md) | Centralized named routes and session behavior |
 | [Backend configuration template](./devsync_backend/.env.example) | Required and optional environment settings |
 | [Firestore rules](./devsync_app/firestore.rules) | Client authorization policies |
 | [Firestore indexes](./devsync_app/firestore.indexes.json) | Query index configuration |
 
+> Some feature notes describe earlier implementation stages. Use this README and the current source for the release-candidate behavior, particularly the shared workspace, removed authentication app bars, deletion and test counts.
+
 ## What's next
 
-The current focus is release validation, not adding untested features. Future directions include paginated notification history, reliable server-driven push retries, distributed rate limiting, deeper semantic skill matching, scalable discovery, stronger automated authorization tests, performance profiling and validated iOS release support. These are proposed improvements, not existing functionality.
+The current focus is release validation, not adding untested features. Future directions include paginated notification history, reliable server-driven push retries, distributed rate limiting, deeper semantic skill matching, scalable discovery, stronger automated authorization and integration tests, broader test coverage, a resumable administrative deletion process for large projects, least-privilege GitHub access, performance profiling and validated iOS release support. These are proposed improvements, not existing functionality.
 
 ---
 
