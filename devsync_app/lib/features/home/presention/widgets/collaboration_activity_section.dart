@@ -3,7 +3,7 @@ import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/requests/data/models/request_model.dart';
 import 'package:devsync/features/requests/presention/cubit/requests_cubit.dart';
 import 'package:devsync/features/requests/presention/cubit/requests_state.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'collaboration_activity_row.dart';

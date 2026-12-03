@@ -4,7 +4,7 @@ import 'package:devsync/core/widgets/devsync_app_bar.dart';
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/network/api_client.dart';

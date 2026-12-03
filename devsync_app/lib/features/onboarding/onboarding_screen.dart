@@ -1,5 +1,5 @@
 import 'package:devsync/core/widgets/devsync_logo.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'onboarding_art.dart';

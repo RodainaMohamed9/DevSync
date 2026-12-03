@@ -1,6 +1,6 @@
 import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../auth/data/repositories/auth_repository.dart';
 

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
 import '../data/inbox_notification.dart';
@@ -6,31 +7,46 @@ import '../data/inbox_notification.dart';
 class NotificationTile extends StatelessWidget {
   final InboxNotification item;
   final VoidCallback? onTap;
-  const NotificationTile({super.key, required this.item, required this.onTap});
+
+  const NotificationTile({
+    super.key,
+    required this.item,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
+
     final (icon, accent) = switch (item.event) {
       InboxEvent.created => (Icons.person_add_alt_1_rounded, c.primary),
       InboxEvent.accepted => (Icons.check_rounded, c.success),
       InboxEvent.declined => (Icons.close_rounded, c.error),
+      InboxEvent.message => (Icons.chat_bubble_outline_rounded, c.primary),
     };
+
     final time = item.createdAt?.toLocal();
     final localizations = MaterialLocalizations.of(context);
+
     final timeLabel = time == null
         ? ''
         : '${localizations.formatShortDate(time)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(time))}';
+
     return Semantics(
       label: item.read ? 'Read notification' : 'Unread notification',
       child: Material(
         color: item.read
             ? c.surface
-            : Color.alphaBlend(c.primary.withValues(alpha: .06), c.surface),
+            : Color.alphaBlend(
+          c.primary.withValues(alpha: .06),
+          c.surface,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: item.read ? c.border : c.primary.withValues(alpha: .24),
+            color: item.read
+                ? c.border
+                : c.primary.withValues(alpha: .24),
           ),
         ),
         child: InkWell(

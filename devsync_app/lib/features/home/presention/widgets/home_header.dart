@@ -1,6 +1,6 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/home/data/models/home_user_model.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:devsync/features/notifications/presentation/notification_bell.dart';
 
 class HomeHeader extends StatelessWidget {

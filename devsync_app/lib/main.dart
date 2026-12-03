@@ -1,14 +1,17 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:device_preview_plus/device_preview_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:devsync/core/services/notification_service.dart';
+import 'package:devsync/core/localization/app_strings.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/localization/locale_cubit.dart';
 import 'core/routes/app_router.dart';
-import 'features/splash/splash_screen.dart';
-import 'firebase_options.dart';
-
 import 'core/theme/app_theme.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/cubit/theme_state.dart';
@@ -21,11 +24,16 @@ import 'features/auth/presentation/screens/complete_profile_screen.dart';
 import 'features/auth/presentation/screens/email_verification_screen.dart';
 
 import 'features/main/main_screen.dart';
+import 'features/splash/splash_screen.dart';
+
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   try {
     await NotificationService.instance.initialize();
@@ -33,7 +41,12 @@ Future<void> main() async {
     debugPrint('Notification initialization failed.');
   }
 
-  runApp(const DevSyncApp());
+  runApp(
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (_) => const DevSyncApp(),
+    ),
+  );
 }
 
 class DevSyncApp extends StatelessWidget {
@@ -44,20 +57,35 @@ class DevSyncApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => LocaleCubit()),
         BlocProvider(create: (_) => AuthCubit()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, themeState) {
-          return MaterialApp(
-            title: 'DevSync',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: themeState.themeMode,
-            initialRoute: '/',
-            onGenerateRoute: AppRouter.onGenerateRoute,
-            onUnknownRoute: AppRouter.onUnknownRoute,
-            home: SplashScreen(next: AuthGate()),
+          return BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) {
+              return MaterialApp(
+                title: 'DevSync',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeState.themeMode,
+                locale: locale,
+                supportedLocales: LocaleCubit.supported,
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                builder: DevicePreview.appBuilder,
+                initialRoute: '/',
+                onGenerateRoute: AppRouter.onGenerateRoute,
+                onUnknownRoute: AppRouter.onUnknownRoute,
+                home: SplashScreen(
+                  next: const AuthGate(),
+                ),
+              );
+            },
           );
         },
       ),
@@ -78,7 +106,6 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-
     _authStream = FirebaseAuth.instance.userChanges();
   }
 
@@ -103,7 +130,9 @@ class _AuthGateState extends State<AuthGate> {
           return const LoginScreen();
         }
 
-        return AuthCheckWrapper(key: ValueKey(user.uid));
+        return AuthCheckWrapper(
+          key: ValueKey(user.uid),
+        );
       },
     );
   }
@@ -162,9 +191,7 @@ class _AuthCheckWrapperState extends State<AuthCheckWrapper> {
               }
 
               return const _AuthErrorScreen(
-                message:
-                    'Your profile could not be found. '
-                    'Please sign in again.',
+                message: 'Your profile could not be found. Please sign in again.',
               );
             }
 
@@ -196,41 +223,75 @@ class _AuthLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final colors = Theme.of(context).extension<DevSyncColors>()!;
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
   }
 }
 
 class _AuthErrorScreen extends StatelessWidget {
   final String message;
 
-  const _AuthErrorScreen({required this.message});
+  const _AuthErrorScreen({
+    required this.message,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
+    final size = MediaQuery.of(context).size;
+    final isSmallScreen = size.width < 600;
 
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
         child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.error_outline, size: 60, color: colors.error),
-                const SizedBox(height: 20),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: colors.textMain, fontSize: 16),
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => context.read<AuthCubit>().signOut(),
-                  child: const Text('Back to sign in'),
-                ),
-              ],
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: size.width * 0.07,
+              vertical: 24,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: 450,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: isSmallScreen ? 55 : 70,
+                    color: colors.error,
+                  ),
+                  SizedBox(height: size.height * 0.025),
+                  Text(
+                    message.tr(context),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: colors.textMain,
+                      fontSize: isSmallScreen ? 16 : 18,
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.03),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        context.read<AuthCubit>().signOut();
+                      },
+                      child: Text(
+                        'Back to sign in'.tr(context),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -238,4 +299,3 @@ class _AuthErrorScreen extends StatelessWidget {
     );
   }
 }
-//flutter run -d chrome --dart-define=FCM_VAPID_KEY=BB48PjnYJNlOl5PfqgBIyQ6y8RGnRtAeSFXgIF6y32LnyV5dtd1wZarw3soiFUWoN0cfM8dyS2eai6GBpZuP9lA

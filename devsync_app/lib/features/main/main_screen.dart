@@ -1,10 +1,11 @@
 import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
+import 'package:devsync/core/widgets/app_bar_toggles.dart';
 import 'package:devsync/features/notifications/presentation/notification_bell.dart';
 import 'package:devsync/features/saved/cubit/saved_projects_cubit.dart';
 import 'package:devsync/core/services/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/explore/explore_screen.dart';
@@ -22,13 +23,26 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  final NotificationService _notifications = NotificationService.instance;
+  final NotificationService _notifications =
+      NotificationService.instance;
+
+  int _currentIndex = 0;
+  int _requestsTab = 0;
+  int _requestsNavigationVersion = 0;
+
+  final Set<int> _loadedTabs = {0};
 
   @override
   void initState() {
     super.initState();
-    _notifications.pendingRequest.addListener(_openNotificationRequest);
-    _notifications.foregroundMessage.addListener(_showForegroundMessage);
+
+    _notifications.pendingRequest.addListener(
+      _openNotificationRequest,
+    );
+
+    _notifications.foregroundMessage.addListener(
+      _showForegroundMessage,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -51,7 +65,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _openNotificationRequest() {
-    if (!mounted || _notifications.pendingRequest.value == null) {
+    if (!mounted ||
+        _notifications.pendingRequest.value == null) {
       return;
     }
 
@@ -62,34 +77,23 @@ class _MainScreenState extends State<MainScreen> {
     _notifications.pendingRequest.value = null;
   }
 
-  @override
-  void dispose() {
-    _notifications.pendingRequest.removeListener(_openNotificationRequest);
-    _notifications.foregroundMessage.removeListener(_showForegroundMessage);
-
-    super.dispose();
-  }
-
   void _selectTab(int index) {
     if (mounted && index != _currentIndex) {
-      setState(() => _currentIndex = index);
+      setState(() {
+        _currentIndex = index;
+      });
     }
   }
 
-  int _currentIndex = 0;
-  int _requestsTab = 0;
-  int _requestsNavigationVersion = 0;
-
   void _openInboxRequest(bool incoming) {
     if (!mounted) return;
+
     setState(() {
       _requestsTab = incoming ? 0 : 1;
       _requestsNavigationVersion++;
       _currentIndex = 3;
     });
   }
-
-  final Set<int> _loadedTabs = {0};
 
   Widget _screenAt(int index) {
     switch (index) {
@@ -99,15 +103,19 @@ class _MainScreenState extends State<MainScreen> {
           onMatches: () => _selectTab(2),
           onRequests: () => _selectTab(3),
         );
+
       case 1:
         return const ExploreScreen();
+
       case 2:
         return const MatchesScreen();
+
       case 3:
         return RequestsScreen(
           key: ValueKey(_requestsNavigationVersion),
           initialTab: _requestsTab,
         );
+
       default:
         return const ProfileScreen();
     }
@@ -136,7 +144,9 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Text(
               notification.title ?? 'DevSync',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 4),
             Text(notification.body ?? ''),
@@ -163,7 +173,10 @@ class _MainScreenState extends State<MainScreen> {
     required DevSyncColors colors,
   }) {
     final selected = _currentIndex == index;
-    final color = selected ? colors.primary : colors.textSecondary;
+    final color = selected
+        ? colors.primary
+        : colors.textSecondary;
+
     return Expanded(
       child: Semantics(
         selected: selected,
@@ -187,7 +200,11 @@ class _MainScreenState extends State<MainScreen> {
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: color, size: 22),
+                  child: Icon(
+                    icon,
+                    color: color,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -197,7 +214,9 @@ class _MainScreenState extends State<MainScreen> {
                   style: TextStyle(
                     color: color,
                     fontSize: 10,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ],
@@ -209,10 +228,25 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
+  void dispose() {
+    _notifications.pendingRequest.removeListener(
+      _openNotificationRequest,
+    );
+
+    _notifications.foregroundMessage.removeListener(
+      _showForegroundMessage,
+    );
+
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevSyncColors>()!;
+    final colors =
+    Theme.of(context).extension<DevSyncColors>()!;
 
     _loadedTabs.add(_currentIndex);
+
     final window = MediaQuery.sizeOf(context);
     final wide = ResponsiveLayout.useRail(window);
     final extended = ResponsiveLayout.useExpandedRail(window);
@@ -222,57 +256,68 @@ class _MainScreenState extends State<MainScreen> {
       child: Scaffold(
         appBar: DevSyncAppBar(
           automaticallyImplyLeading: false,
-
           actions: [
-            NotificationBell(onOpenRequests: _openInboxRequest),
+            const LanguageButton(),
+            const ThemeToggleButton(),
+            NotificationBell(
+              onOpenRequests: _openInboxRequest,
+            ),
             const SizedBox(width: 8),
           ],
         ),
         body: Row(
           children: [
             SizedBox(
-              width: wide ? (extended ? 208 : 80) : 0,
+              width: wide
+                  ? (extended ? 208 : 80)
+                  : 0,
               child: wide
                   ? SafeArea(
-                      right: false,
-                      child: NavigationRail(
-                        backgroundColor: colors.surface,
-                        selectedIndex: _currentIndex,
-                        onDestinationSelected: _selectTab,
-                        extended: extended,
-                        minWidth: 80,
-                        minExtendedWidth: 208,
-                        labelType: extended
-                            ? NavigationRailLabelType.none
-                            : NavigationRailLabelType.all,
-                        destinations: const [
-                          NavigationRailDestination(
-                            icon: Icon(Icons.home_outlined),
-                            label: Text('Home'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.explore_outlined),
-                            label: Text('Explore'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.hub_outlined),
-                            label: Text('Matches'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.handshake_outlined),
-                            label: Text('Requests'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.person_outline_rounded),
-                            label: Text('Profile'),
-                          ),
-                        ],
+                right: false,
+                child: NavigationRail(
+                  backgroundColor: colors.surface,
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: _selectTab,
+                  extended: extended,
+                  minWidth: 80,
+                  minExtendedWidth: 208,
+                  labelType: extended
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.explore_outlined),
+                      label: Text('Explore'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.hub_outlined),
+                      label: Text('Matches'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.handshake_outlined),
+                      label: Text('Requests'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(
+                        Icons.person_outline_rounded,
                       ),
-                    )
+                      label: Text('Profile'),
+                    ),
+                  ],
+                ),
+              )
                   : null,
             ),
             if (wide)
-              VerticalDivider(width: 1, thickness: 1, color: colors.border)
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: colors.border,
+              )
             else
               const SizedBox.shrink(),
             Expanded(
@@ -282,7 +327,7 @@ class _MainScreenState extends State<MainScreen> {
                   index: _currentIndex,
                   children: List.generate(
                     5,
-                    (i) => _loadedTabs.contains(i)
+                        (i) => _loadedTabs.contains(i)
                         ? _screenAt(i)
                         : const SizedBox.shrink(),
                   ),
@@ -294,50 +339,53 @@ class _MainScreenState extends State<MainScreen> {
         bottomNavigationBar: wide
             ? null
             : Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border(
-                    top: BorderSide(color: colors.border, width: 1),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    children: [
-                      _buildNavItem(
-                        index: 0,
-                        icon: Icons.home_outlined,
-                        label: 'Home',
-                        colors: colors,
-                      ),
-                      _buildNavItem(
-                        index: 1,
-                        icon: Icons.explore_outlined,
-                        label: 'Explore',
-                        colors: colors,
-                      ),
-                      _buildNavItem(
-                        index: 2,
-                        icon: Icons.hub_outlined,
-                        label: 'Matches',
-                        colors: colors,
-                      ),
-                      _buildNavItem(
-                        index: 3,
-                        icon: Icons.handshake_outlined,
-                        label: 'Requests',
-                        colors: colors,
-                      ),
-                      _buildNavItem(
-                        index: 4,
-                        icon: Icons.person_outline_rounded,
-                        label: 'Profile',
-                        colors: colors,
-                      ),
-                    ],
-                  ),
-                ),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(
+              top: BorderSide(
+                color: colors.border,
+                width: 1,
               ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                _buildNavItem(
+                  index: 0,
+                  icon: Icons.home_outlined,
+                  label: 'Home',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 1,
+                  icon: Icons.explore_outlined,
+                  label: 'Explore',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 2,
+                  icon: Icons.hub_outlined,
+                  label: 'Matches',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 3,
+                  icon: Icons.handshake_outlined,
+                  label: 'Requests',
+                  colors: colors,
+                ),
+                _buildNavItem(
+                  index: 4,
+                  icon: Icons.person_outline_rounded,
+                  label: 'Profile',
+                  colors: colors,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

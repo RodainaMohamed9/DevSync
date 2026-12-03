@@ -1,7 +1,7 @@
 import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../developers/data/repositories/developer_repository.dart';
 import '../../../../core/network/api_client.dart';

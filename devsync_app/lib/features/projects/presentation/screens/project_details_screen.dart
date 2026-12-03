@@ -4,7 +4,7 @@ import 'package:devsync/core/widgets/devsync_app_bar.dart';
 import '../../../recommendations/models/recommendation_model.dart';
 
 import 'package:devsync/features/requests/presention/widgets/send_request_button.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';

@@ -1,7 +1,7 @@
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/core/widgets/devsync_logo.dart';
 
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:devsync/core/theme/app_theme.dart';

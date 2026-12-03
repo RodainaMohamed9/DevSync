@@ -2,7 +2,7 @@ import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/repositories/recommendation_repository.dart';
 import 'package:devsync/features/recommendations/widgets/recommendation_card.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 class PickedProjectsSection extends StatefulWidget {
   final List<MatchedProject> matches;

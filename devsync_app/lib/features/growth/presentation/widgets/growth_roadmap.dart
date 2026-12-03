@@ -1,5 +1,5 @@
 import 'package:devsync/core/routes/app_routes.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../models/growth_plan.dart';
 import '../../data/roadmap_repository.dart';

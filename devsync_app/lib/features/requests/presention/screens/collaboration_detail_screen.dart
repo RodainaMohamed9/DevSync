@@ -2,7 +2,7 @@ import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/features/developers/data/models/public_developer_model.dart';
 import 'package:devsync/features/developers/presentation/widgets/public_profile_avatar.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 

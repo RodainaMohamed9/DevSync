@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
 class AuthTextField extends StatelessWidget {

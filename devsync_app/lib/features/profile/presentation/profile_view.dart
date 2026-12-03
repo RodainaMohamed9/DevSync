@@ -5,7 +5,7 @@ import 'package:devsync/features/profile/presentation/widgets/profile_header.dar
 import 'dart:typed_data';
 
 import 'package:devsync/core/services/notification_service.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 

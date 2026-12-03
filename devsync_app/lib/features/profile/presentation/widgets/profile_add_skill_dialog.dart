@@ -1,5 +1,5 @@
 import 'package:devsync/core/layout/responsive_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
