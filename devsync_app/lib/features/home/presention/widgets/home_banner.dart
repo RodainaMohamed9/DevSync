@@ -1,5 +1,5 @@
 import 'package:devsync/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 class HomeBanner extends StatelessWidget {
   final int profileCompletion;

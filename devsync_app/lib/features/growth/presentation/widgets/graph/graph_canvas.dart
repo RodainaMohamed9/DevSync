@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../models/skill_graph.dart';
 import '../../../../../core/theme/app_theme.dart';

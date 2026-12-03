@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum InboxEvent { created, accepted, declined }
+enum InboxEvent { created, accepted, declined, message }
 
 class InboxNotification {
   final String id;
@@ -10,6 +10,10 @@ class InboxNotification {
   final String senderName;
   final DateTime? createdAt;
   final bool read;
+  final String? projectId;
+  final String preview;
+  final int count;
+  final List<String> messageIds;
 
   const InboxNotification({
     required this.id,
@@ -19,7 +23,35 @@ class InboxNotification {
     required this.senderName,
     required this.createdAt,
     required this.read,
+    this.projectId,
+    this.preview = '',
+    this.count = 0,
+    this.messageIds = const [],
   });
+
+  factory InboxNotification.chat({
+    required String projectId,
+    required String projectTitle,
+    required String senderName,
+    required String preview,
+    required int count,
+    required List<String> messageIds,
+    required DateTime? createdAt,
+  }) {
+    return InboxNotification(
+      id: 'chat:$projectId',
+      requestId: '',
+      event: InboxEvent.message,
+      projectTitle: projectTitle,
+      senderName: senderName,
+      createdAt: createdAt,
+      read: false,
+      projectId: projectId,
+      preview: preview,
+      count: count,
+      messageIds: messageIds,
+    );
+  }
 
   static InboxNotification? tryParse(String id, Map<String, dynamic> data) {
     final event = switch (data['event']) {
@@ -54,15 +86,21 @@ class InboxNotification {
 
   bool get isIncoming => event == InboxEvent.created;
 
+  bool get isChat => event == InboxEvent.message;
+
   String get title => switch (event) {
     InboxEvent.created => 'New collaboration request',
     InboxEvent.accepted => 'Request accepted',
     InboxEvent.declined => 'Request declined',
+    InboxEvent.message => 'New chat message',
   };
 
   String get message => switch (event) {
     InboxEvent.created => '$senderName wants to collaborate on $projectTitle.',
     InboxEvent.accepted => 'Your request to join $projectTitle was accepted.',
     InboxEvent.declined => 'Your request to join $projectTitle was declined.',
+    InboxEvent.message => count > 1
+        ? '$count new messages in $projectTitle. Latest from $senderName: $preview'
+        : '$senderName sent a message in $projectTitle: $preview',
   };
 }

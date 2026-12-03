@@ -1,6 +1,6 @@
 import '../../../recommendations/models/recommendation_model.dart';
 
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/discovery_project.dart';

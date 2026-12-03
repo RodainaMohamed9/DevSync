@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/network/api_client.dart';

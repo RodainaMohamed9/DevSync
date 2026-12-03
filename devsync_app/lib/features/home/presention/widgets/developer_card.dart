@@ -1,7 +1,7 @@
 import 'package:devsync/features/developers/data/repositories/developer_repository.dart';
 import 'package:devsync/features/developers/data/models/developer_match.dart';
 import 'package:devsync/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:devsync/features/developers/presentation/widgets/public_profile_avatar.dart';
 import 'package:devsync/features/developers/data/models/public_developer_model.dart';
 

@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:devsync/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ProfileHeader extends StatelessWidget {

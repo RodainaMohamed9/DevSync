@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../features/splash/sync_mark.dart';
 import '../theme/app_theme.dart';

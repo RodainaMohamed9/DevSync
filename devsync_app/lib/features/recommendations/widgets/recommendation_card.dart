@@ -8,7 +8,7 @@ import 'package:devsync/features/projects/data/models/discovery_project.dart';
 import 'package:devsync/features/recommendations/models/recommendation_model.dart';
 import 'package:devsync/features/recommendations/models/recommendation_result.dart';
 import 'package:devsync/features/saved/widgets/save_project_button.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 class RecommendationCard extends StatelessWidget {
   final Recommendation? recommendation;

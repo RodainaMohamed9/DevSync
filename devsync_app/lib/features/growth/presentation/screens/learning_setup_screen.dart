@@ -1,6 +1,6 @@
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../data/skill_graph_repository.dart';

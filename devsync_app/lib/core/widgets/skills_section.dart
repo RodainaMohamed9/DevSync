@@ -1,6 +1,6 @@
 import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/core/widgets/skill_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 
 import '../../features/profile/presentation/widgets/section_title.dart';
 

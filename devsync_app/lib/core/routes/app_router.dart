@@ -1,5 +1,6 @@
+
 import 'package:devsync/core/layout/responsive_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -28,115 +29,134 @@ import '../../features/workspace/data/workspace_repository.dart';
 import '../../features/workspace/presentation/my_tasks_screen.dart';
 import '../../features/workspace/presentation/plan_editor.dart';
 import '../../features/workspace/presentation/project_workspace_screen.dart';
+import '../../features/chat/presentation/ui/chat_screen.dart';
 
 import 'app_routes.dart';
 
-/// Maps every registered screen to its typed route and validates arguments.
 abstract final class AppRouter {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final a = settings.arguments;
+
     switch (settings.name) {
       case AppRoutes.signUp:
         return _page<void>(
           settings,
-          () => const SignUpScreen(),
+              () => const SignUpScreen(),
           authenticated: false,
         );
+
       case AppRoutes.resetPassword:
         return _page<void>(
           settings,
-          () => const ForgotPasswordScreen(),
+              () => const ForgotPasswordScreen(),
           authenticated: false,
         );
+
       case AppRoutes.projects:
         return _page<void>(settings, () => const MyProjectsScreen());
+
       case AppRoutes.createProject:
         return _page<bool>(settings, () => const CreateProjectScreen());
+
       case AppRoutes.editProject:
         return _page<bool>(
           settings,
           a is ProjectModel ? () => CreateProjectScreen(project: a) : null,
         );
+
       case AppRoutes.projectDetails:
         return _page<void>(
           settings,
           a is DetailsArgs
               ? () => BlocProvider.value(
-                  value: a.saved,
-                  child: ProjectDetailsScreen(
-                    project: a.project,
-                    recommendation: a.recommendation,
-                  ),
-                )
+            value: a.saved,
+            child: ProjectDetailsScreen(
+              project: a.project,
+              recommendation: a.recommendation,
+            ),
+          )
               : null,
         );
+
       case AppRoutes.growth:
         return _page<void>(
           settings,
           a is GrowthArgs
               ? () => GrowthScreen(
-                  skills: a.skills,
-                  focusSkills: a.focusSkills,
-                  onHome: a.onHome,
-                )
+            skills: a.skills,
+            focusSkills: a.focusSkills,
+            onHome: a.onHome,
+          )
               : null,
         );
+
       case AppRoutes.legacyGrowth:
         return _page<void>(
           settings,
           a is GrowthArgs
-              ? () => LegacyGrowthScreen(skills: a.skills, onHome: a.onHome)
+              ? () => LegacyGrowthScreen(
+            skills: a.skills,
+            onHome: a.onHome,
+          )
               : null,
         );
+
       case AppRoutes.learningSetup:
         return _page<bool>(
           settings,
           a is LearningArgs
               ? () => LearningSetupScreen(
-                  previous: a.previous,
-                  focusSkills: a.focusSkills,
-                )
+            previous: a.previous,
+            focusSkills: a.focusSkills,
+          )
               : null,
         );
+
       case AppRoutes.blueprint:
         return _page<bool>(
           settings,
           a is BlueprintArgs
               ? () => BlueprintScreen(
-                  repositoryName: a.repository,
-                  returnOnSave: a.returnOnSave,
-                )
+            repositoryName: a.repository,
+            returnOnSave: a.returnOnSave,
+          )
               : null,
         );
+
       case AppRoutes.roadmap:
         return _page<void>(
           settings,
           a is RoadmapArgs
               ? () => RoadmapScreen(
-                  plan: a.plan,
-                  repository: a.repository,
-                  onHome: a.onHome,
-                )
+            plan: a.plan,
+            repository: a.repository,
+            onHome: a.onHome,
+          )
               : null,
         );
+
       case AppRoutes.repositories:
         return _page<void>(
           settings,
           a is RepositoryArgs
               ? () => GithubRepositoriesScreen(
-                  username: a.username,
-                  publicOnly: a.publicOnly,
-                )
+            username: a.username,
+            publicOnly: a.publicOnly,
+          )
               : null,
         );
+
       case AppRoutes.repositoryPicker:
         return _page<OwnedRepository>(
           settings,
           a is RepositoryArgs
-              ? () =>
-                    GithubRepositoriesScreen(username: a.username, picker: true)
+              ? () => GithubRepositoriesScreen(
+            username: a.username,
+            picker: true,
+          )
               : null,
         );
+
       case AppRoutes.collaboration:
         return _page<void>(
           settings,
@@ -144,6 +164,7 @@ abstract final class AppRouter {
               ? () => CollaborationDetailScreen(request: a)
               : null,
         );
+
       case AppRoutes.workspace:
         return _page<void>(
           settings,
@@ -151,19 +172,30 @@ abstract final class AppRouter {
               ? () => ProjectWorkspaceScreen(projectId: a)
               : null,
         );
+
+      case AppRoutes.chat:
+        return _page<void>(
+          settings,
+          a is String && a.isNotEmpty && !a.contains('/')
+              ? () => ChatScreen(projectId: a)
+              : null,
+        );
+
       case AppRoutes.planEditor:
         return _page<List<TaskData>>(
           settings,
           a is PlanArgs
               ? () => PlanEditor(
-                  tasks: a.tasks,
-                  members: a.members,
-                  project: a.project,
-                )
+            tasks: a.tasks,
+            members: a.members,
+            project: a.project,
+          )
               : null,
         );
+
       case AppRoutes.myTasks:
         return _page<void>(settings, () => const MyTasksScreen());
+
       case AppRoutes.notifications:
         return _page<bool>(
           settings,
@@ -171,25 +203,35 @@ abstract final class AppRouter {
               ? () => NotificationsScreen(repository: a)
               : null,
         );
+
       case AppRoutes.saved:
         return _page<void>(
           settings,
           a is SavedProjectsCubit
-              ? () => BlocProvider.value(value: a, child: const SavedScreen())
+              ? () => BlocProvider.value(
+            value: a,
+            child: const SavedScreen(),
+          )
               : null,
         );
+
       case AppRoutes.recommendations:
         return _page<void>(
           settings,
           a is SavedProjectsCubit
               ? () => BlocProvider.value(
-                  value: a,
-                  child: const RecommendationsScreen(),
-                )
+            value: a,
+            child: const RecommendationsScreen(),
+          )
               : null,
         );
+
       case AppRoutes.requests:
-        return _page<void>(settings, () => const RequestsScreen());
+        return _page<void>(
+          settings,
+              () => const RequestsScreen(),
+        );
+
       default:
         return null;
     }
@@ -198,14 +240,16 @@ abstract final class AppRouter {
   static Route<dynamic> onUnknownRoute(RouteSettings settings) =>
       MaterialPageRoute<void>(
         settings: settings,
-        builder: (_) => const _RouteUnavailable(message: 'Page not found.'),
+        builder: (_) => const _RouteUnavailable(
+          message: 'Page not found.',
+        ),
       );
 
   static Route<T> _page<T>(
-    RouteSettings settings,
-    Widget Function()? create, {
-    bool authenticated = true,
-  }) {
+      RouteSettings settings,
+      Widget Function()? create, {
+        bool authenticated = true,
+      }) {
     return MaterialPageRoute<T>(
       settings: settings,
       builder: (_) {
@@ -214,38 +258,50 @@ abstract final class AppRouter {
             message: 'This page needs more information. Open it from the app.',
           );
         }
+
         if (!authenticated) {
           return ResponsiveFrame(
             maxWidth: ResponsiveLayout.authMaxWidth,
             child: create(),
           );
         }
+
         final user = FirebaseAuth.instance.currentUser;
+
         if (user == null || !user.emailVerified) {
           return const _RouteUnavailable(
             message: 'Sign in with a verified account first.',
           );
         }
+
         return _SessionPage(uid: user.uid, create: create);
       },
     );
   }
 }
 
-/// Do not keep displaying a protected route after the account changes.
 class _SessionPage extends StatefulWidget {
-  const _SessionPage({required this.uid, required this.create});
+  const _SessionPage({
+    required this.uid,
+    required this.create,
+  });
+
   final String uid;
   final Widget Function() create;
+
   @override
   State<_SessionPage> createState() => _SessionPageState();
 }
 
 class _SessionPageState extends State<_SessionPage> {
-  late final Stream<User?> _session = FirebaseAuth.instance.userChanges();
+  late final Stream<User?> _session =
+  FirebaseAuth.instance.userChanges();
+
   late final String _expectedUid = widget.uid;
   late final Widget _content = widget.create();
+
   bool _ended = false;
+
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
     stream: _session,
@@ -253,6 +309,7 @@ class _SessionPageState extends State<_SessionPage> {
     builder: (context, snapshot) {
       final user = snapshot.data;
       final current = FirebaseAuth.instance.currentUser;
+
       if (snapshot.hasError ||
           user?.uid != _expectedUid ||
           user?.emailVerified != true ||
@@ -261,11 +318,13 @@ class _SessionPageState extends State<_SessionPage> {
           widget.uid != _expectedUid) {
         _ended = true;
       }
+
       if (_ended) {
         return const _RouteUnavailable(
           message: 'Your session changed. Return to the main screen.',
         );
       }
+
       return ResponsiveFrame(child: _content);
     },
   );
@@ -273,7 +332,9 @@ class _SessionPageState extends State<_SessionPage> {
 
 class _RouteUnavailable extends StatelessWidget {
   const _RouteUnavailable({required this.message});
+
   final String message;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -289,8 +350,8 @@ class _RouteUnavailable extends StatelessWidget {
               const SizedBox(height: 16),
               if (Navigator.of(context).canPop())
                 TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
+                  onPressed: () => Navigator.of(context)
+                      .popUntil((route) => route.isFirst),
                   child: const Text('Back to main screen'),
                 ),
             ],

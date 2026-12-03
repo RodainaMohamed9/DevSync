@@ -3,7 +3,7 @@ import 'package:devsync/core/theme/app_theme.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:devsync/features/recommendations/cubit/recommendation_state.dart';
 import 'package:devsync/features/recommendations/widgets/recommendation_card.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RecommendationsScreen extends StatelessWidget {

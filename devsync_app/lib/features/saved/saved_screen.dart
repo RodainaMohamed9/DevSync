@@ -1,6 +1,6 @@
 import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../recommendations/widgets/recommendation_card.dart';
