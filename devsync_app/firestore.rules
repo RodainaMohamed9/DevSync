@@ -436,6 +436,32 @@ service cloud.firestore {
       allow get: if verified()
         && request.auth.uid in resource.data.memberIds;
       allow list, create, update, delete: if false;
+
+      function chatMember() {
+        return verified()
+          && exists(/databases/$(database)/documents/projectWorkspaces/$(projectId))
+          && request.auth.uid in get(/databases/$(database)/documents/projectWorkspaces/$(projectId)).data.memberIds;
+      }
+
+      match /messages/{messageId} {
+        allow get: if chatMember();
+        allow list: if chatMember() && request.query.limit <= 200;
+        // Sending is server-only. Receipts may append the caller's own UID,
+        // never remove a receipt, impersonate a member or modify message data.
+        allow create, delete: if false;
+        allow update: if chatMember()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+          && resource.data.readBy is list
+          && request.resource.data.readBy is list
+          && request.resource.data.readBy.toSet() == resource.data.readBy.toSet().union([request.auth.uid].toSet())
+          && request.resource.data.readBy.size() == request.resource.data.readBy.toSet().size();
+      }
+
+      match /chatAttachments/{messageId} {
+        // Attachment data is loaded on demand by authorized members only.
+        allow get: if chatMember();
+        allow list, create, update, delete: if false;
+      }
     }
 
     // Public identity is written only by the verified backend. Uploaded

@@ -5,7 +5,6 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../data/repo/chat_repo.dart';
 
-
 class ChatButton extends StatefulWidget {
   final String projectId;
 

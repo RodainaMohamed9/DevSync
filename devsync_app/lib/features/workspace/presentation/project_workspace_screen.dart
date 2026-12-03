@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/features/developers/presentation/widgets/public_profile_avatar.dart';
 import 'package:devsync/core/widgets/devsync_app_bar.dart';
@@ -69,7 +68,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     } catch (e) {
       if (mounted) {
         setState(
-              () => error = e is ApiException
+          () => error = e is ApiException
               ? e.message
               : 'Unable to open project workspace.',
         );
@@ -113,7 +112,8 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     );
     if (draft == null || !mounted || ended) return;
     await run(
-          () => repository.save(widget.projectId, taskText(plan, 'revision'), draft),
+      () =>
+          repository.save(widget.projectId, taskText(plan, 'revision'), draft),
     );
   }
 
@@ -129,10 +129,10 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   ).every((id) => tasks.any((t) => t['id'] == id && t['status'] == 'done'));
 
   Future<String?> ask(
-      String title,
-      String label, {
-        bool mandatory = false,
-      }) async => showDialog<String>(
+    String title,
+    String label, {
+    bool mandatory = false,
+  }) async => showDialog<String>(
     context: context,
     builder: (_) =>
         _TextDialog(title: title, label: label, requiredValue: mandatory),
@@ -248,7 +248,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     }
     if (!mounted || ended) return;
     await run(
-          () => repository.action(
+      () => repository.action(
         widget.projectId,
         taskText(plan, 'revision'),
         taskText(task, 'id'),
@@ -304,39 +304,39 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
           content: SingleChildScrollView(
             child: p == null
                 ? const Text(
-              'This member has not enabled public profile discovery. Their private data remains hidden.',
-            )
+                    'This member has not enabled public profile discovery. Their private data remains hidden.',
+                  )
                 : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PublicProfileAvatar(
-                  uid: p.uid,
-                  name: p.displayName,
-                  photoUrl: p.photoUrl,
-                ),
-                const SizedBox(height: 12),
-                Text('@${p.username} · ${p.level}'),
-                const SizedBox(height: 10),
-                Text(p.bio),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 5,
-                  children: p.skills
-                      .map((s) => Chip(label: Text(s)))
-                      .toList(),
-                ),
-                if (p.githubUsername.isNotEmpty)
-                  TextButton(
-                    onPressed: () => AppRoutes.openRepositories(
-                      c,
-                      p.githubUsername,
-                      publicOnly: true,
-                    ),
-                    child: const Text('Public GitHub repositories'),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PublicProfileAvatar(
+                        uid: p.uid,
+                        name: p.displayName,
+                        photoUrl: p.photoUrl,
+                      ),
+                      const SizedBox(height: 12),
+                      Text('@${p.username} · ${p.level}'),
+                      const SizedBox(height: 10),
+                      Text(p.bio),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 5,
+                        children: p.skills
+                            .map((s) => Chip(label: Text(s)))
+                            .toList(),
+                      ),
+                      if (p.githubUsername.isNotEmpty)
+                        TextButton(
+                          onPressed: () => AppRoutes.openRepositories(
+                            c,
+                            p.githubUsername,
+                            publicOnly: true,
+                          ),
+                          child: const Text('Public GitHub repositories'),
+                        ),
+                    ],
                   ),
-              ],
-            ),
           ),
           actions: [
             TextButton(
@@ -360,8 +360,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     appBar: DevSyncAppBar(
       title: const Text('Project workspace'),
       actions: [
-        if (stream != null && !ended)
-          ChatButton(projectId: widget.projectId),
+        if (stream != null && !ended) ChatButton(projectId: widget.projectId),
         IconButton(
           onPressed: opening || busy || ended ? null : open,
           tooltip: 'Refresh workspace',
@@ -375,175 +374,175 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
         ? const Center(child: CircularProgressIndicator())
         : error != null
         ? Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error!),
-            TextButton(onPressed: open, child: const Text('Retry')),
-          ],
-        ),
-      ),
-    )
-        : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: stream,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Workspace unavailable. Verify access and published Firestore rules.',
-                ),
-                TextButton(onPressed: open, child: const Text('Retry')),
-              ],
-            ),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final plan = snapshot.data?.data();
-        if (plan == null) {
-          return const Center(child: Text('Workspace not found.'));
-        }
-        final tasks = taskMaps(plan['tasks']),
-            members = taskMaps(plan['members']);
-        final done = tasks.where((t) => t['status'] == 'done').length;
-        final owner = plan['ownerId'] == repository.uid;
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: ListView(
+            child: Padding(
               padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  'SHARED PROJECT',
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  taskText(plan, 'projectTitle'),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${members.length} team members · ${owner ? "Project owner" : "Contributor"}',
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Project progress',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text('$done / ${tasks.length} tasks approved'),
-                        const SizedBox(height: 8),
-                        LinearProgressIndicator(
-                          value: tasks.isEmpty ? 0 : done / tasks.length,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${tasks.where((t) => t["status"] == "in_progress").length} in progress · ${tasks.where((t) => t["status"] == "submitted").length} in review · ${tasks.where((t) => t["status"] == "todo" && !available(t, tasks)).length} blocked',
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (owner)
-                  OutlinedButton.icon(
-                    onPressed: busy ? null : () => edit(plan),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Edit plan & assignments'),
-                  ),
-                if (busy) const LinearProgressIndicator(),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    for (var i = 0; i < 4; i++)
-                      ChoiceChip(
-                        label: Text(
-                          ['Roadmap', 'Tasks', 'Team', 'Activity'][i],
-                        ),
-                        selected: tab == i,
-                        onSelected: (_) => setState(() => tab = i),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (tab == 0) ...[
-                  if (tasks.isEmpty)
-                    const Text(
-                      'No plan yet. The project owner can add tasks.',
-                    )
-                  else
-                    WorkspaceGraph(
-                      tasks: tasks,
-                      members: members,
-                      onSelect: (t) => details(plan, t),
-                    ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(error!),
+                  TextButton(onPressed: open, child: const Text('Retry')),
                 ],
-                if (tab == 1) ...[
-                  FilterChip(
-                    label: const Text('My tasks'),
-                    selected: mine,
-                    onSelected: (v) => setState(() => mine = v),
-                  ),
-                  const SizedBox(height: 8),
-                  for (final t in tasks.where(
-                        (t) => !mine || t['assigneeId'] == repository.uid,
-                  ))
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        onTap: busy ? null : () => details(plan, t),
-                        title: Text(taskText(t, 'title')),
-                        subtitle: Text(
-                          '${memberName(plan, t["assigneeId"])} · ${t["status"] == "todo" && !available(t, tasks) ? "Blocked" : taskText(t, "status").replaceAll("_", " ")}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                      ),
-                    ),
-                ],
-                if (tab == 2)
-                  for (final m in members)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        onTap: () => profile(m),
-                        leading: const Icon(Icons.person_outline),
-                        title: Text(taskText(m, 'name')),
-                        subtitle: Text(
-                          '${m["owner"] == true ? "Owner" : "Contributor"} · ${tasks.where((t) => t["assigneeId"] == m["uid"]).length} tasks',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                      ),
-                    ),
-                if (tab == 3)
-                  for (final a in taskMaps(plan['activity']).reversed)
-                    ListTile(
-                      leading: const Icon(Icons.history),
-                      title: Text(
-                        '${memberName(plan, a["uid"])} · ${taskText(a, "action")}',
-                      ),
-                      subtitle: Text(
-                        '${a["taskId"] == null ? "Project plan" : tasks.where((t) => t["id"] == a["taskId"]).map((t) => t["title"]).join()}\n${taskText(a, "at")}',
-                      ),
-                    ),
-              ],
+              ),
             ),
+          )
+        : StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: stream,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Workspace unavailable. Verify access and published Firestore rules.',
+                      ),
+                      TextButton(onPressed: open, child: const Text('Retry')),
+                    ],
+                  ),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final plan = snapshot.data?.data();
+              if (plan == null) {
+                return const Center(child: Text('Workspace not found.'));
+              }
+              final tasks = taskMaps(plan['tasks']),
+                  members = taskMaps(plan['members']);
+              final done = tasks.where((t) => t['status'] == 'done').length;
+              final owner = plan['ownerId'] == repository.uid;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 820),
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      Text(
+                        'SHARED PROJECT',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        taskText(plan, 'projectTitle'),
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${members.length} team members · ${owner ? "Project owner" : "Contributor"}',
+                      ),
+                      const SizedBox(height: 16),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Project progress',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Text('$done / ${tasks.length} tasks approved'),
+                              const SizedBox(height: 8),
+                              LinearProgressIndicator(
+                                value: tasks.isEmpty ? 0 : done / tasks.length,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${tasks.where((t) => t["status"] == "in_progress").length} in progress · ${tasks.where((t) => t["status"] == "submitted").length} in review · ${tasks.where((t) => t["status"] == "todo" && !available(t, tasks)).length} blocked',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (owner)
+                        OutlinedButton.icon(
+                          onPressed: busy ? null : () => edit(plan),
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Edit plan & assignments'),
+                        ),
+                      if (busy) const LinearProgressIndicator(),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (var i = 0; i < 4; i++)
+                            ChoiceChip(
+                              label: Text(
+                                ['Roadmap', 'Tasks', 'Team', 'Activity'][i],
+                              ),
+                              selected: tab == i,
+                              onSelected: (_) => setState(() => tab = i),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      if (tab == 0) ...[
+                        if (tasks.isEmpty)
+                          const Text(
+                            'No plan yet. The project owner can add tasks.',
+                          )
+                        else
+                          WorkspaceGraph(
+                            tasks: tasks,
+                            members: members,
+                            onSelect: (t) => details(plan, t),
+                          ),
+                      ],
+                      if (tab == 1) ...[
+                        FilterChip(
+                          label: const Text('My tasks'),
+                          selected: mine,
+                          onSelected: (v) => setState(() => mine = v),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final t in tasks.where(
+                          (t) => !mine || t['assigneeId'] == repository.uid,
+                        ))
+                          Card(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: ListTile(
+                              onTap: busy ? null : () => details(plan, t),
+                              title: Text(taskText(t, 'title')),
+                              subtitle: Text(
+                                '${memberName(plan, t["assigneeId"])} · ${t["status"] == "todo" && !available(t, tasks) ? "Blocked" : taskText(t, "status").replaceAll("_", " ")}',
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                            ),
+                          ),
+                      ],
+                      if (tab == 2)
+                        for (final m in members)
+                          Card(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: ListTile(
+                              onTap: () => profile(m),
+                              leading: const Icon(Icons.person_outline),
+                              title: Text(taskText(m, 'name')),
+                              subtitle: Text(
+                                '${m["owner"] == true ? "Owner" : "Contributor"} · ${tasks.where((t) => t["assigneeId"] == m["uid"]).length} tasks',
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                            ),
+                          ),
+                      if (tab == 3)
+                        for (final a in taskMaps(plan['activity']).reversed)
+                          ListTile(
+                            leading: const Icon(Icons.history),
+                            title: Text(
+                              '${memberName(plan, a["uid"])} · ${taskText(a, "action")}',
+                            ),
+                            subtitle: Text(
+                              '${a["taskId"] == null ? "Project plan" : tasks.where((t) => t["id"] == a["taskId"]).map((t) => t["title"]).join()}\n${taskText(a, "at")}',
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
-        );
-      },
-    ),
   );
 }
 

@@ -13,9 +13,9 @@ class InboxRepository {
   final String uid;
 
   InboxRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = firestore ?? FirebaseFirestore.instance,
-        uid = (auth ?? FirebaseAuth.instance).currentUser!.uid;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = firestore ?? FirebaseFirestore.instance,
+      uid = (auth ?? FirebaseAuth.instance).currentUser!.uid;
 
   late final ChatNotificationSource _chat = ChatNotificationSource(
     uid: uid,
@@ -38,12 +38,12 @@ class InboxRepository {
         .limit(pageSize)
         .snapshots()
         .map((snapshot) {
-      _checkSession();
-      return snapshot.docs
-          .map((doc) => InboxNotification.tryParse(doc.id, doc.data()))
-          .whereType<InboxNotification>()
-          .toList(growable: false);
-    });
+          _checkSession();
+          return snapshot.docs
+              .map((doc) => InboxNotification.tryParse(doc.id, doc.data()))
+              .whereType<InboxNotification>()
+              .toList(growable: false);
+        });
   }
 
   Stream<List<InboxNotification>> watch() {

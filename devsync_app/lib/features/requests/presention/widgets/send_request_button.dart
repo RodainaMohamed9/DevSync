@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -51,25 +50,25 @@ class _SendRequestButtonState extends State<SendRequestButton> {
         .where('projectId', isEqualTo: widget.project.projectId)
         .snapshots()
         .listen((snapshot) {
-      String? status;
+          String? status;
 
-      for (final doc in snapshot.docs) {
-        final value = doc.data()['status']?.toString();
+          for (final doc in snapshot.docs) {
+            final value = doc.data()['status']?.toString();
 
-        if (value == 'accepted') {
-          status = 'accepted';
-          break;
-        }
+            if (value == 'accepted') {
+              status = 'accepted';
+              break;
+            }
 
-        if (value == 'pending') {
-          status = 'pending';
-        }
-      }
+            if (value == 'pending') {
+              status = 'pending';
+            }
+          }
 
-      if (!mounted) return;
+          if (!mounted) return;
 
-      setState(() => _existingStatus = status);
-    }, onError: (_) {});
+          setState(() => _existingStatus = status);
+        }, onError: (_) {});
   }
 
   Future<void> _send() async {
@@ -80,9 +79,7 @@ class _SendRequestButtonState extends State<SendRequestButton> {
     setState(() => _sending = true);
 
     try {
-      await _repository.sendRequest(
-        projectId: widget.project.projectId,
-      );
+      await _repository.sendRequest(projectId: widget.project.projectId);
 
       if (!mounted) return;
 
@@ -105,9 +102,8 @@ class _SendRequestButtonState extends State<SendRequestButton> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _statusBox({
@@ -135,9 +131,7 @@ class _SendRequestButtonState extends State<SendRequestButton> {
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: color.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: color.withValues(alpha: 0.5)),
           ),
           child: Row(
             children: [
@@ -207,10 +201,7 @@ class _SendRequestButtonState extends State<SendRequestButton> {
     if (project.ownerId == uid) {
       return Text(
         'This is your project.',
-        style: TextStyle(
-          color: colors.textSecondary,
-          fontSize: fontSize,
-        ),
+        style: TextStyle(color: colors.textSecondary, fontSize: fontSize),
       );
     }
 
@@ -223,10 +214,7 @@ class _SendRequestButtonState extends State<SendRequestButton> {
         iconSize: iconSize,
         padding: padding,
         message: 'You are already a member of this project’s channel.',
-        onTap: () => AppRoutes.openWorkspace(
-          context,
-          project.projectId,
-        ),
+        onTap: () => AppRoutes.openWorkspace(context, project.projectId),
       );
     }
 
@@ -238,24 +226,18 @@ class _SendRequestButtonState extends State<SendRequestButton> {
         fontSize: fontSize,
         iconSize: iconSize,
         padding: padding,
-        message:
-        'You have already sent a collaboration request for this project. It is awaiting the owner’s response.',
+        message: 'You have already sent a collaboration request for this project. It is awaiting the owner’s response.',
       );
     }
 
     if (project.status == 'closed') {
       return Text(
         'This project is closed.',
-        style: TextStyle(
-          color: colors.textSecondary,
-          fontSize: fontSize,
-        ),
+        style: TextStyle(color: colors.textSecondary, fontSize: fontSize),
       );
     }
 
-    if (uid == null ||
-        project.ownerId == null ||
-        project.ownerId!.isEmpty) {
+    if (uid == null || project.ownerId == null || project.ownerId!.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -267,13 +249,10 @@ class _SendRequestButtonState extends State<SendRequestButton> {
           gradient: LinearGradient(
             colors: _sending
                 ? [
-              colors.primary.withValues(alpha: 0.65),
-              colors.secondary.withValues(alpha: 0.65),
-            ]
-                : [
-              colors.primary,
-              colors.secondary,
-            ],
+                    colors.primary.withValues(alpha: 0.65),
+                    colors.secondary.withValues(alpha: 0.65),
+                  ]
+                : [colors.primary, colors.secondary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -288,31 +267,29 @@ class _SendRequestButtonState extends State<SendRequestButton> {
             foregroundColor: Colors.white,
             disabledForegroundColor: Colors.white,
             elevation: 0,
-            padding: EdgeInsets.symmetric(
-              horizontal: padding,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: padding),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: _sending
               ? SizedBox(
-            width: iconSize,
-            height: iconSize,
-            child: const CircularProgressIndicator(
-              color: Colors.white,
-              strokeWidth: 2,
-            ),
-          )
+                  width: iconSize,
+                  height: iconSize,
+                  child: const CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
               : Text(
-            'Send collaboration request',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+                  'Send collaboration request',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
         ),
       ),
     );

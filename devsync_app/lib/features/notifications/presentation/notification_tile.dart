@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/localization/tr_material.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
@@ -8,11 +7,7 @@ class NotificationTile extends StatelessWidget {
   final InboxNotification item;
   final VoidCallback? onTap;
 
-  const NotificationTile({
-    super.key,
-    required this.item,
-    required this.onTap,
-  });
+  const NotificationTile({super.key, required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -37,16 +32,11 @@ class NotificationTile extends StatelessWidget {
       child: Material(
         color: item.read
             ? c.surface
-            : Color.alphaBlend(
-          c.primary.withValues(alpha: .06),
-          c.surface,
-        ),
+            : Color.alphaBlend(c.primary.withValues(alpha: .06), c.surface),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: item.read
-                ? c.border
-                : c.primary.withValues(alpha: .24),
+            color: item.read ? c.border : c.primary.withValues(alpha: .24),
           ),
         ),
         child: InkWell(

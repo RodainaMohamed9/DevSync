@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -27,8 +26,7 @@ class HomeActiveProjectsSection extends StatefulWidget {
       _HomeActiveProjectsSectionState();
 }
 
-class _HomeActiveProjectsSectionState
-    extends State<HomeActiveProjectsSection> {
+class _HomeActiveProjectsSectionState extends State<HomeActiveProjectsSection> {
   final List<StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
   _subscriptions = [];
 
@@ -64,44 +62,47 @@ class _HomeActiveProjectsSectionState
         .where(field, isEqualTo: uid)
         .where('status', isEqualTo: 'accepted')
         .snapshots()
-        .listen((snapshot) {
-      final items = <String, _ActiveProject>{};
+        .listen(
+          (snapshot) {
+            final items = <String, _ActiveProject>{};
 
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final projectId = data['projectId']?.toString() ?? '';
+            for (final doc in snapshot.docs) {
+              final data = doc.data();
+              final projectId = data['projectId']?.toString() ?? '';
 
-        if (projectId.isEmpty) continue;
+              if (projectId.isEmpty) continue;
 
-        items[projectId] = _ActiveProject(
-          projectId: projectId,
-          title: data['projectTitle']?.toString() ?? '',
-          isOwner: isOwner,
+              items[projectId] = _ActiveProject(
+                projectId: projectId,
+                title: data['projectTitle']?.toString() ?? '',
+                isOwner: isOwner,
+              );
+            }
+
+            if (!mounted) return;
+
+            setState(() {
+              if (isOwner) {
+                _owned = items;
+                _ownedLoaded = true;
+              } else {
+                _joined = items;
+                _joinedLoaded = true;
+              }
+            });
+          },
+          onError: (_) {
+            if (!mounted) return;
+
+            setState(() {
+              if (isOwner) {
+                _ownedLoaded = true;
+              } else {
+                _joinedLoaded = true;
+              }
+            });
+          },
         );
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        if (isOwner) {
-          _owned = items;
-          _ownedLoaded = true;
-        } else {
-          _joined = items;
-          _joinedLoaded = true;
-        }
-      });
-    }, onError: (_) {
-      if (!mounted) return;
-
-      setState(() {
-        if (isOwner) {
-          _ownedLoaded = true;
-        } else {
-          _joinedLoaded = true;
-        }
-      });
-    });
 
     _subscriptions.add(subscription);
   }
@@ -117,9 +118,6 @@ class _HomeActiveProjectsSectionState
     final screenSize = MediaQuery.of(context).size;
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
-
-    final isSmallScreen = screenWidth < 360;
-    final isTablet = screenWidth >= 600;
 
     final horizontalPadding = screenWidth * 0.04;
     final verticalPadding = screenHeight * 0.015;
@@ -149,9 +147,7 @@ class _HomeActiveProjectsSectionState
     final projects = {..._joined, ..._owned}.values.toList();
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: screenHeight * 0.022,
-      ),
+      padding: EdgeInsets.only(bottom: screenHeight * 0.022),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -184,93 +180,85 @@ class _HomeActiveProjectsSectionState
               ),
             )
           else
-            ...projects.take(5).map(
-                  (project) {
-                return Padding(
-                  padding: EdgeInsets.only(bottom: cardSpacing),
-                  child: Material(
-                    color: colors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(borderRadius),
-                      side: BorderSide(color: colors.border),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(borderRadius),
-                      onTap: () => AppRoutes.openWorkspace(
-                        context,
-                        project.projectId,
+            ...projects.take(5).map((project) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: cardSpacing),
+                child: Material(
+                  color: colors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    side: BorderSide(color: colors.border),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    onTap: () =>
+                        AppRoutes.openWorkspace(context, project.projectId),
+                    child: Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(minHeight: minCardHeight),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: cardPadding,
+                        vertical: verticalPadding,
                       ),
-                      child: Container(
-                        width: double.infinity,
-                        constraints: BoxConstraints(
-                          minHeight: minCardHeight,
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: cardPadding,
-                          vertical: verticalPadding,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.account_tree_outlined,
-                              color: colors.primary,
-                              size: iconSize,
-                            ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.account_tree_outlined,
+                            color: colors.primary,
+                            size: iconSize,
+                          ),
 
-                            SizedBox(width: horizontalPadding * 0.7),
+                          SizedBox(width: horizontalPadding * 0.7),
 
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    project.title.isEmpty
-                                        ? 'Project'
-                                        : project.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colors.textMain,
-                                      fontSize: projectFontSize,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  project.title.isEmpty
+                                      ? 'Project'
+                                      : project.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: colors.textMain,
+                                    fontSize: projectFontSize,
+                                    fontWeight: FontWeight.w600,
                                   ),
+                                ),
 
-                                  SizedBox(
-                                    height: screenHeight * 0.003,
+                                SizedBox(height: screenHeight * 0.003),
+
+                                Text(
+                                  project.isOwner
+                                      ? 'Project owner'
+                                      : 'Contributor',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: colors.textSecondary,
+                                    fontSize: subtitleFontSize,
                                   ),
-
-                                  Text(
-                                    project.isOwner
-                                        ? 'Project owner'
-                                        : 'Contributor',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colors.textSecondary,
-                                      fontSize: subtitleFontSize,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
 
-                            SizedBox(width: horizontalPadding * 0.4),
+                          SizedBox(width: horizontalPadding * 0.4),
 
-                            Icon(
-                              Icons.chevron_right,
-                              color: colors.textSecondary,
-                              size: arrowSize,
-                            ),
-                          ],
-                        ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: colors.textSecondary,
+                            size: arrowSize,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            }),
         ],
       ),
     );

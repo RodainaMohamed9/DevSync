@@ -80,6 +80,11 @@ router.post('/:projectId/task',requireAuth,limit,async(req,res)=>{try{
   tx.update(planRef(id),{tasks,members,memberIds:members.map(m=>m.uid),revision:randomUUID(),activity:W.activity(plan,uid,action,taskId),...stamp()});
  });return res.json({ok:true});
 }catch(e){return handle(res,e);}});
+const {sendProjectMessage}=require('../services/project_chat');
+const chatLimit=createRateLimiter({maxRequests:40});
+router.post('/:projectId/chat/messages',requireAuth,chatLimit,async(req,res)=>{try{
+ return res.status(201).json(await sendProjectMessage(db,idFrom(req),req.user.uid,req.body,()=>FieldValue.serverTimestamp()));
+}catch(e){return handle(res,e);}});
 const {deleteOwnedProject}=require('../services/project_deletion');
 router.post('/:projectId/delete',requireAuth,limit,async(req,res)=>{try{
  return res.json(await deleteOwnedProject(db,idFrom(req),req.user.uid));

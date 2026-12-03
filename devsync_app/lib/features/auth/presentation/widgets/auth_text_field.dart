@@ -1,4 +1,5 @@
-import 'package:devsync/core/localization/tr_material.dart';
+import 'package:flutter/material.dart';
+import 'package:devsync/core/localization/app_strings.dart';
 import 'package:devsync/core/theme/app_theme.dart';
 
 class AuthTextField extends StatelessWidget {
@@ -26,12 +27,11 @@ class AuthTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevSyncColors>()!;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr(context),
           style: TextStyle(
             color: colors.textSecondary,
             fontSize: 12,
@@ -39,14 +39,14 @@ class AuthTextField extends StatelessWidget {
             letterSpacing: .3,
           ),
         ),
-
         const SizedBox(height: 8),
-
         TextFormField(
           controller: controller,
           obscureText: isPassword,
           keyboardType: keyboardType,
-          validator: validator,
+          validator: validator == null
+              ? null
+              : (value) => validator!(value)?.tr(context),
           style: TextStyle(
             color: colors.textMain,
             fontSize: 15,
@@ -54,7 +54,7 @@ class AuthTextField extends StatelessWidget {
           ),
           cursorColor: colors.primary,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: hint.tr(context),
             hintStyle: TextStyle(color: colors.textSecondary, fontSize: 14),
             prefixIcon: Icon(icon, color: colors.textSecondary, size: 20),
             suffixIcon: suffixIcon,

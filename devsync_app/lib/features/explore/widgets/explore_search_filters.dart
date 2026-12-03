@@ -1,6 +1,7 @@
 import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../cubit/explore_cubit.dart';
 import '../cubit/explore_state.dart';
@@ -8,7 +9,6 @@ import '../cubit/explore_state.dart';
 class ExploreSearchFilters extends StatefulWidget {
   final ExploreSuccessState state;
   const ExploreSearchFilters({super.key, required this.state});
-
   @override
   State<ExploreSearchFilters> createState() => _ExploreSearchFiltersState();
 }
@@ -17,7 +17,6 @@ class _ExploreSearchFiltersState extends State<ExploreSearchFilters> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.state.query,
   );
-
   @override
   void didUpdateWidget(covariant ExploreSearchFilters oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -70,7 +69,7 @@ class _ExploreSearchFiltersState extends State<ExploreSearchFilters> {
                 style: TextStyle(fontSize: 14, color: c.textMain),
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'Search projects',
+                  hintText: 'Search projects'.tr(context),
                   hintStyle: TextStyle(fontSize: 14, color: c.textSecondary),
                   prefixIcon: Icon(
                     Icons.search_rounded,
@@ -84,7 +83,7 @@ class _ExploreSearchFiltersState extends State<ExploreSearchFilters> {
                   suffixIcon: state.query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: 'Clear search'.tr(context),
                           onPressed: () => cubit.search(''),
                           icon: const Icon(Icons.close_rounded, size: 18),
                         ),
@@ -118,16 +117,13 @@ class _ExploreSearchFiltersState extends State<ExploreSearchFilters> {
                     onSelected: (value) =>
                         cubit.filterByDifficulty(value == 'All' ? null : value),
                   );
-                  // Keep the two filters together on ordinary phones. Only stack
-                  // when a very narrow layout or large accessibility text needs it.
                   final minWidth =
                       244 * MediaQuery.textScalerOf(context).scale(1);
-                  if (constraints.maxWidth < minWidth) {
+                  if (constraints.maxWidth < minWidth)
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [source, const SizedBox(height: 6), level],
                     );
-                  }
                   return Row(
                     children: [
                       Expanded(child: source),
@@ -168,8 +164,7 @@ class _ExploreSearchFiltersState extends State<ExploreSearchFilters> {
 }
 
 class _FilterMenu<T> extends StatelessWidget {
-  final String label;
-  final String tooltip;
+  final String label, tooltip;
   final bool selected;
   final T value;
   final Map<T, String> options;
@@ -182,12 +177,11 @@ class _FilterMenu<T> extends StatelessWidget {
     required this.options,
     required this.onSelected,
   });
-
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
     return PopupMenuButton<T>(
-      tooltip: tooltip,
+      tooltip: tooltip.tr(context),
       initialValue: value,
       onSelected: onSelected,
       itemBuilder: (_) => options.entries

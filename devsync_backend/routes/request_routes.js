@@ -10,6 +10,8 @@ const { requireAuth } = require("../middleware/auth_middleware");
 
 const { createRateLimiter } = require("../middleware/rate_limit");
 const { createInboxEvent } = require("../services/notification_inbox");
+const { syncAcceptedWorkspace } = require("../services/workspace_membership");
+const { PlanError } = require("../services/project_workspace");
 const router = express.Router();
 const rateLimit = createRateLimiter({ maxRequests: 10 });
 
@@ -172,7 +174,7 @@ router.post("/", requireAuth, rateLimit, async (req, res) => {
       status: "pending",
     });
   } catch (error) {
-    if (error instanceof RequestError) {
+    if (error instanceof RequestError || error instanceof PlanError) {
       return res.status(error.status).json({
         message: error.message,
       });
@@ -259,6 +261,13 @@ router.post("/:requestId/status", requireAuth, rateLimit, async (req, res) => {
         );
       }
 
+      // Grant workspace membership in the same transaction as acceptance.
+      // This makes chat listeners available without requiring a manual workspace refresh.
+      if (status === "accepted") {
+        await syncAcceptedWorkspace(transaction, db, request.projectId,
+          projectSnapshot.data(), requestId, () => FieldValue.serverTimestamp());
+      }
+
       transaction.update(requestRef, {
         status,
         updatedAt: FieldValue.serverTimestamp(),
@@ -275,7 +284,7 @@ router.post("/:requestId/status", requireAuth, rateLimit, async (req, res) => {
       status,
     });
   } catch (error) {
-    if (error instanceof RequestError) {
+    if (error instanceof RequestError || error instanceof PlanError) {
       return res.status(error.status).json({
         message: error.message,
       });

@@ -99,8 +99,9 @@ class InboxNotification {
     InboxEvent.created => '$senderName wants to collaborate on $projectTitle.',
     InboxEvent.accepted => 'Your request to join $projectTitle was accepted.',
     InboxEvent.declined => 'Your request to join $projectTitle was declined.',
-    InboxEvent.message => count > 1
-        ? '$count new messages in $projectTitle. Latest from $senderName: $preview'
-        : '$senderName sent a message in $projectTitle: $preview',
+    InboxEvent.message =>
+      count > 1
+          ? '$count new messages in $projectTitle. Latest from $senderName: $preview'
+          : '$senderName sent a message in $projectTitle: $preview',
   };
 }

@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/layout/responsive_layout.dart';
 import 'package:devsync/core/routes/app_routes.dart';
 import 'package:devsync/core/localization/tr_material.dart';
@@ -45,20 +44,15 @@ class HomeBody extends StatelessWidget {
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
 
-    final horizontalPadding =
-    (screenWidth * 0.05).clamp(12.0, 24.0);
+    final horizontalPadding = (screenWidth * 0.05).clamp(12.0, 24.0);
 
-    final verticalPadding =
-    (screenHeight * 0.025).clamp(12.0, 24.0);
+    final verticalPadding = (screenHeight * 0.025).clamp(12.0, 24.0);
 
-    final sectionSpacing =
-    (screenHeight * 0.025).clamp(14.0, 28.0);
+    final sectionSpacing = (screenHeight * 0.025).clamp(14.0, 28.0);
 
-    final smallSpacing =
-    (screenHeight * 0.012).clamp(8.0, 14.0);
+    final smallSpacing = (screenHeight * 0.012).clamp(8.0, 14.0);
 
-    final titleFontSize =
-    (screenWidth * 0.047).clamp(16.0, 24.0);
+    final titleFontSize = (screenWidth * 0.047).clamp(16.0, 24.0);
 
     final isTablet = screenWidth >= 600;
 
@@ -85,9 +79,7 @@ class HomeBody extends StatelessWidget {
 
                     SizedBox(height: sectionSpacing),
 
-                    HomeRoadmapCard(
-                      skills: user.skills,
-                    ),
+                    HomeRoadmapCard(skills: user.skills),
 
                     SizedBox(height: smallSpacing),
 
@@ -127,12 +119,8 @@ class HomeBody extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Picked for your skills',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                              fontSize: titleFontSize,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontSize: titleFontSize),
                           ),
                         ),
                         TextButton(
@@ -166,12 +154,8 @@ class HomeBody extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Developers to explore',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                              fontSize: titleFontSize,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontSize: titleFontSize),
                           ),
                         ),
                         TextButton(
@@ -186,13 +170,9 @@ class HomeBody extends StatelessWidget {
                         'Developer matches unavailable. Pull down to retry.',
                       )
                     else if (developers.isEmpty)
-                      const Text(
-                        'No compatible profiles found yet.',
-                      )
+                      const Text('No compatible profiles found yet.')
                     else
-                      DeveloperCard(
-                        match: developers.first,
-                      ),
+                      DeveloperCard(match: developers.first),
 
                     SizedBox(height: sectionSpacing),
 
@@ -215,11 +195,7 @@ class _Shortcut extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
 
-  const _Shortcut({
-    required this.icon,
-    required this.title,
-    this.onTap,
-  });
+  const _Shortcut({required this.icon, required this.title, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -227,20 +203,15 @@ class _Shortcut extends StatelessWidget {
 
     final screenWidth = MediaQuery.of(context).size.width;
 
-    final padding =
-    (screenWidth * 0.038).clamp(10.0, 20.0);
+    final padding = (screenWidth * 0.038).clamp(10.0, 20.0);
 
-    final iconSize =
-    (screenWidth * 0.055).clamp(18.0, 26.0);
+    final iconSize = (screenWidth * 0.055).clamp(18.0, 26.0);
 
-    final fontSize =
-    (screenWidth * 0.037).clamp(12.0, 17.0);
+    final fontSize = (screenWidth * 0.037).clamp(12.0, 17.0);
 
-    final radius =
-    (screenWidth * 0.043).clamp(12.0, 20.0);
+    final radius = (screenWidth * 0.043).clamp(12.0, 20.0);
 
-    final spacing =
-    (screenWidth * 0.022).clamp(6.0, 12.0);
+    final spacing = (screenWidth * 0.022).clamp(6.0, 12.0);
 
     return Material(
       color: colors.surface,
@@ -255,11 +226,7 @@ class _Shortcut extends StatelessWidget {
           padding: EdgeInsets.all(padding),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: colors.primary,
-                size: iconSize,
-              ),
+              Icon(icon, color: colors.primary, size: iconSize),
 
               SizedBox(width: spacing),
 

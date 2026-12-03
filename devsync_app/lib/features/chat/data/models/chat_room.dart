@@ -10,7 +10,6 @@ class ChatMember {
   });
 }
 
-
 class ChatRoom {
   final String projectId;
   final String title;

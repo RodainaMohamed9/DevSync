@@ -1,4 +1,3 @@
-
 import 'package:devsync/core/localization/tr_material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,11 +14,7 @@ class ThemeToggleButton extends StatelessWidget {
 
     return IconButton(
       tooltip: context.tr(isDark ? 'Light mode' : 'Dark mode'),
-      icon: Icon(
-        isDark
-            ? Icons.light_mode_outlined
-            : Icons.dark_mode_outlined,
-      ),
+      icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
       onPressed: () {
         context.read<ThemeCubit>().changeTheme(
           isDark ? ThemeMode.light : ThemeMode.dark,
