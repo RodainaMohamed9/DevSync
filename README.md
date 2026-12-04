@@ -8,6 +8,8 @@
 
 **An AI-powered developer collaboration and personalized growth platform.**
 
+Digital Egypt Pioneers Initiative (DEPI) · Flutter Development Track · Team 5 · 2026
+
 Discover meaningful opportunities, understand your skill gaps, connect with compatible developers, and turn learning goals into actionable roadmaps, and execute projects with a shared team plan — in one connected workspace.
 
 ![Flutter](https://img.shields.io/badge/Flutter-11182A?style=for-the-badge&logo=flutter&logoColor=38BDF8)
@@ -17,8 +19,8 @@ Discover meaningful opportunities, understand your skill gaps, connect with comp
 ![Gemini](https://img.shields.io/badge/Gemini_AI-11182A?style=for-the-badge&logo=googlegemini&logoColor=48C7AB)
 
 ![Status](https://img.shields.io/badge/status-release_candidate-078575?style=flat-square)
-![Tests](https://img.shields.io/badge/recorded_tests-109%2F109_passed-16A34A?style=flat-square)
-![Coverage](https://img.shields.io/badge/Flutter_measured_line_coverage-30.66%25-64748B?style=flat-square)
+![Tests](https://img.shields.io/badge/recorded_tests-127%2F127_passed-16A34A?style=flat-square)
+![Coverage](https://img.shields.io/badge/historical_Flutter_coverage-30.66%25-64748B?style=flat-square)
 ![Analysis](https://img.shields.io/badge/analysis-0_errors_%7C_0_warnings-16A34A?style=flat-square)
 
 [Product](#the-product) · [Features](#the-devsync-experience) · [Intelligence](#the-intelligence-engine) · [Growth Studio](#growth-studio) · [Workspace](#collaborative-project-workspace) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Quality](#engineering-quality)
@@ -63,13 +65,25 @@ DevSync connects those decisions into a single experience. It combines real proj
 | Growth Studio | Technology paths, concept mastery and public-repository blueprints; interactive dependency graphs, milestone list, prerequisite-gated objectives, progress, replacement and deletion |
 | Collaboration | Incoming and sent requests, pending/accepted/declined states, ownership validation and duplicate prevention |
 | Project workspace | Owner-defined or AI-drafted plans, task assignments, dependencies, submission evidence, owner review, personal task list, team, activity and live workspace progress |
-| Notification center | Persistent inbox, unread badge, all/unread filters, mark-read actions, request-tab navigation and separate FCM delivery |
+| Team chat | Member-only real-time messaging, server-authorized sends, private JPEG/PNG attachments and read receipts |
+| Notification center | Persistent collaboration inbox, FCM for collaboration, derived in-app chat summaries, recent unread badges and mark-read actions |
 | Saved projects | Save and remove native or GitHub projects for later exploration |
 | Visual system | Consistent brand, custom intro animations, centralized theme tokens, light/dark modes, bounded responsive layouts, adaptive bottom navigation / navigation rail and centralized typed named routes |
 
 **Two project sources, different purposes:** native DevSync projects support collaboration requests. Public GitHub repositories are external discovery and learning opportunities; DevSync does not claim to submit contributions or grant repository membership.
 
 ---
+
+## Team 5
+
+| Team member | Presentation and module review responsibility |
+| --- | --- |
+| Shaza Nader | Localization, RTL, authentication and user experience |
+| Habiba Ali | Project discovery, GitHub integration and project management |
+| Rodaina Mohamed | Technical integration, architecture, AI recommendations, matching and Growth Studio |
+| Nouran Abdelazeem | Collaboration, workspace, chat and notifications |
+
+These are the agreed presentation and review responsibilities, not a claim of exclusive historical code authorship. Shaza contributed localization and Nouran contributed chat, as reported by the team; Rodaina coordinates integration and repository updates.
 
 ## The intelligence engine
 
@@ -254,6 +268,14 @@ The same transactional inbox pattern applies when a request is accepted or decli
 
 ---
 
+## Secure team messaging
+
+Messages are stored at `projectWorkspaces/{projectId}/messages/{messageId}`; private attachments are stored at `projectWorkspaces/{projectId}/chatAttachments/{messageId}`. `POST /api/project-workspaces/:projectId/chat/messages` verifies identity, project membership and open status, derives sender information server-side and supports idempotent retries. Client rules restrict reads to verified members and allow only the caller's read receipt to be added; client message creation is denied. New JPEG/PNG attachments are capped at 128 KiB (up to 2048 × 2048 pixels) and stored in Firestore, not public Storage URLs. The chat view loads the latest 200 messages; the in-app chat unread count is bounded to the latest 30 per room. Chat push notifications are not implemented; collaboration FCM is separate. Permanent deletion includes new chat documents and attachments within the current 400-write / 4 MiB attachment budget. Legacy Storage objects and larger deletions require separate handling.
+
+Arabic/English localization includes persisted language, RTL layout, directional graph ordering and selected notification/tooltips translations. Full visual and translation acceptance remains pending. Device Preview is opt-in and disabled in release.
+
+See [chat stabilization](./docs/CHAT_STABILIZATION.md) for details and acceptance checks.
+
 ## System architecture
 
 DevSync follows a **feature-based layered architecture with BLoC/Cubit and the Repository Pattern**. It separates presentation, state management, data access and selected pure domain calculations. It does not claim strict Clean Architecture across every module.
@@ -413,19 +435,20 @@ These are implemented controls, not a claim of a completed security audit. Deplo
 
 ## Engineering quality
 
-Recorded release-candidate verification, **1–2 December 2026** (separate test runs):
+Recorded release-candidate verification, **3–4 December 2026** (separate developer-machine runs; Flutter after the RTL patch, backend after dependency remediation):
 
 | Check | Recorded result |
 | --- | ---: |
-| Flutter automated tests (developer machine) | 49 passed / 49 |
-| Backend automated tests (local preparation environment) | 60 passed / 60 |
-| Combined recorded automated tests | **109 passed / 109** |
+| Flutter automated tests (developer machine) | 57 passed / 57 |
+| Backend automated tests (developer machine) | 70 passed / 70 |
+| Combined recorded automated tests | **127 passed / 127** |
 | Dart analyzer errors | 0 |
 | Dart analyzer warnings | 0 |
-| Dart analyzer informational diagnostics | 120 |
-| Flutter measured line coverage | **30.66%** (766 / 2,498 lines) |
+| Dart analyzer informational diagnostics | 74 |
+| npm audit / production audit (recorded) | 0 vulnerabilities |
+| Historical Flutter measured line coverage (1–2 Dec; not remeasured) | 30.66% (766 / 2,498 lines) |
 
-The LCOV figure measures only executable lines represented in the Flutter coverage report, not the entire repository or backend. Earlier coverage figures used a smaller measured scope and should not be presented as current coverage. The current tests are passing, but substantial code remains untested. These badges are recorded results, not live CI or a claim of end-to-end certification.
+The LCOV figure measures only executable lines represented in the Flutter coverage report, not the entire repository or backend. Earlier coverage figures used a smaller measured scope and should not be presented as current coverage. The latest recorded tests are passing, including chat, localization, route validation and RTL regression tests, but substantial code remains untested. These badges are recorded results, not live CI or a claim of end-to-end certification.
 
 Flutter regression tests cover profile parsing, developer matching, routing contracts, shared headers, first-launch behavior, notification parsing, learning preferences, repository models, project blueprints and responsive layout primitives. Backend tests cover graph validation, AI generation handling, task-plan authorization and validation, public profile sharing, notification-event construction and bounded atomic deletion, using test doubles where appropriate. They do not establish live Firebase/Gemini integration or Firestore Rules emulator coverage.
 
@@ -538,6 +561,7 @@ Output: `devsync_app/build/app/outputs/flutter-apk/app-release.apk` (when run fr
 
 | Reference | Focus |
 | --- | --- |
+| [Chat stabilization](./docs/CHAT_STABILIZATION.md) | Secure chat, private attachments, membership and acceptance checks |
 | [Release candidate notes](./docs/FINAL_RELEASE.md) | Architecture, graph APIs, release gates and limitations |
 | [Notification center](./docs/NOTIFICATION_CENTER.md) | Transactional inbox, event ownership, delivery and validation |
 | [Release checklist](./docs/RELEASE_CHECKLIST.md) | Build, verification and deployment steps |
@@ -567,6 +591,6 @@ The current focus is release validation, not adding untested features. Future di
 
 **DevSync · Discover. Match. Collaborate. Grow.**
 
-[Project repository](https://github.com/RodainaMohamed9/DevSync) · [Rodaina Mohamed](https://github.com/RodainaMohamed9)
+[Project repository](https://github.com/RodainaMohamed9/DevSync) · DEPI Team 5
 
 </div>
