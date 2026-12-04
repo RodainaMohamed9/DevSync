@@ -13,3 +13,38 @@ test('provider quota failures are not retried and diagnostics omit credentials',
 test('blocked content is not retried',async()=>{let calls=0;await assert.rejects(run({post:async()=>{calls++;return {data:{candidates:[{finishReason:'SAFETY'}]}};}}),{code:'GEMINI_BLOCKED'});assert.equal(calls,1);});
 test('invalid JSON is repaired once',async()=>{let calls=0;const graph=await run({post:async()=>++calls===1?{data:{candidates:[{finishReason:'STOP',content:{parts:[{text:'not JSON'}]}}]}}:response(fixture())});assert.equal(graph.steps.length,8);assert.equal(calls,2);});
 test('missing AI configuration fails before contacting provider',async()=>{await assert.rejects(generateGrowth(profile,'Explore my potential',2,context,{key:'',client:{post:async()=>assert.fail('network should not be called')}}),{code:'GEMINI_KEY_MISSING'});});
+test('503 switches to the fallback model', async () => {
+  const calls = [];
+
+  const graph = await generateGrowth(
+    profile,
+    'Explore my potential',
+    2,
+    context,
+    {
+      key: 'test-only',
+      models: [
+        'gemini-3.5-flash-lite',
+        'gemini-3.8-flash'
+      ],
+      client: {
+        post: async (url) => {
+          calls.push(url);
+
+          if (calls.length === 1) {
+            throw {
+              response: { status: 503 }
+            };
+          }
+
+          return response(fixture());
+        }
+      }
+    }
+  );
+
+  assert.equal(calls.length, 2);
+  assert.match(calls[0], /gemini-3.5-flash-lite/);
+  assert.match(calls[1], /gemini-3.8-flash/);
+  assert.equal(graph.steps.length, 8);
+});

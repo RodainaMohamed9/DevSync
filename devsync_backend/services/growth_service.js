@@ -9,7 +9,35 @@ const goals = Object.freeze([
   "Explore my potential",
 ]);
 
-const MODEL = "gemini-flash-lite-latest";
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+];
+
+function getModels(options) {
+  const models = options.models ?? [
+    process.env.GEMINI_MODEL || DEFAULT_MODELS[0],
+    process.env.GEMINI_FALLBACK_MODEL || DEFAULT_MODELS[1],
+  ];
+
+  return [...new Set(models.map(m => m.trim()))]
+    .filter(m => /^gemini-[a-zA-Z0-9.-]+$/.test(m));
+}
+
+function isTransientError(error) {
+  const status = error.response?.status;
+
+  return [408, 500, 502, 503, 504].includes(status) ||
+    [
+      "ECONNABORTED",
+      "ETIMEDOUT",
+      "ECONNRESET",
+      "EAI_AGAIN",
+    ].includes(error.code);
+}
+
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
 const GRAPH_VALIDATION_MESSAGES = new Set([
   "Invalid graph text", "Invalid graph size", "Duplicate or invalid graph node",
   "Invalid prerequisite order", "Invalid objectives", "Duplicate objectives",
@@ -178,43 +206,149 @@ function parseResponse(data, version = 1) {
   }
 }
 
-async function generateGrowth(profile, goal, version = 1, repositoryContext = null, options = {}) {
-  const key = (options.key ?? process.env.GEMINI_API_KEY)?.trim();
-  if (!key) throw new GrowthGenerationError("GEMINI_KEY_MISSING");
-  if (!goals.includes(goal)) throw new Error("Invalid learning goal");
+
+async function generateGrowth(
+  profile,
+  goal,
+  version = 1,
+  repositoryContext = null,
+  options = {}
+) {
+  const key = (
+    options.key ?? process.env.GEMINI_API_KEY
+  )?.trim();
+
+  if (!key) {
+    throw new GrowthGenerationError("GEMINI_KEY_MISSING");
+  }
+
+  if (!goals.includes(goal)) {
+    throw new Error("Invalid learning goal");
+  }
+
   const client = options.client ?? require("axios");
-  const basePrompt = version === 2 ? buildGraphPrompt(profile, goal, repositoryContext) : buildPrompt(profile, goal);
-  // Retain the original total generation budget so a retry cannot double the wait.
+  const models = getModels(options);
+
+  if (!models.length) {
+    throw new Error("No valid Gemini model configured");
+  }
+
+  const basePrompt = version === 2
+    ? buildGraphPrompt(profile, goal, repositoryContext)
+    : buildPrompt(profile, goal);
+
   const deadline = Date.now() + 25000;
+
+  let modelIndex = 0;
   let repair = "";
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let repairs = 0;
+  let calls = 0;
+
+  while (calls < 3) {
     const remaining = deadline - Date.now();
+
+    if (remaining <= 0) {
+      throw new GrowthGenerationError("GEMINI_TIMEOUT");
+    }
+
+    const model = models[modelIndex];
+    calls++;
+
     let response;
+
     try {
       response = await client.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
-          contents: [{ parts: [{ text: basePrompt + repair }] }],
+          contents: [
+            {
+              parts: [{ text: basePrompt + repair }],
+            },
+          ],
           generationConfig: {
             responseMimeType: "application/json",
-            responseSchema: version === 2 ? graphSchema : responseSchema,
-            temperature: attempt === 0 ? 0.2 : 0.1,
+            responseSchema:
+              version === 2 ? graphSchema : responseSchema,
             maxOutputTokens: 8192,
           },
         },
-        { headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, timeout: Math.max(1, remaining), maxRedirects: 0 }
+        {
+          headers: {
+            "x-goog-api-key": key,
+            "Content-Type": "application/json",
+          },
+          timeout: Math.min(12000, remaining),
+          maxRedirects: 0,
+        }
       );
-    } catch (error) { throw providerError(error); }
-    try { return parseResponse(response.data, version); }
-    catch (error) {
-      // Retry only malformed/incomplete graph output, never quota, safety or network errors.
-      if (version !== 2 || attempt !== 0 || !error.retryable || deadline - Date.now() < 5000) throw error;
+    } catch (error) {
+      const canFallback =
+        isTransientError(error) &&
+        modelIndex + 1 < models.length &&
+        calls < 3 &&
+        deadline - Date.now() > 5000;
+
+      if (!canFallback) {
+        throw providerError(error);
+      }
+
+      console.warn("Gemini model fallback:", {
+        model,
+        nextModel: models[modelIndex + 1],
+        status: error.response?.status ?? null,
+      });
+
+      modelIndex++;
+
+      await sleep(350 + Math.floor(Math.random() * 300));
+
+      continue;
+    }
+
+    try {
+      const plan = parseResponse(response.data, version);
+
+      console.info("Gemini generation succeeded:", {
+        model,
+        calls,
+        repairs,
+      });
+
+      return plan;
+    } catch (error) {
+      if (
+        version !== 2 ||
+        repairs >= 1 ||
+        !error.retryable ||
+        calls >= 3 ||
+        deadline - Date.now() < 5000
+      ) {
+        throw error;
+      }
+
+      repairs++;
+
       const diagnostic = generationDiagnostic(error);
+
       console.warn("Growth graph repair:", diagnostic);
-      repair = `\nThe previous response failed validation (${diagnostic.validation || diagnostic.code}). Produce a fresh, shorter valid graph. Use 8–10 nodes, unique short IDs, two distinct concise objectives per node, prerequisite-first order, parallel branches, and exactly one final capstone reachable from every node. Return only the required JSON.`;
+
+      repair = `
+The previous response failed validation
+(${diagnostic.validation || diagnostic.code}).
+
+Produce a fresh, shorter valid graph.
+Use 8–10 nodes, unique short IDs, two distinct
+concise objectives per node, prerequisite-first order,
+parallel branches, and exactly one final capstone
+reachable from every node.
+Return only the required JSON.
+`;
     }
   }
+
+  throw new GrowthGenerationError("GEMINI_REQUEST_FAILED");
 }
+
 
 module.exports = {
   goals,
