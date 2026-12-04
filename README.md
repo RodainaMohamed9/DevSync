@@ -10,7 +10,7 @@
 
 Digital Egypt Pioneers Initiative (DEPI) · Flutter Development Track · Team 5 · 2026
 
-Discover meaningful opportunities, understand your skill gaps, connect with compatible developers, and turn learning goals into actionable roadmaps, and execute projects with a shared team plan — in one connected workspace.
+Discover meaningful projects, find compatible developers, identify skill gaps, build personalized learning roadmaps, and execute projects together — in one connected experience.
 
 ![Flutter](https://img.shields.io/badge/Flutter-11182A?style=for-the-badge&logo=flutter&logoColor=38BDF8)
 ![Dart](https://img.shields.io/badge/Dart-11182A?style=for-the-badge&logo=dart&logoColor=38BDF8)
@@ -20,10 +20,10 @@ Discover meaningful opportunities, understand your skill gaps, connect with comp
 
 ![Status](https://img.shields.io/badge/status-release_candidate-078575?style=flat-square)
 ![Tests](https://img.shields.io/badge/recorded_tests-127%2F127_passed-16A34A?style=flat-square)
-![Coverage](https://img.shields.io/badge/historical_Flutter_coverage-30.66%25-64748B?style=flat-square)
+![AI resilience](https://img.shields.io/badge/AI-bounded_model_fallback-078575?style=flat-square)
 ![Analysis](https://img.shields.io/badge/analysis-0_errors_%7C_0_warnings-16A34A?style=flat-square)
 
-[Product](#the-product) · [Features](#the-devsync-experience) · [Intelligence](#the-intelligence-engine) · [Growth Studio](#growth-studio) · [Workspace](#collaborative-project-workspace) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Quality](#engineering-quality)
+[Product](#the-product) · [Features](#the-devsync-experience) · [Intelligence](#the-intelligence-engine) · [Growth Studio](#growth-studio) · [Workspace](#collaborative-project-workspace) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Quality](#engineering-quality) · [Team](#team-5)
 
 </div>
 
@@ -38,6 +38,8 @@ DevSync connects those decisions into a single experience. It combines real proj
 > **Discover with intent. Match with context. Collaborate with confidence. Grow with direction.**
 
 **Built for** computer science students, early-career developers, open-source contributors, and project owners looking for collaborators.
+
+A typical journey starts with a developer's skills and goals. DevSync recommends relevant opportunities, explains skill coverage, turns gaps into a practical learning plan, and gives accepted collaborators a shared place to plan, communicate and deliver work.
 
 <img src="./docs/devsync-journey.svg" width="100%" alt="Discover, match, connect and build — the DevSync journey" />
 
@@ -78,10 +80,10 @@ DevSync connects those decisions into a single experience. It combines real proj
 
 | Team member | Presentation and module review responsibility |
 | --- | --- |
-| Rodaina Mohamed | Product vision, system architecture, technical integration, hybrid recommendations, developer matching and project readiness |
-| Habiba Ali | Authentication, onboarding, developer profile, dashboard, unified discovery, GitHub repository library and project management |
-| Nouran Abdelazeem | Growth Studio, technology learning paths, concept mastery, interactive skill dependency graphs, objectives and progress, repository-aware blueprints and live team chat |
-| Shaza Nader | Localization and RTL, collaboration requests, notification center, shared workspace, task lifecycle, engineering quality and future development |
+| Rodaina Mohamed | Product vision, system architecture, technical integration, home dashboard, hybrid recommendations, developer matching and project readiness |
+| Habiba Ali | Authentication, onboarding, developer profile, unified discovery, GitHub repository library, saved projects and project management |
+| Nouran Abdelazeem | Growth Studio, technology learning paths, concept mastery, interactive skill dependency graphs, objectives and progress, repository-aware blueprints |
+| Shaza Nader | Localization and RTL, collaboration requests, notification center, shared workspace, task lifecycle, live team chat, engineering quality and future development |
 
 These are presentation and module review responsibilities, not claims of exclusive historical code authorship. Shaza contributed localization and Nouran contributed chat, as reported by the team; Rodaina coordinates integration and repository updates.
 
@@ -191,7 +193,29 @@ Blueprint generation analyzes public repository context at a resolved reference 
 
 See [personalized learning paths](./docs/LEARNING_PATHS.md) and [repository-aware blueprints](./docs/PROJECT_BLUEPRINT_AND_REDESIGN.md).
 
-Unlike recommendation ranking, roadmap generation does not fabricate a fallback graph if the AI provider is unavailable; the UI can report the failure and the user can retry. The existing saved graph is separate from generation.
+### AI resilience and graceful failure
+
+The 4 December 2026 backend update adds configurable Gemini model fallback to both learning-path generation and project blueprints. Both endpoints share `generateGrowth` and the same output-validation pipeline.
+
+```mermaid
+flowchart TD
+    A[Learning goal or public repository context] --> B[Configured primary Gemini model]
+    B -->|Transient provider error and time remains| C[Configured fallback Gemini model]
+    B -->|Response| D[JSON and graph validation]
+    C -->|Response| D
+    D -->|Valid| E[Unsaved roadmap preview]
+    D -->|Repairable graph error and budget remains| F[One bounded repair attempt]
+    F --> D
+    C -->|Provider unavailable| G[Actionable error; saved roadmap unchanged]
+    D -->|Invalid after repair or budget exhausted| G
+```
+
+- `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL` select the primary and alternative models; current code defaults are `gemini-3.5-flash-lite` and `gemini-3.8-flash`.
+- Eligible transient failures include HTTP 408, 500, 502, 503 and 504 and selected network errors. A model switch uses a short randomized delay. There are at most three provider calls, one graph-repair attempt and a nominal 25-second generation budget, with each request capped at 12 seconds or the remaining budget.
+- Quota, authorization and safety failures are not automatically retried. The backend still checks structured output and graph constraints; it does not return fabricated learning data. Existing saved progress is unaffected by failed generation.
+- A regression test simulates a 503 on the first model and a successful validated response on the fallback. Live provider recovery and access to the configured models must be verified with the deployment's own API key; this is not a guarantee against provider-wide outages.
+
+Project recommendations have their separate deterministic fallback; the configurable model switch described here applies to Growth Studio and project blueprints, not every AI endpoint.
 
 ---
 
@@ -328,7 +352,7 @@ Public repository discovery and the profile repository library are distinct from
 | Data | Cloud Firestore, typed models, real-time streams, transactions and composite indexes |
 | Networking | Dart `http`, JSON serialization, Bearer authentication |
 | Backend | Node.js 24.x, Express, Axios, Firebase Admin SDK |
-| Intelligence | Gemini Flash-Lite endpoint, deterministic matching, validated DAG generation |
+| Intelligence | Gemini API, configurable model fallback for growth generation, deterministic matching, validated DAG generation |
 | Notifications | Firebase Cloud Messaging, Flutter Local Notifications |
 | Device preferences & utilities | Shared Preferences, image_picker, url_launcher |
 | Deployment | Vercel backend, Firebase services, Android APK build |
@@ -343,6 +367,7 @@ DevSync/
 │   │   ├── core/                  # Configuration, networking, services, routes, layout, theme
 │   │   ├── features/
 │   │   │   ├── auth/              # Authentication and profile completion
+│   │   │   ├── chat/              # Member-only team messaging
 │   │   │   ├── developers/        # Public profiles and skill compatibility
 │   │   │   ├── explore/           # Unified project discovery
 │   │   │   ├── growth/            # Adaptive skill graph and learning resources
@@ -379,6 +404,8 @@ DevSync/
 | `publicProfiles/{uid}` | Opt-in discoverable developer identity |
 | `publicProfilePhotos/{uid}` | Explicitly opted-in uploaded public avatar; separate from private account data |
 | `projectWorkspaces/{projectId}` | Server-managed plan, tasks, participants, revision and activity |
+| `projectWorkspaces/{projectId}/messages/{messageId}` | Member-only chat messages and receipts |
+| `projectWorkspaces/{projectId}/chatAttachments/{messageId}` | Private, bounded chat image attachments |
 | `projects/{projectId}` | Native project metadata and ownership |
 | `requests/{requestId}` | Collaboration participants and status |
 | `users/{uid}/savedProjects/{savedId}` | User-scoped saved opportunities |
@@ -411,6 +438,7 @@ All POST endpoints require a valid Firebase ID token from an email-verified acco
 | POST | `/api/project-workspaces/:projectId/open` | Authorize and initialize or refresh the shared workspace |
 | POST | `/api/project-workspaces/:projectId/plan` | Owner saves a revision-checked plan |
 | POST | `/api/project-workspaces/:projectId/task` | Authorized task lifecycle mutation |
+| POST | `/api/project-workspaces/:projectId/chat/messages` | Server-authorized, idempotent chat send |
 | POST | `/api/project-workspaces/mine` | Fetch workspaces with the caller's assigned tasks |
 | POST | `/api/project-workspaces/:projectId/delete` | Owner-authorized atomic native-project deletion |
 | POST | `/api/profile/visibility` | Publish or remove caller's discoverable profile and photo consent |
@@ -447,6 +475,8 @@ Recorded release-candidate verification, **3–4 December 2026** (separate devel
 | Dart analyzer informational diagnostics | 74 |
 | npm audit / production audit (recorded) | 0 vulnerabilities |
 | Historical Flutter measured line coverage (1–2 Dec; not remeasured) | 30.66% (766 / 2,498 lines) |
+
+The subsequent Gemini fallback commit adds a regression test for simulated HTTP 503 recovery. A fresh full-suite result after that commit has not been recorded here; the table and badges intentionally retain the last documented run rather than assuming all new tests pass.
 
 The LCOV figure measures only executable lines represented in the Flutter coverage report, not the entire repository or backend. Earlier coverage figures used a smaller measured scope and should not be presented as current coverage. The latest recorded tests are passing, including chat, localization, route validation and RTL regression tests, but substantial code remains untested. These badges are recorded results, not live CI or a claim of end-to-end certification.
 
@@ -510,11 +540,14 @@ Create a local `.env` using `.env.example` as the template:
 ```dotenv
 PORT=3000
 GEMINI_API_KEY=
+# Optional overrides for Growth Studio / Project Blueprint:
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.8-flash
 GITHUB_TOKEN=
 FIREBASE_SERVICE_ACCOUNT_JSON=
 ```
 
-Set the required credentials securely. Local Firebase Admin credentials can alternatively be provided through the ignored `service-account.json` file expected by the backend. Never commit API keys, service-account credentials or private signing keys.
+Set the required credentials securely. For Vercel, set the same variables in the intended deployment environment and redeploy after changing them. Verify the configured Gemini models are accessible to your API project before relying on fallback. See the [official Gemini model catalog](https://ai.google.dev/gemini-api/docs/models). Local Firebase Admin credentials can alternatively be provided through the ignored `service-account.json` file expected by the backend. Never commit API keys, service-account credentials or private signing keys.
 
 ```bash
 node server.js
