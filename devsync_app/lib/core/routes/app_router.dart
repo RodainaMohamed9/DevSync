@@ -33,6 +33,12 @@ import '../../features/chat/presentation/ui/chat_screen.dart';
 import 'app_routes.dart';
 
 abstract final class AppRouter {
+  static bool isValidProjectId(String value) =>
+      value.trim().isNotEmpty &&
+      value.length <= 200 &&
+      value != '.' &&
+      value != '..' &&
+      !RegExp(r'[/\x00-\x1F\x7F]').hasMatch(value);
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final a = settings.arguments;
 
@@ -162,7 +168,7 @@ abstract final class AppRouter {
       case AppRoutes.workspace:
         return _page<void>(
           settings,
-          a is String && a.isNotEmpty && !a.contains('/')
+          a is String && isValidProjectId(a)
               ? () => ProjectWorkspaceScreen(projectId: a)
               : null,
         );
@@ -170,7 +176,7 @@ abstract final class AppRouter {
       case AppRoutes.chat:
         return _page<void>(
           settings,
-          a is String && a.isNotEmpty && !a.contains('/')
+          a is String && isValidProjectId(a)
               ? () => ChatScreen(projectId: a)
               : null,
         );

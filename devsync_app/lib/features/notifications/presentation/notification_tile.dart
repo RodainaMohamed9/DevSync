@@ -1,4 +1,5 @@
 import 'package:devsync/core/localization/tr_material.dart';
+import 'package:flutter/material.dart' as native;
 import 'package:devsync/core/theme/app_theme.dart';
 
 import '../data/inbox_notification.dart';
@@ -12,6 +13,8 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<DevSyncColors>()!;
+    final language = Localizations.localeOf(context).languageCode;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     final (icon, accent) = switch (item.event) {
       InboxEvent.created => (Icons.person_add_alt_1_rounded, c.primary),
@@ -28,7 +31,9 @@ class NotificationTile extends StatelessWidget {
         : '${localizations.formatShortDate(time)} · ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(time))}';
 
     return Semantics(
-      label: item.read ? 'Read notification' : 'Unread notification',
+      label: language == 'ar'
+          ? (item.read ? 'إشعار مقروء' : 'إشعار غير مقروء')
+          : (item.read ? 'Read notification' : 'Unread notification'),
       child: Material(
         color: item.read
             ? c.surface
@@ -70,8 +75,8 @@ class NotificationTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      Text(
-                        item.message,
+                      native.Text(
+                        item.messageForLanguage(language),
                         style: TextStyle(
                           color: c.textSecondary,
                           fontSize: 13,
@@ -104,7 +109,9 @@ class NotificationTile extends StatelessWidget {
                   )
                 else
                   Icon(
-                    Icons.chevron_right_rounded,
+                    rtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
                     color: c.textSecondary,
                     size: 18,
                   ),

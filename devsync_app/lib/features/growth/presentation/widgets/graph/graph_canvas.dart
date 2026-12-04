@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:devsync/core/localization/tr_material.dart';
+import 'package:devsync/core/localization/app_strings.dart';
+import 'package:flutter/material.dart' as native;
 
 import '../../../models/skill_graph.dart';
 import '../../../../../core/theme/app_theme.dart';
@@ -10,7 +12,7 @@ class GraphLayout {
   final Map<String, Rect> rects;
   final Size size;
   GraphLayout._(this.rects, this.size);
-  factory GraphLayout(SkillGraph graph) {
+  factory GraphLayout(SkillGraph graph, {bool rtl = false}) {
     final depths = <String, int>{};
     final rows = <int, List<SkillNode>>{};
     for (final node in graph.nodes) {
@@ -28,7 +30,8 @@ class GraphLayout {
     for (final entry in rows.entries) {
       for (var i = 0; i < entry.value.length; i++) {
         rects[entry.value[i].id] = Rect.fromLTWH(
-          (width - (entry.value.length * 204 - 24)) / 2 + i * 204,
+          (width - (entry.value.length * 204 - 24)) / 2 +
+              (rtl ? entry.value.length - 1 - i : i) * 204,
           24 + entry.key * 140.0,
           nodeWidth,
           nodeHeight,
@@ -49,7 +52,8 @@ class GraphCanvas extends StatefulWidget {
 
 class _GraphCanvasState extends State<GraphCanvas> {
   final controller = TransformationController();
-  late GraphLayout layout = GraphLayout(widget.saved.graph);
+  bool _rtl = false;
+  late GraphLayout layout = GraphLayout(widget.saved.graph, rtl: _rtl);
   Size? _viewport;
   void _fit(Size viewport) {
     if (viewport.isEmpty ||
@@ -115,10 +119,21 @@ class _GraphCanvasState extends State<GraphCanvas> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    if (rtl != _rtl) {
+      _rtl = rtl;
+      layout = GraphLayout(widget.saved.graph, rtl: _rtl);
+      _viewport = null;
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant GraphCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.saved.revision != widget.saved.revision) {
-      layout = GraphLayout(widget.saved.graph);
+      layout = GraphLayout(widget.saved.graph, rtl: _rtl);
       _viewport = null;
     }
   }
@@ -142,10 +157,10 @@ class _GraphCanvasState extends State<GraphCanvas> {
               children: [
                 OutlinedButton(
                   onPressed: () => _zoom(1 / 1.25),
-                  child: const Icon(
+                  child: Icon(
                     Icons.remove,
                     size: 18,
-                    semanticLabel: 'Zoom out',
+                    semanticLabel: 'Zoom out'.tr(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -159,15 +174,15 @@ class _GraphCanvasState extends State<GraphCanvas> {
                 const SizedBox(width: 8),
                 OutlinedButton(
                   onPressed: () => _zoom(1.25),
-                  child: const Icon(
+                  child: Icon(
                     Icons.add,
                     size: 18,
-                    semanticLabel: 'Zoom in',
+                    semanticLabel: 'Zoom in'.tr(context),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  tooltip: 'Focus next milestone',
+                  tooltip: 'Focus next milestone'.tr(context),
                   onPressed: () {
                     final viewport = _viewport;
                     if (viewport != null) _focus(viewport);
@@ -291,7 +306,7 @@ class _Node extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Expanded(
-                child: Text(
+                child: native.Text(
                   node.skill,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

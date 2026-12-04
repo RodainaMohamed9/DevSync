@@ -41,6 +41,7 @@ class ChatNotificationSource {
     final controller = StreamController<List<InboxNotification>>();
     final requestSubscriptions = <StreamSubscription<dynamic>>[];
     final roomSubscriptions = <String, StreamSubscription<dynamic>>{};
+    final roomGenerations = <String, Object>{};
     final joined = <String, String>{};
     final owned = <String, String>{};
     final titles = <String, String>{};
@@ -67,21 +68,29 @@ class ChatNotificationSource {
       }
       for (final id in roomSubscriptions.keys.toList()) {
         if (!titles.containsKey(id)) {
+          roomGenerations.remove(id);
           unawaited(roomSubscriptions.remove(id)?.cancel());
           results.remove(id);
         }
       }
+      results.removeWhere((id, _) => !titles.containsKey(id));
       for (final id in titles.keys) {
         if (roomSubscriptions.containsKey(id) || retryTimers.containsKey(id))
           continue;
+        final generation = Object();
+        roomGenerations[id] = generation;
         roomSubscriptions[id] = _messages(id)
             .orderBy('createdAt', descending: true)
             .limit(ChatRepo.notificationWindow)
             .snapshots(includeMetadataChanges: true)
             .listen(
               (snapshot) {
-                if (stopped || !titles.containsKey(id) || !_validSession)
+                if (stopped ||
+                    roomGenerations[id] != generation ||
+                    !titles.containsKey(id) ||
+                    !_validSession) {
                   return;
+                }
                 if (snapshot.metadata.isFromCache) return;
                 final unread = snapshot.docs.where((doc) {
                   final data = doc.data();
@@ -111,6 +120,8 @@ class ChatNotificationSource {
                 publish();
               },
               onError: (Object _) {
+                if (stopped || roomGenerations[id] != generation) return;
+                roomGenerations.remove(id);
                 results.remove(id);
                 unawaited(roomSubscriptions.remove(id)?.cancel());
                 if (!stopped && titles.containsKey(id) && _validSession) {
@@ -175,6 +186,7 @@ class ChatNotificationSource {
     };
     controller.onCancel = () async {
       stopped = true;
+      roomGenerations.clear();
       for (final timer in retryTimers.values) {
         timer.cancel();
       }

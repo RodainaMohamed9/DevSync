@@ -48,18 +48,22 @@ class _NotificationBellState extends State<NotificationBell> {
               borderRadius: BorderRadius.circular(14),
             ),
           ),
-          tooltip: count == 0
-              ? 'Notifications'
-              : 'Notifications, $count unread recent items',
+          tooltip: Localizations.localeOf(context).languageCode == 'ar'
+              ? (count == 0
+                    ? 'الإشعارات'
+                    : 'الإشعارات، $count عناصر حديثة غير مقروءة')
+              : (count == 0
+                    ? 'Notifications'
+                    : 'Notifications, $count unread recent items'),
           onPressed: _opening ? null : _open,
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
               Icon(Icons.notifications_none_rounded, size: 23),
               if (count > 0)
-                Positioned(
+                PositionedDirectional(
                   top: -6,
-                  right: -7,
+                  end: -7,
                   child: Container(
                     constraints: const BoxConstraints(minWidth: 17),
                     padding: const EdgeInsets.symmetric(

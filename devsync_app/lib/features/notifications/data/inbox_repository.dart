@@ -20,6 +20,7 @@ class InboxRepository {
   late final ChatNotificationSource _chat = ChatNotificationSource(
     uid: uid,
     firestore: _db,
+    auth: _auth,
   );
 
   void _checkSession() {

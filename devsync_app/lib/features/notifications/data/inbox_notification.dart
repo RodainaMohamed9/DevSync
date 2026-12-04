@@ -95,6 +95,23 @@ class InboxNotification {
     InboxEvent.message => 'New chat message',
   };
 
+  // Translate only the notification template, never the user-supplied values.
+  String messageForLanguage(String code) {
+    if (code != 'ar') return message;
+    final project = '\u2068$projectTitle\u2069';
+    final sender = '\u2068$senderName\u2069';
+    final body = '\u2068$preview\u2069';
+    return switch (event) {
+      InboxEvent.created => '$sender يرغب في التعاون في $project.',
+      InboxEvent.accepted => 'تم قبول طلب انضمامك إلى $project.',
+      InboxEvent.declined => 'تم رفض طلب انضمامك إلى $project.',
+      InboxEvent.message =>
+        count > 1
+            ? 'رسائل جديدة ($count) في $project. آخر رسالة من $sender: $body'
+            : 'أرسل $sender رسالة في $project: $body',
+    };
+  }
+
   String get message => switch (event) {
     InboxEvent.created => '$senderName wants to collaborate on $projectTitle.',
     InboxEvent.accepted => 'Your request to join $projectTitle was accepted.',
