@@ -78,12 +78,12 @@ DevSync connects those decisions into a single experience. It combines real proj
 
 | Team member | Presentation and module review responsibility |
 | --- | --- |
-| Shaza Nader | Localization, RTL, authentication and user experience |
-| Habiba Ali | Project discovery, GitHub integration and project management |
-| Rodaina Mohamed | Technical integration, architecture, AI recommendations, matching and Growth Studio |
-| Nouran Abdelazeem | Collaboration, workspace, chat and notifications |
+| Rodaina Mohamed | Product vision, system architecture, technical integration, hybrid recommendations, developer matching and project readiness |
+| Habiba Ali | Authentication, onboarding, developer profile, dashboard, unified discovery, GitHub repository library and project management |
+| Nouran Abdelazeem | Growth Studio, technology learning paths, concept mastery, interactive skill dependency graphs, objectives and progress, repository-aware blueprints and live team chat |
+| Shaza Nader | Localization and RTL, collaboration requests, notification center, shared workspace, task lifecycle, engineering quality and future development |
 
-These are the agreed presentation and review responsibilities, not a claim of exclusive historical code authorship. Shaza contributed localization and Nouran contributed chat, as reported by the team; Rodaina coordinates integration and repository updates.
+These are presentation and module review responsibilities, not claims of exclusive historical code authorship. Shaza contributed localization and Nouran contributed chat, as reported by the team; Rodaina coordinates integration and repository updates.
 
 ## The intelligence engine
 
